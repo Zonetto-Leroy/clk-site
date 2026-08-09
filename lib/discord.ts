@@ -272,13 +272,44 @@ export type DiscordEmbed = {
   timestamp?: string;
 };
 
-/** Poste un message (avec embed) dans un salon via le token du bot. */
-export async function postChannelMessage(channelId: string, embeds: DiscordEmbed[]): Promise<boolean> {
+export type DiscordButton = {
+  label: string;
+  customId: string;
+  style: "primary" | "secondary" | "success" | "danger";
+};
+
+const BUTTON_STYLES: Record<DiscordButton["style"], number> = {
+  primary: 1,
+  secondary: 2,
+  success: 3,
+  danger: 4,
+};
+
+/** Poste un message (avec embed(s) et boutons optionnels) dans un salon via le token du bot. */
+export async function postChannelMessage(
+  channelId: string,
+  embeds: DiscordEmbed[],
+  buttons: DiscordButton[] = []
+): Promise<boolean> {
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
+  const components = buttons.length
+    ? [
+        {
+          type: 1,
+          components: buttons.map((b) => ({
+            type: 2,
+            style: BUTTON_STYLES[b.style],
+            label: b.label,
+            custom_id: b.customId,
+          })),
+        },
+      ]
+    : undefined;
+
   const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages`, {
     method: "POST",
     headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ embeds }),
+    body: JSON.stringify({ embeds, components }),
   });
   return res.ok;
 }

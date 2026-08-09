@@ -33,23 +33,30 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
 
-  const posted = await postChannelMessage(channelId, [
-    {
-      title: `Nouvelle candidature — ${department}`,
-      color: 0xd7263d,
-      author: { name: session.username, icon_url: session.avatarUrl ?? undefined },
-      fields: [
-        { name: "Candidat Discord", value: `<@${session.discordId}>`, inline: true },
-        { name: "Département", value: department, inline: true },
-        { name: "Nom du personnage", value: truncate(characterName), inline: true },
-        { name: "Âge du personnage", value: characterAge?.trim() ? truncate(characterAge) : "Non précisé", inline: true },
-        { name: "Disponibilités", value: availability?.trim() ? truncate(availability) : "Non précisé" },
-        { name: "Expérience RP", value: experience?.trim() ? truncate(experience) : "Aucune précisée" },
-        { name: "Motivation", value: truncate(motivation) },
-      ],
-      timestamp: new Date().toISOString(),
-    },
-  ]);
+  const posted = await postChannelMessage(
+    channelId,
+    [
+      {
+        title: `Nouvelle candidature — ${department}`,
+        color: 0xd7263d,
+        author: { name: session.username, icon_url: session.avatarUrl ?? undefined },
+        fields: [
+          { name: "Candidat Discord", value: `<@${session.discordId}>`, inline: true },
+          { name: "Département", value: department, inline: true },
+          { name: "Nom du personnage", value: truncate(characterName), inline: true },
+          { name: "Âge du personnage", value: characterAge?.trim() ? truncate(characterAge) : "Non précisé", inline: true },
+          { name: "Disponibilités", value: availability?.trim() ? truncate(availability) : "Non précisé" },
+          { name: "Expérience RP", value: experience?.trim() ? truncate(experience) : "Aucune précisée" },
+          { name: "Motivation", value: truncate(motivation) },
+        ],
+        timestamp: new Date().toISOString(),
+      },
+    ],
+    [
+      { label: "Accepter", customId: `recrutement-accept:${session.discordId}`, style: "success" },
+      { label: "Refuser", customId: "recrutement-refuse", style: "danger" },
+    ]
+  );
 
   if (!posted) {
     return NextResponse.json({ error: "discord_error" }, { status: 502 });
