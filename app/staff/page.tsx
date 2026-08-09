@@ -5,11 +5,10 @@ import { fetchGuildRoles, fetchStaffMembers, roleColorToHex } from "@/lib/discor
 // Rôles de grade, du plus élevé au plus bas — sert à regrouper l'équipe par rang.
 // Un membre qui n'a aucun de ces rôles (juste EQUIPE CLK) tombe dans le groupe "Équipe CLK".
 const STAFF_RANK_ROLE_IDS = [
-  "1535550752091537429", // GDP | Gestionnaire de Projet
   "1247199125150367835", // ODP | Organisateur de Projet
+  "1535550752091537429", // GDP | Gestionnaire de Projet
   "1247199631448997908", // ADP | Adjoint De Projet
   "1494282147455041588", // ADM | Administrateur
-  "1247199635232264262", // CLK | Management
   "1405488845885149255", // MD | Modérateur
   "1405073305370759309", // RC | Recruteur
 ];
