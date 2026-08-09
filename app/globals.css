@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --background-elevated: #f3f4f6;
+  --foreground: #111827;
+  --foreground-muted: #5b6472;
+  --border: #e2e5ea;
+
+  /* Palette officielle CLK Guardian (reprise du bot Discord) */
+  --clk-primary: #0a1f44; /* bleu foncé — bandeau/nav, à l'image du bleu LA City */
+  --clk-danger: #d7263d; /* rouge — accent principal du site (boutons, CTA) */
+  --clk-success: #1f8a70; /* vert discret */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-border: var(--border);
+  --color-clk-primary: var(--clk-primary);
+  --color-clk-danger: var(--clk-danger);
+  --color-clk-success: var(--clk-success);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-oswald);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
