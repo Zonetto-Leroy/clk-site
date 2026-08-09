@@ -51,4 +51,11 @@ export async function getSession(): Promise<Session | null> {
   }
 }
 
+/** Un membre du rôle staff configuré (EQUIPE CLK) a accès à l'espace Staff du site. */
+export function isStaff(session: Session | null): boolean {
+  const staffRoleId = process.env.STAFF_ROLE_ID;
+  if (!session || !staffRoleId) return false;
+  return session.roles.some((role) => role.id === staffRoleId);
+}
+
 export { SESSION_DURATION_SECONDS };

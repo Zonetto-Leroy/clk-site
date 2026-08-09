@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
+import { getSession, isStaff } from "@/lib/auth";
 import logo from "@/public/logo.png";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
@@ -32,6 +32,11 @@ export default async function Header() {
           <Link href="/roster" className="transition-colors hover:text-foreground">
             Roster
           </Link>
+          {isStaff(session) && (
+            <Link href="/staff" className="transition-colors hover:text-foreground">
+              Staff
+            </Link>
+          )}
           <a
             href={DISCORD_INVITE_URL}
             target="_blank"
