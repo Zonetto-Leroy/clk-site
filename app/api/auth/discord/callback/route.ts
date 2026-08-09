@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {
+  computeTopRole,
   discordAvatarUrl,
   exchangeCodeForToken,
   fetchDiscordUser,
@@ -46,7 +47,8 @@ export async function GET(request: NextRequest) {
         .sort((a, b) => b.position - a.position)
         .map((r) => ({ id: r.id, name: r.name, color: roleColorToHex(r.color), position: r.position }));
 
-      topRole = roles[0] ?? null;
+      const top = computeTopRole(memberRoleIds, guildRoles);
+      topRole = top ? { id: top.id, name: top.name, color: roleColorToHex(top.color), position: top.position } : null;
     }
 
     const token = await createSessionToken({

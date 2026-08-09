@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
 import ServerStats from "./components/ServerStats";
+import LiveWidget from "./components/LiveWidget";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -33,9 +34,8 @@ const QUICK_LINKS: QuickLink[] = [
   {
     title: "Candidater",
     desc: "Rejoins la communauté et postule à l'un de nos départements.",
-    href: DISCORD_INVITE_URL,
+    href: "/candidater",
     icon: UserPlus,
-    external: true,
   },
   {
     title: "Règlement",
@@ -77,6 +77,7 @@ export default function Home() {
         <HeroVideo />
       </section>
 
+      <LiveWidget />
       <ServerStats />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">

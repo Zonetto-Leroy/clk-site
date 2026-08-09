@@ -127,31 +127,19 @@ export async function fetchGuildStats(): Promise<GuildStats | null> {
   };
 }
 
-export type StaffMember = {
-  id: string;
-  displayName: string;
-  avatarUrl: string | null;
-  roleIds: string[];
+type RawMember = {
+  user: { id: string; username: string; global_name: string | null; avatar: string | null; bot?: boolean };
+  nick: string | null;
+  avatar: string | null;
+  roles: string[];
 };
 
-/**
- * Liste des membres possédant le rôle staff (EQUIPE CLK), via le token du bot —
- * seul moyen d'obtenir la liste complète des membres du serveur (le token du
- * visiteur ne donne accès qu'à lui-même).
- */
-export async function fetchStaffMembers(): Promise<StaffMember[]> {
+/** Pagine sur tous les membres du serveur via le token du bot (le token du visiteur ne donne accès qu'à lui-même). */
+async function fetchRawMembers(): Promise<RawMember[]> {
   const guildId = requireEnv("DISCORD_GUILD_ID");
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
-  const staffRoleId = process.env.STAFF_ROLE_ID;
-  if (!staffRoleId) return [];
 
-  const members: Array<{
-    user: { id: string; username: string; global_name: string | null; avatar: string | null; bot?: boolean };
-    nick: string | null;
-    avatar: string | null;
-    roles: string[];
-  }> = [];
-
+  const members: RawMember[] = [];
   let after = "0";
   for (let i = 0; i < 10; i++) {
     const res = await fetch(
@@ -165,17 +153,112 @@ export async function fetchStaffMembers(): Promise<StaffMember[]> {
     if (batch.length < 1000) break;
     after = batch[batch.length - 1].user.id;
   }
+  return members;
+}
+
+function memberAvatarUrl(guildId: string, m: RawMember): string | null {
+  if (m.avatar) return `https://cdn.discordapp.com/guilds/${guildId}/users/${m.user.id}/avatars/${m.avatar}.png?size=64`;
+  if (m.user.avatar) return `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png?size=64`;
+  return null;
+}
+
+/** Le rôle le plus haut d'un membre (hors @everyone et rôles gérés par une intégration), ex: pour afficher son "grade". */
+export function computeTopRole(memberRoleIds: string[], guildRoles: DiscordRoleDef[]): DiscordRoleDef | null {
+  const roleById = new Map(guildRoles.map((r) => [r.id, r]));
+  const owned = memberRoleIds
+    .map((id) => roleById.get(id))
+    .filter((r): r is DiscordRoleDef => r != null && !r.managed)
+    .sort((a, b) => b.position - a.position);
+  return owned[0] ?? null;
+}
+
+export type StaffMember = {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  roleIds: string[];
+};
+
+/** Liste des membres possédant le rôle staff (EQUIPE CLK). */
+export async function fetchStaffMembers(): Promise<StaffMember[]> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const staffRoleId = process.env.STAFF_ROLE_ID;
+  if (!staffRoleId) return [];
+
+  const members = await fetchRawMembers();
 
   return members
     .filter((m) => m.roles.includes(staffRoleId) && !m.user.bot)
     .map((m) => ({
       id: m.user.id,
       displayName: m.nick || m.user.global_name || m.user.username,
-      avatarUrl: m.avatar
-        ? `https://cdn.discordapp.com/guilds/${guildId}/users/${m.user.id}/avatars/${m.avatar}.png?size=64`
-        : m.user.avatar
-          ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png?size=64`
-          : null,
+      avatarUrl: memberAvatarUrl(guildId, m),
       roleIds: m.roles,
+    }));
+}
+
+export type RosterMember = {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  topRole: DiscordRoleDef | null;
+};
+
+/** Annuaire public : tous les membres humains du serveur, triés par grade (rôle le plus haut d'abord). */
+export async function fetchRosterMembers(): Promise<RosterMember[]> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const [members, guildRoles] = await Promise.all([fetchRawMembers(), fetchGuildRoles()]);
+
+  return members
+    .filter((m) => !m.user.bot)
+    .map((m) => ({
+      id: m.user.id,
+      displayName: m.nick || m.user.global_name || m.user.username,
+      avatarUrl: memberAvatarUrl(guildId, m),
+      topRole: computeTopRole(m.roles, guildRoles),
+    }))
+    .sort((a, b) => (b.topRole?.position ?? -1) - (a.topRole?.position ?? -1));
+}
+
+export type ChannelMessage = {
+  id: string;
+  authorName: string;
+  authorAvatarUrl: string | null;
+  content: string;
+  timestamp: string;
+};
+
+/**
+ * Derniers messages d'un salon Discord (utilisé pour afficher les annonces staff sans
+ * avoir besoin d'un vrai back-office : le staff poste dans le salon Discord comme
+ * d'habitude, le site se contente de relire ce salon via le token du bot).
+ */
+export async function fetchChannelMessages(channelId: string, limit = 10): Promise<ChannelMessage[]> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=${limit}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 120 },
+  });
+  if (!res.ok) return [];
+
+  const data: Array<{
+    id: string;
+    content: string;
+    timestamp: string;
+    author: { id: string; username: string; global_name: string | null; avatar: string | null };
+    member?: { nick: string | null };
+  }> = await res.json();
+
+  return data
+    .filter((m) => m.content)
+    .map((m) => ({
+      id: m.id,
+      authorName: m.member?.nick || m.author.global_name || m.author.username,
+      authorAvatarUrl: m.author.avatar
+        ? `https://cdn.discordapp.com/avatars/${m.author.id}/${m.author.avatar}.png?size=64`
+        : null,
+      content: m.content,
+      timestamp: m.timestamp,
     }));
 }

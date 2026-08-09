@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
-import { fetchGuildRoles, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
+import { fetchChannelMessages, fetchGuildRoles, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
 
 // Rôles de grade, du plus élevé au plus bas — sert à regrouper l'équipe par rang.
 // Un membre qui n'a aucun de ces rôles (juste EQUIPE CLK) tombe dans le groupe "Équipe CLK".
@@ -29,7 +29,12 @@ export default async function StaffPage() {
     );
   }
 
-  const [staffMembers, guildRoles] = await Promise.all([fetchStaffMembers(), fetchGuildRoles()]);
+  const announcementsChannelId = process.env.ANNOUNCEMENTS_CHANNEL_ID;
+  const [staffMembers, guildRoles, announcements] = await Promise.all([
+    fetchStaffMembers(),
+    fetchGuildRoles(),
+    announcementsChannelId ? fetchChannelMessages(announcementsChannelId, 5) : Promise.resolve([]),
+  ]);
   const roleById = new Map(guildRoles.map((r) => [r.id, r]));
 
   const rankGroups = STAFF_RANK_ROLE_IDS.map((roleId) => ({
@@ -126,9 +131,42 @@ export default async function StaffPage() {
 
       <section className="mb-8">
         <h2 className="font-display text-lg font-semibold uppercase tracking-wide">Annonces</h2>
-        <div className="mt-4 rounded-xl border border-border bg-background-elevated p-6 text-sm text-foreground-muted">
-          Aucune annonce pour le moment.
-        </div>
+        <p className="mt-1 text-xs text-foreground-muted">
+          Reprises automatiquement du salon #annonces — poste normalement là-bas pour publier ici.
+        </p>
+        {announcements.length > 0 ? (
+          <div className="mt-4 space-y-3">
+            {announcements.map((msg) => (
+              <div
+                key={msg.id}
+                className="rounded-xl border border-border bg-background-elevated p-4"
+              >
+                <div className="flex items-center gap-2 text-xs text-foreground-muted">
+                  {msg.authorAvatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={msg.authorAvatarUrl} alt="" className="h-5 w-5 rounded-full" />
+                  ) : (
+                    <span className="h-5 w-5 rounded-full bg-clk-primary" />
+                  )}
+                  <span className="text-foreground">{msg.authorName}</span>
+                  <span>
+                    {new Date(msg.timestamp).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm">{msg.content}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 rounded-xl border border-border bg-background-elevated p-6 text-sm text-foreground-muted">
+            Aucune annonce pour le moment.
+          </div>
+        )}
       </section>
 
       <section className="mb-8">
