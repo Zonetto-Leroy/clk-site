@@ -1,5 +1,18 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
+import { fetchGuildRoles, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
+
+// Rôles de grade, du plus élevé au plus bas — sert à regrouper l'équipe par rang.
+// Un membre qui n'a aucun de ces rôles (juste EQUIPE CLK) tombe dans le groupe "Équipe CLK".
+const STAFF_RANK_ROLE_IDS = [
+  "1535550752091537429", // GDP | Gestionnaire de Projet
+  "1247199125150367835", // ODP | Organisateur de Projet
+  "1247199631448997908", // ADP | Adjoint De Projet
+  "1494282147455041588", // ADM | Administrateur
+  "1247199635232264262", // CLK | Management
+  "1405488845885149255", // MD | Modérateur
+  "1405073305370759309", // RC | Recruteur
+];
 
 export default async function StaffPage() {
   const session = await getSession();
@@ -16,6 +29,17 @@ export default async function StaffPage() {
       </div>
     );
   }
+
+  const [staffMembers, guildRoles] = await Promise.all([fetchStaffMembers(), fetchGuildRoles()]);
+  const roleById = new Map(guildRoles.map((r) => [r.id, r]));
+
+  const rankGroups = STAFF_RANK_ROLE_IDS.map((roleId) => ({
+    role: roleById.get(roleId),
+    members: staffMembers.filter((m) => m.roleIds.includes(roleId)),
+  })).filter((g) => g.role && g.members.length > 0);
+
+  const rankedIds = new Set(rankGroups.flatMap((g) => g.members.map((m) => m.id)));
+  const unranked = staffMembers.filter((m) => !rankedIds.has(m.id));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -36,6 +60,70 @@ export default async function StaffPage() {
           )}
         </p>
       </div>
+
+      <section className="mb-8">
+        <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
+          Équipe actuelle
+        </h2>
+        <div className="mt-4 space-y-6">
+          {rankGroups.map(({ role, members }) => (
+            <div key={role!.id}>
+              <h3
+                className="text-sm font-semibold uppercase tracking-wide"
+                style={{ color: roleColorToHex(role!.color) }}
+              >
+                {role!.name}
+              </h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {members.map((m) => (
+                  <span
+                    key={m.id}
+                    className="flex items-center gap-2 rounded-full border border-border bg-background-elevated py-1 pl-1 pr-3 text-sm"
+                  >
+                    {m.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.avatarUrl} alt="" className="h-6 w-6 rounded-full" />
+                    ) : (
+                      <span className="h-6 w-6 rounded-full bg-clk-primary" />
+                    )}
+                    {m.displayName}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {unranked.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-foreground-muted">
+                Équipe CLK
+              </h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {unranked.map((m) => (
+                  <span
+                    key={m.id}
+                    className="flex items-center gap-2 rounded-full border border-border bg-background-elevated py-1 pl-1 pr-3 text-sm"
+                  >
+                    {m.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.avatarUrl} alt="" className="h-6 w-6 rounded-full" />
+                    ) : (
+                      <span className="h-6 w-6 rounded-full bg-clk-primary" />
+                    )}
+                    {m.displayName}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {staffMembers.length === 0 && (
+            <p className="text-sm text-foreground-muted">
+              Impossible de récupérer la liste de l&apos;équipe pour le moment.
+            </p>
+          )}
+        </div>
+      </section>
 
       <section className="mb-8">
         <h2 className="font-display text-lg font-semibold uppercase tracking-wide">Annonces</h2>

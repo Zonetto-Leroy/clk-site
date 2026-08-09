@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
+import ServerStats from "./components/ServerStats";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -75,6 +76,8 @@ export default function Home() {
       <section className="relative min-h-[75vh] overflow-hidden border-b border-border">
         <HeroVideo />
       </section>
+
+      <ServerStats />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
