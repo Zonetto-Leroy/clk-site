@@ -2,13 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 
-const DEPARTMENTS = ["LAPD", "LASD", "CHP"];
+const DEPARTMENT = "CHP";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 export default function RecruitmentForm() {
   const [status, setStatus] = useState<Status>("idle");
-  const [department, setDepartment] = useState(DEPARTMENTS[0]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,7 +20,7 @@ export default function RecruitmentForm() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        department,
+        department: DEPARTMENT,
         characterName: data.get("characterName"),
         characterAge: data.get("characterAge"),
         experience: data.get("experience"),
@@ -33,7 +32,6 @@ export default function RecruitmentForm() {
     if (res.ok) {
       setStatus("success");
       form.reset();
-      setDepartment(DEPARTMENTS[0]);
     } else {
       setStatus("error");
     }
@@ -51,22 +49,9 @@ export default function RecruitmentForm() {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <label className="mb-1.5 block text-sm font-medium">Département visé</label>
-        <div className="flex gap-2">
-          {DEPARTMENTS.map((dept) => (
-            <button
-              key={dept}
-              type="button"
-              onClick={() => setDepartment(dept)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                department === dept
-                  ? "border-clk-danger bg-clk-danger text-white"
-                  : "border-border bg-background-elevated hover:border-clk-danger/60"
-              }`}
-            >
-              {dept}
-            </button>
-          ))}
-        </div>
+        <span className="inline-flex items-center rounded-full border border-clk-danger bg-clk-danger px-4 py-1.5 text-sm font-medium text-white">
+          {DEPARTMENT}
+        </span>
       </div>
 
       <div>

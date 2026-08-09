@@ -9,13 +9,14 @@ export default async function RecrutementServicesPage() {
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <div className="mb-8 text-center">
         <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
-          LAPD · LASD · CHP
+          CHP
         </span>
         <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">
           Recrutement Services
         </h1>
         <p className="mt-3 text-foreground-muted">
-          Candidature pour rejoindre l&apos;un des services de police de California Law Keepers.
+          Candidature pour rejoindre le California Highway Patrol. Les autres services de police
+          sont actuellement à whitelist complète.
         </p>
       </div>
 
