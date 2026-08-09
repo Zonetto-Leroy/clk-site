@@ -36,7 +36,7 @@ export default function CandidaterPage() {
               <h2 className="font-display text-lg font-semibold">{dept.name}</h2>
               {!dept.open && (
                 <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
-                  WL Complète
+                  Free Access
                 </span>
               )}
             </div>
