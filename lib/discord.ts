@@ -262,3 +262,23 @@ export async function fetchChannelMessages(channelId: string, limit = 10): Promi
       timestamp: m.timestamp,
     }));
 }
+
+export type DiscordEmbed = {
+  title?: string;
+  description?: string;
+  color?: number;
+  author?: { name: string; icon_url?: string };
+  fields?: Array<{ name: string; value: string; inline?: boolean }>;
+  timestamp?: string;
+};
+
+/** Poste un message (avec embed) dans un salon via le token du bot. */
+export async function postChannelMessage(channelId: string, embeds: DiscordEmbed[]): Promise<boolean> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ embeds }),
+  });
+  return res.ok;
+}

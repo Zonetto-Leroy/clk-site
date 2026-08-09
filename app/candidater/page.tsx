@@ -1,13 +1,14 @@
+import Link from "next/link";
 import { UserPlus } from "lucide-react";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
 const DEPARTMENTS = [
-  { name: "LAPD", desc: "Los Angeles Police Department — patrouilles et maintien de l'ordre dans la ville." },
-  { name: "LASD", desc: "Los Angeles Sheriff's Department — sécurité du comté et unités spécialisées." },
-  { name: "CHP", desc: "California Highway Patrol — patrouille et contrôle du réseau routier de l'État." },
-  { name: "LAFD", desc: "Los Angeles Fire Department — secours et incendies dans la ville." },
-  { name: "LA(CO)FD", desc: "Los Angeles County Fire Department — secours et incendies à l'échelle du comté." },
+  { name: "LAPD", desc: "Los Angeles Police Department — patrouilles et maintien de l'ordre dans la ville.", police: true },
+  { name: "LASD", desc: "Los Angeles Sheriff's Department — sécurité du comté et unités spécialisées.", police: true },
+  { name: "CHP", desc: "California Highway Patrol — patrouille et contrôle du réseau routier de l'État.", police: true },
+  { name: "LAFD", desc: "Los Angeles Fire Department — secours et incendies dans la ville.", police: false },
+  { name: "LA(CO)FD", desc: "Los Angeles County Fire Department — secours et incendies à l'échelle du comté.", police: false },
 ];
 
 export default function CandidaterPage() {
@@ -21,8 +22,9 @@ export default function CandidaterPage() {
           Candidater à California Law Keepers
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-foreground-muted">
-          California Law Keepers recrute dans plusieurs départements. Choisis celui qui
-          t&apos;intéresse et lance ta candidature directement sur le Discord.
+          California Law Keepers recrute dans plusieurs départements. Les services de police
+          (LAPD, LASD, CHP) candidatent directement en ligne ; les autres départements passent
+          par un ticket Discord.
         </p>
       </div>
 
@@ -30,22 +32,29 @@ export default function CandidaterPage() {
         {DEPARTMENTS.map((dept) => (
           <div
             key={dept.name}
-            className="rounded-xl border border-border bg-background-elevated p-6"
+            className="flex flex-col rounded-xl border border-border bg-background-elevated p-6"
           >
             <h2 className="font-display text-lg font-semibold">{dept.name}</h2>
-            <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
+            <p className="mt-2 flex-1 text-sm text-foreground-muted">{dept.desc}</p>
+            {dept.police && (
+              <Link
+                href="/recrutement-services"
+                className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
+              >
+                Postuler en ligne →
+              </Link>
+            )}
           </div>
         ))}
       </div>
 
       <div className="mt-12 rounded-xl border border-border bg-background-elevated p-8 text-center">
         <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
-          Comment postuler
+          Autres départements
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm text-foreground-muted">
-          Les candidatures se font par ticket sur le serveur Discord, dans la catégorie{" "}
-          <span className="text-foreground">Recrutement</span>. Un membre de l&apos;équipe te
-          répondra pour la suite du processus.
+          Pour LAFD et LA(CO)FD, les candidatures se font par ticket sur le serveur Discord, dans
+          la catégorie <span className="text-foreground">Recrutement</span>.
         </p>
         <a
           href={DISCORD_INVITE_URL}
