@@ -263,6 +263,43 @@ export async function fetchChannelMessages(channelId: string, limit = 10): Promi
     }));
 }
 
+export type SessionAnnouncement = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+};
+
+/**
+ * Dernières sessions RP annoncées (le bot poste une annonce en embed via
+ * /session-create, mise à jour en direct quand des membres cliquent Participer /
+ * Non présent — on relit juste l'état actuel du salon, pas besoin d'accès à la DB du bot).
+ */
+export async function fetchSessionAnnouncements(channelId: string, limit = 5): Promise<SessionAnnouncement[]> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=${limit}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 120 },
+  });
+  if (!res.ok) return [];
+
+  const data: Array<{
+    id: string;
+    timestamp: string;
+    embeds: Array<{ title?: string; description?: string }>;
+  }> = await res.json();
+
+  return data
+    .filter((m) => m.embeds?.[0]?.title)
+    .map((m) => ({
+      id: m.id,
+      title: m.embeds[0].title!,
+      description: m.embeds[0].description || "",
+      timestamp: m.timestamp,
+    }));
+}
+
 export type DiscordEmbed = {
   title?: string;
   description?: string;

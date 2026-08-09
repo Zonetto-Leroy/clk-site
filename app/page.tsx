@@ -58,7 +58,7 @@ const QUICK_LINKS: QuickLink[] = [
   {
     title: "Sessions RP",
     desc: "Les prochains événements et sessions organisées.",
-    href: "/reglement",
+    href: "/sessions",
     icon: CalendarDays,
   },
   {
