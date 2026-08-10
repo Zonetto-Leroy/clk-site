@@ -32,6 +32,9 @@ export default async function Header() {
           <Link href="/roster" className="transition-colors hover:text-foreground">
             Roster
           </Link>
+          <Link href="/galerie" className="transition-colors hover:text-foreground">
+            Galerie
+          </Link>
           {isStaff(session) && (
             <Link href="/staff" className="transition-colors hover:text-foreground">
               Staff

@@ -300,6 +300,45 @@ export async function fetchSessionAnnouncements(channelId: string, limit = 5): P
     }));
 }
 
+export type GalleryImage = {
+  id: string;
+  src: string;
+  alt: string;
+  timestamp: string;
+};
+
+/**
+ * Images postées dans le salon Discord #galerie — pas de vrai back-office,
+ * l'équipe/les membres postent leurs photos dans le salon comme d'habitude,
+ * le site relit ce salon via le token du bot (même principe que les annonces staff).
+ */
+export async function fetchGalleryImages(channelId: string, limit = 50): Promise<GalleryImage[]> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=${limit}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 300 },
+  });
+  if (!res.ok) return [];
+
+  const data: Array<{
+    id: string;
+    timestamp: string;
+    attachments: Array<{ id: string; filename: string; content_type?: string; url: string; proxy_url: string }>;
+  }> = await res.json();
+
+  return data.flatMap((m) =>
+    (m.attachments || [])
+      .filter((a) => a.content_type?.startsWith("image/"))
+      .map((a) => ({
+        id: a.id,
+        src: a.proxy_url || a.url,
+        alt: a.filename,
+        timestamp: m.timestamp,
+      }))
+  );
+}
+
 export type DiscordEmbed = {
   title?: string;
   description?: string;
