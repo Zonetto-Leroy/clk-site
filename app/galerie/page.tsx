@@ -8,7 +8,7 @@ export default async function GaleriePage() {
   const images = galleryChannelId ? await fetchGalleryImages(galleryChannelId) : [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <div className="mb-12 text-center">
         <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Galerie</h1>
         <p className="mx-auto mt-2 max-w-xl text-foreground-muted">

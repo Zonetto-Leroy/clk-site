@@ -13,18 +13,18 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {images.map((image, i) => (
           <button
             key={image.id}
             onClick={() => setOpenIndex(i)}
-            className="group aspect-square overflow-hidden rounded-xl border border-border bg-background-elevated"
+            className="group aspect-video overflow-hidden rounded-2xl border border-border bg-background-elevated shadow-sm transition-shadow duration-200 hover:shadow-lg"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={image.src}
               alt={image.alt}
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </button>
         ))}
