@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
+import { createPortal } from "react-dom";
 import { Menu, X, Home, Users, Images, Calendar, Radio, FileText, ClipboardList, ShieldCheck } from "lucide-react";
 import DiscordIcon from "./icons/DiscordIcon";
 
@@ -60,21 +61,16 @@ function buildCategories(isStaffMember: boolean): NavCategory[] {
 export default function PublicNav({ isStaffMember }: { isStaffMember: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Le header a un backdrop-blur, qui crée un "containing block" pour les
+  // descendants position:fixed dans certains navigateurs — le menu se
+  // retrouvait coincé dans les dimensions du bandeau du header au lieu de
+  // couvrir tout l'écran. On échappe le tiroir via un portail dans <body>,
+  // qui n'existe qu'une fois monté côté client.
+  const [mounted] = useState(() => typeof document !== "undefined");
   const categories = buildCategories(isStaffMember);
 
-  return (
-    <>
-      <button
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-2 text-sm font-medium text-foreground-muted transition-colors hover:text-foreground"
-        aria-label="Ouvrir le menu"
-      >
-        <Menu className="h-5 w-5" />
-        <span className="hidden sm:inline">Menu</span>
-      </button>
-
-      {open && (
-        <div className="fixed inset-0 z-[60] flex" onClick={() => setOpen(false)}>
+  const drawer = open && (
+    <div className="fixed inset-0 z-[60] flex" onClick={() => setOpen(false)}>
           <div
             className="h-full w-72 overflow-y-auto bg-background p-5"
             onClick={(e) => e.stopPropagation()}
@@ -132,9 +128,22 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
               ))}
             </nav>
           </div>
-          <div className="flex-1 bg-black/50" />
-        </div>
-      )}
+      <div className="flex-1 bg-black/50" />
+    </div>
+  );
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-2 text-sm font-medium text-foreground-muted transition-colors hover:text-foreground"
+        aria-label="Ouvrir le menu"
+      >
+        <Menu className="h-5 w-5" />
+        <span className="hidden sm:inline">Menu</span>
+      </button>
+
+      {mounted && drawer && createPortal(drawer, document.body)}
     </>
   );
 }
