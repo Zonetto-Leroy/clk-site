@@ -339,6 +339,33 @@ export async function fetchGalleryImages(channelId: string, limit = 50): Promise
   );
 }
 
+export type DiscordRawEmbed = {
+  title?: string;
+  description?: string;
+  color?: number;
+  timestamp?: string;
+  footer?: { text: string; icon_url?: string };
+  author?: { name: string; icon_url?: string };
+  fields?: Array<{ name: string; value: string; inline?: boolean }>;
+};
+
+/** Dernier embed posté dans un salon (ex: le message de statut que le bot txAdmin édite dans #status). */
+export async function fetchLatestEmbed(channelId: string): Promise<DiscordRawEmbed | null> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=5`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 30 },
+  });
+  if (!res.ok) return null;
+
+  const data: Array<{ embeds?: DiscordRawEmbed[] }> = await res.json();
+  for (const msg of data) {
+    if (msg.embeds && msg.embeds.length > 0) return msg.embeds[0];
+  }
+  return null;
+}
+
 export type DiscordEmbed = {
   title?: string;
   description?: string;

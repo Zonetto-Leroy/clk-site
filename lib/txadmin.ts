@@ -107,6 +107,35 @@ export async function getResources(): Promise<TxAdminResourceGroup[] | null> {
 
 export type TxAdminActionResult = { ok: boolean; message: string };
 
+export type ResourceAction = "start_res" | "restart_res" | "stop_res" | "ensure_res";
+
+/** Démarre/redémarre/arrête une ressource précise (pas tout le serveur). */
+export async function sendResourceCommand(
+  action: ResourceAction,
+  resourceName: string
+): Promise<TxAdminActionResult> {
+  const session = await loginSession();
+  if (!session || !TXADMIN_URL) {
+    return { ok: false, message: "Connexion à txAdmin impossible — identifiants non configurés." };
+  }
+
+  try {
+    const res = await fetch(`${TXADMIN_URL}/fxserver/commands`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: session.cookie,
+        "x-txadmin-csrftoken": session.csrfToken,
+      },
+      body: JSON.stringify({ action, parameter: resourceName }),
+    });
+    const data = await res.json();
+    return { ok: data?.type !== "error", message: data?.msg || "Réponse inattendue de txAdmin." };
+  } catch {
+    return { ok: false, message: "Erreur réseau lors de la communication avec txAdmin." };
+  }
+}
+
 /** Redémarre le serveur FiveM via txAdmin. Coupe tous les joueurs connectés. */
 export async function restartServer(): Promise<TxAdminActionResult> {
   const session = await loginSession();

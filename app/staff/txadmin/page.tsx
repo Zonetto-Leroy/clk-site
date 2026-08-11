@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
-import { getServerStatus, getResources } from "@/lib/txadmin";
+import { getServerStatus } from "@/lib/txadmin";
+import { fetchLatestEmbed } from "@/lib/discord";
+import DiscordEmbedCard from "@/app/components/DiscordEmbedCard";
 import RestartButton from "./RestartButton";
+import ResourcesPanel from "./ResourcesPanel";
 
 export default async function StaffTxAdminPage() {
   const session = await getSession();
@@ -18,7 +21,11 @@ export default async function StaffTxAdminPage() {
     );
   }
 
-  const [status, resourceGroups] = await Promise.all([getServerStatus(), getResources()]);
+  const statusChannelId = process.env.STATUS_CHANNEL_ID;
+  const [status, statusEmbed] = await Promise.all([
+    getServerStatus(),
+    statusChannelId ? fetchLatestEmbed(statusChannelId) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -67,52 +74,22 @@ export default async function StaffTxAdminPage() {
         </div>
       </section>
 
-      <section>
-        <h2 className="font-display text-lg font-semibold uppercase tracking-wide">Ressources</h2>
+      {statusChannelId && (
+        <section className="mb-10">
+          <h2 className="mb-3 font-display text-lg font-semibold uppercase tracking-wide">
+            Statut (#status)
+          </h2>
+          {statusEmbed ? (
+            <DiscordEmbedCard embed={statusEmbed} />
+          ) : (
+            <p className="text-sm text-foreground-muted">Aucun embed trouvé dans ce salon.</p>
+          )}
+        </section>
+      )}
 
-        {resourceGroups ? (
-          <div className="mt-4 space-y-6">
-            {resourceGroups.map((group) => (
-              <div key={group.subPath}>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-                  {group.subPath}
-                </h3>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  {group.resources.map((res) => (
-                    <div
-                      key={res.name}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background-elevated px-3 py-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{res.name}</div>
-                        {(res.author || res.version) && (
-                          <div className="truncate text-xs text-foreground-muted">
-                            {res.author} {res.version}
-                          </div>
-                        )}
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${
-                          res.status === "started"
-                            ? "bg-clk-success/10 text-clk-success"
-                            : "bg-clk-danger/10 text-clk-danger"
-                        }`}
-                      >
-                        {res.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-4 text-sm text-foreground-muted">
-            Liste des ressources indisponible — vérifie que <code>TXADMIN_URL</code>,{" "}
-            <code>TXADMIN_USERNAME</code> et <code>TXADMIN_PASSWORD</code> sont configurés et que le
-            serveur est en ligne.
-          </p>
-        )}
+      <section>
+        <h2 className="mb-4 font-display text-lg font-semibold uppercase tracking-wide">Ressources</h2>
+        <ResourcesPanel />
       </section>
     </div>
   );

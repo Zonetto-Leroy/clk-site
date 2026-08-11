@@ -3,8 +3,7 @@ import Link from "next/link";
 import { getSession, isStaff } from "@/lib/auth";
 import logo from "@/public/logo.png";
 import PushSubscribeButton from "./PushSubscribeButton";
-
-const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
+import PublicNav from "./PublicNav";
 
 export default async function Header() {
   const session = await getSession();
@@ -26,30 +25,7 @@ export default async function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-foreground-muted sm:flex">
-          <Link href="/" className="transition-colors hover:text-foreground">
-            Accueil
-          </Link>
-          <Link href="/roster" className="transition-colors hover:text-foreground">
-            Roster
-          </Link>
-          <Link href="/galerie" className="transition-colors hover:text-foreground">
-            Galerie
-          </Link>
-          {isStaff(session) && (
-            <Link href="/staff" className="transition-colors hover:text-foreground">
-              Staff
-            </Link>
-          )}
-          <a
-            href={DISCORD_INVITE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
-            Discord
-          </a>
-        </nav>
+        <PublicNav isStaffMember={isStaff(session)} />
 
         <div className="flex items-center gap-3">
           <PushSubscribeButton />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { GalleryImage } from "@/lib/discord";
 
 export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
@@ -37,10 +38,10 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
         >
           <button
             onClick={close}
-            className="absolute right-4 top-4 text-2xl text-white/80 hover:text-white"
+            className="absolute right-4 top-4 text-white/80 hover:text-white"
             aria-label="Fermer"
           >
-            ✕
+            <X className="h-6 w-6" />
           </button>
 
           {images.length > 1 && (
@@ -49,10 +50,10 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
                 e.stopPropagation();
                 prev();
               }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl text-white/80 hover:text-white"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white"
               aria-label="Image précédente"
             >
-              ‹
+              <ChevronLeft className="h-8 w-8" />
             </button>
           )}
 
@@ -70,10 +71,10 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
                 e.stopPropagation();
                 next();
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-3xl text-white/80 hover:text-white"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white"
               aria-label="Image suivante"
             >
-              ›
+              <ChevronRight className="h-8 w-8" />
             </button>
           )}
         </div>

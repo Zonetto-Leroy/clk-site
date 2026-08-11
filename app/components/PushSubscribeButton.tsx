@@ -14,6 +14,7 @@ export default function PushSubscribeButton() {
   const [supported, setSupported] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +39,7 @@ export default function PushSubscribeButton() {
 
   const toggle = async () => {
     setBusy(true);
+    setError(null);
     try {
       const reg = await navigator.serviceWorker.ready;
       if (subscribed) {
@@ -52,33 +54,58 @@ export default function PushSubscribeButton() {
         }
         setSubscribed(false);
       } else {
+        if (Notification.permission === "denied") {
+          setError("Notifications bloquées pour ce site — autorise-les dans les réglages du navigateur.");
+          return;
+        }
         const permission = await Notification.requestPermission();
-        if (permission !== "granted") return;
+        if (permission !== "granted") {
+          setError("Permission refusée.");
+          return;
+        }
+
         const sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
         });
-        await fetch("/api/push/subscribe", {
+
+        const res = await fetch("/api/push/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(sub.toJSON()),
         });
+        if (!res.ok) {
+          await sub.unsubscribe();
+          const data = await res.json().catch(() => null);
+          setError(data?.error || "Le serveur n'a pas pu enregistrer l'abonnement.");
+          return;
+        }
         setSubscribed(true);
       }
+    } catch (err) {
+      console.error("Push subscription error:", err);
+      setError("Une erreur est survenue.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <button
-      onClick={toggle}
-      disabled={busy}
-      className="rounded-full border border-border p-2 text-foreground-muted transition-colors hover:border-clk-danger hover:text-foreground disabled:opacity-50"
-      aria-label={subscribed ? "Désactiver les notifications" : "Activer les notifications"}
-      title={subscribed ? "Notifications activées" : "Activer les notifications"}
-    >
-      {subscribed ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
-    </button>
+    <div className="relative">
+      <button
+        onClick={toggle}
+        disabled={busy}
+        className="rounded-full border border-border p-2 text-foreground-muted transition-colors hover:border-clk-danger hover:text-foreground disabled:opacity-50"
+        aria-label={subscribed ? "Désactiver les notifications" : "Activer les notifications"}
+        title={error ?? (subscribed ? "Notifications activées" : "Activer les notifications")}
+      >
+        {subscribed ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+      </button>
+      {error && (
+        <p className="absolute right-0 top-full z-10 mt-1 w-56 rounded-lg border border-border bg-background-elevated p-2 text-xs text-clk-danger shadow-lg">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
