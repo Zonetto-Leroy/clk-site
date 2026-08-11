@@ -184,40 +184,6 @@ export default async function StaffPage() {
           Contenu à venir.
         </div>
       </section>
-
-      <section>
-        <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
-          Liens utiles
-        </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <a
-            href="/staff/messagerie"
-            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
-          >
-            💬 Messagerie de l&apos;équipe
-          </a>
-          <a
-            href="/staff/txadmin"
-            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
-          >
-            🖥️ Serveur FiveM (txAdmin)
-          </a>
-          <a
-            href="/reglement"
-            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
-          >
-            Règlement public
-          </a>
-          <a
-            href={process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#"}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
-          >
-            Serveur Discord
-          </a>
-        </div>
-      </section>
     </div>
   );
 }

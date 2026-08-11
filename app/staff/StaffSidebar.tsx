@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+type NavItem = { href: string; label: string; icon: string; external?: boolean };
+type NavCategory = { label: string; items: NavItem[] };
+
+const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
+
+const NAV_CATEGORIES: NavCategory[] = [
+  {
+    label: "Équipe",
+    items: [
+      { href: "/staff", label: "Vue d'ensemble", icon: "🏠" },
+      { href: "/staff/messagerie", label: "Messagerie", icon: "💬" },
+    ],
+  },
+  {
+    label: "Serveur",
+    items: [{ href: "/staff/txadmin", label: "txAdmin", icon: "🖥️" }],
+  },
+  {
+    label: "Ressources",
+    items: [{ href: "/reglement", label: "Règlement public", icon: "📜" }],
+  },
+  {
+    label: "Externe",
+    items: [{ href: DISCORD_INVITE_URL, label: "Discord", icon: "💠", external: true }],
+  },
+];
+
+export default function StaffSidebar() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const nav = (
+    <nav className="space-y-6">
+      {NAV_CATEGORIES.map((category) => (
+        <div key={category.label}>
+          <h3 className="px-3 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+            {category.label}
+          </h3>
+          <div className="mt-2 space-y-0.5">
+            {category.items.map((item) => {
+              const active = !item.external && pathname === item.href;
+              const className = `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                active
+                  ? "bg-clk-danger/10 font-medium text-clk-danger"
+                  : "text-foreground-muted hover:bg-background-elevated hover:text-foreground"
+              }`;
+
+              return item.external ? (
+                <a key={item.href} href={item.href} target="_blank" rel="noreferrer" className={className}>
+                  <span>{item.icon}</span> {item.label}
+                </a>
+              ) : (
+                <Link key={item.href} href={item.href} className={className} onClick={() => setOpen(false)}>
+                  <span>{item.icon}</span> {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+
+  return (
+    <>
+      <div className="flex items-center border-b border-border px-4 py-3 md:hidden">
+        <button
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-2 text-sm font-medium text-foreground-muted hover:text-foreground"
+          aria-label="Ouvrir le menu staff"
+        >
+          <span className="text-lg">☰</span> Menu Staff
+        </button>
+      </div>
+
+      <aside className="hidden w-56 shrink-0 border-r border-border px-3 py-8 md:block">{nav}</aside>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex md:hidden" onClick={() => setOpen(false)}>
+          <div
+            className="h-full w-64 overflow-y-auto bg-background p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm font-semibold uppercase tracking-wide">Menu Staff</span>
+              <button
+                onClick={() => setOpen(false)}
+                className="text-xl text-foreground-muted hover:text-foreground"
+                aria-label="Fermer le menu"
+              >
+                ✕
+              </button>
+            </div>
+            {nav}
+          </div>
+          <div className="flex-1 bg-black/50" />
+        </div>
+      )}
+    </>
+  );
+}
