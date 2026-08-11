@@ -13,6 +13,28 @@ export default function RosterList({ members }: { members: RosterMember[] }) {
     return members.filter((m) => m.displayName.toLowerCase().includes(q));
   }, [members, query]);
 
+  // Regroupe par rôle le plus haut, dans l'ordre où il apparaît (les membres arrivent déjà
+  // triés par position de rôle) — reproduit l'affichage par rôle du panneau membres Discord.
+  const groups = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; name: string; color: number | null; members: RosterMember[] }
+    >();
+    for (const m of filtered) {
+      const key = m.topRole?.id ?? "none";
+      if (!map.has(key)) {
+        map.set(key, {
+          id: key,
+          name: m.topRole?.name ?? "Sans grade",
+          color: m.topRole?.color ?? null,
+          members: [],
+        });
+      }
+      map.get(key)!.members.push(m);
+    }
+    return Array.from(map.values());
+  }, [filtered]);
+
   return (
     <div>
       <input
@@ -27,28 +49,33 @@ export default function RosterList({ members }: { members: RosterMember[] }) {
         {filtered.length} membre{filtered.length > 1 ? "s" : ""}
       </p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((m) => (
-          <div
-            key={m.id}
-            className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3"
-          >
-            {m.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={m.avatarUrl} alt="" className="h-10 w-10 rounded-full" />
-            ) : (
-              <span className="h-10 w-10 rounded-full bg-clk-primary" />
-            )}
-            <div className="min-w-0">
-              <div className="truncate text-sm font-medium">{m.displayName}</div>
-              {m.topRole && (
+      <div className="mt-6 space-y-8">
+        {groups.map((group) => (
+          <div key={group.id}>
+            <h2
+              className="text-sm font-semibold uppercase tracking-wide"
+              style={group.color ? { color: roleColorToHex(group.color) } : undefined}
+            >
+              {group.name}
+              <span className="ml-2 text-xs font-normal text-foreground-muted">
+                {group.members.length}
+              </span>
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {group.members.map((m) => (
                 <div
-                  className="truncate text-xs"
-                  style={{ color: roleColorToHex(m.topRole.color) }}
+                  key={m.id}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3"
                 >
-                  {m.topRole.name}
+                  {m.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.avatarUrl} alt="" className="h-10 w-10 rounded-full" />
+                  ) : (
+                    <span className="h-10 w-10 rounded-full bg-clk-primary" />
+                  )}
+                  <div className="min-w-0 truncate text-sm font-medium">{m.displayName}</div>
                 </div>
-              )}
+              ))}
             </div>
           </div>
         ))}

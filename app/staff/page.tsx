@@ -191,6 +191,12 @@ export default async function StaffPage() {
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <a
+            href="/staff/messagerie"
+            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
+          >
+            💬 Messagerie de l&apos;équipe
+          </a>
+          <a
             href="/reglement"
             className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
           >
