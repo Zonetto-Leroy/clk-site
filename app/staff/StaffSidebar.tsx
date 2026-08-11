@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
+import { Home, MessageSquare, ServerCog, ScrollText, Menu, X } from "lucide-react";
+import DiscordIcon from "@/app/components/icons/DiscordIcon";
 
-type NavItem = { href: string; label: string; icon: string; external?: boolean };
+type NavItem = {
+  href: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  external?: boolean;
+};
 type NavCategory = { label: string; items: NavItem[] };
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
@@ -13,21 +20,21 @@ const NAV_CATEGORIES: NavCategory[] = [
   {
     label: "Équipe",
     items: [
-      { href: "/staff", label: "Vue d'ensemble", icon: "🏠" },
-      { href: "/staff/messagerie", label: "Messagerie", icon: "💬" },
+      { href: "/staff", label: "Vue d'ensemble", icon: Home },
+      { href: "/staff/messagerie", label: "Messagerie", icon: MessageSquare },
     ],
   },
   {
     label: "Serveur",
-    items: [{ href: "/staff/txadmin", label: "txAdmin", icon: "🖥️" }],
+    items: [{ href: "/staff/txadmin", label: "txAdmin", icon: ServerCog }],
   },
   {
     label: "Ressources",
-    items: [{ href: "/reglement", label: "Règlement public", icon: "📜" }],
+    items: [{ href: "/reglement", label: "Règlement public", icon: ScrollText }],
   },
   {
     label: "Externe",
-    items: [{ href: DISCORD_INVITE_URL, label: "Discord", icon: "💠", external: true }],
+    items: [{ href: DISCORD_INVITE_URL, label: "Discord", icon: DiscordIcon, external: true }],
   },
 ];
 
@@ -45,19 +52,20 @@ export default function StaffSidebar() {
           <div className="mt-2 space-y-0.5">
             {category.items.map((item) => {
               const active = !item.external && pathname === item.href;
-              const className = `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+              const className = `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                 active
                   ? "bg-clk-danger/10 font-medium text-clk-danger"
                   : "text-foreground-muted hover:bg-background-elevated hover:text-foreground"
               }`;
+              const Icon = item.icon;
 
               return item.external ? (
                 <a key={item.href} href={item.href} target="_blank" rel="noreferrer" className={className}>
-                  <span>{item.icon}</span> {item.label}
+                  <Icon className="h-4 w-4 shrink-0" /> {item.label}
                 </a>
               ) : (
                 <Link key={item.href} href={item.href} className={className} onClick={() => setOpen(false)}>
-                  <span>{item.icon}</span> {item.label}
+                  <Icon className="h-4 w-4 shrink-0" /> {item.label}
                 </Link>
               );
             })}
@@ -75,7 +83,7 @@ export default function StaffSidebar() {
           className="flex items-center gap-2 text-sm font-medium text-foreground-muted hover:text-foreground"
           aria-label="Ouvrir le menu staff"
         >
-          <span className="text-lg">☰</span> Menu Staff
+          <Menu className="h-5 w-5" /> Menu Staff
         </button>
       </div>
 
@@ -94,7 +102,7 @@ export default function StaffSidebar() {
                 className="text-xl text-foreground-muted hover:text-foreground"
                 aria-label="Fermer le menu"
               >
-                ✕
+                <X className="h-5 w-5" />
               </button>
             </div>
             {nav}
