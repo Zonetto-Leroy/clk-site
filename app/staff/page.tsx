@@ -197,6 +197,12 @@ export default async function StaffPage() {
             💬 Messagerie de l&apos;équipe
           </a>
           <a
+            href="/staff/txadmin"
+            className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
+          >
+            🖥️ Serveur FiveM (txAdmin)
+          </a>
+          <a
             href="/reglement"
             className="rounded-xl border border-border bg-background-elevated p-4 text-sm font-medium transition-colors hover:border-clk-danger/60"
           >

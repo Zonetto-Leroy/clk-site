@@ -1,0 +1,132 @@
+const TXADMIN_URL = process.env.TXADMIN_URL?.replace(/\/$/, "");
+const TXADMIN_USERNAME = process.env.TXADMIN_USERNAME;
+const TXADMIN_PASSWORD = process.env.TXADMIN_PASSWORD;
+const TXADMIN_API_TOKEN = process.env.TXADMIN_API_TOKEN;
+
+export type TxAdminStatus = {
+  online: boolean;
+  status: "ONLINE" | "OFFLINE" | "PARTIAL";
+  playerCount: number | null;
+  playerSlots: number | null;
+  projectName: string | null;
+};
+
+/**
+ * Statut du serveur via /host/status — nécessite TXHOST_API_TOKEN configuré côté
+ * FXServer (variable d'environnement, pas dans l'UI) avec la même valeur que TXADMIN_API_TOKEN ici.
+ */
+export async function getServerStatus(): Promise<TxAdminStatus | null> {
+  if (!TXADMIN_URL || !TXADMIN_API_TOKEN) return null;
+
+  try {
+    const res = await fetch(`${TXADMIN_URL}/host/status`, {
+      headers: { "x-txadmin-envtoken": TXADMIN_API_TOKEN },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data?.status) return null;
+
+    return {
+      online: data.status === "ONLINE",
+      status: data.status,
+      playerCount: data.playerCount ?? null,
+      playerSlots: data.playerSlots ?? null,
+      projectName: data.projectName ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+type TxAdminSession = { cookie: string; csrfToken: string };
+
+/** Se connecte avec le compte admin txAdmin configuré et retourne le cookie de session + le jeton CSRF. */
+async function loginSession(): Promise<TxAdminSession | null> {
+  if (!TXADMIN_URL || !TXADMIN_USERNAME || !TXADMIN_PASSWORD) return null;
+
+  try {
+    const res = await fetch(`${TXADMIN_URL}/auth/password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: TXADMIN_USERNAME, password: TXADMIN_PASSWORD }),
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    if (!data?.csrfToken) return null;
+
+    const rawCookies = res.headers.getSetCookie?.() ?? [];
+    if (rawCookies.length === 0) return null;
+    const cookie = rawCookies.map((c) => c.split(";")[0]).join("; ");
+
+    return { cookie, csrfToken: data.csrfToken };
+  } catch {
+    return null;
+  }
+}
+
+export type TxAdminResource = {
+  name: string;
+  status: string;
+  version: string;
+  author: string;
+  description: string;
+};
+
+export type TxAdminResourceGroup = {
+  subPath: string;
+  resources: TxAdminResource[];
+};
+
+/**
+ * Liste des ressources — la page /legacy/resources embarque les données en JSON
+ * (base64) dans le HTML plutôt que de les exposer via une vraie route JSON.
+ */
+export async function getResources(): Promise<TxAdminResourceGroup[] | null> {
+  const session = await loginSession();
+  if (!session || !TXADMIN_URL) return null;
+
+  try {
+    const res = await fetch(`${TXADMIN_URL}/legacy/resources`, {
+      headers: { Cookie: session.cookie },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+
+    const html = await res.text();
+    const match = html.match(/const resGroupsJS = JSON\.parse\(atob\(`([^`]+)`\)\)/);
+    if (!match) return null;
+
+    const decoded = Buffer.from(match[1], "base64").toString("utf-8");
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+export type TxAdminActionResult = { ok: boolean; message: string };
+
+/** Redémarre le serveur FiveM via txAdmin. Coupe tous les joueurs connectés. */
+export async function restartServer(): Promise<TxAdminActionResult> {
+  const session = await loginSession();
+  if (!session || !TXADMIN_URL) {
+    return { ok: false, message: "Connexion à txAdmin impossible — identifiants non configurés." };
+  }
+
+  try {
+    const res = await fetch(`${TXADMIN_URL}/fxserver/controls`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: session.cookie,
+        "x-txadmin-csrftoken": session.csrfToken,
+      },
+      body: JSON.stringify({ action: "restart" }),
+    });
+    const data = await res.json();
+    return { ok: data?.type !== "error", message: data?.msg || "Réponse inattendue de txAdmin." };
+  } catch {
+    return { ok: false, message: "Erreur réseau lors de la communication avec txAdmin." };
+  }
+}
