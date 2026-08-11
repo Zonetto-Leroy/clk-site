@@ -1,7 +1,13 @@
 import { getServerStatus } from "@/lib/txadmin";
+import { fetchLatestEmbed } from "@/lib/discord";
+import DiscordEmbedCard from "@/app/components/DiscordEmbedCard";
 
 export default async function StatusPage() {
-  const status = await getServerStatus();
+  const statusChannelId = process.env.STATUS_CHANNEL_ID;
+  const [status, statusEmbed] = await Promise.all([
+    getServerStatus(),
+    statusChannelId ? fetchLatestEmbed(statusChannelId) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
@@ -28,6 +34,10 @@ export default async function StatusPage() {
           {status.projectName && (
             <p className="mt-1 text-xs text-foreground-muted">{status.projectName}</p>
           )}
+        </div>
+      ) : statusEmbed ? (
+        <div className="mt-10 text-left">
+          <DiscordEmbedCard embed={statusEmbed} />
         </div>
       ) : (
         <div className="mt-10 rounded-2xl border border-border bg-background-elevated p-8">
