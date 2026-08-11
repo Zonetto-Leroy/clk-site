@@ -1,0 +1,15 @@
+name: Vérifie les nouvelles sessions RP
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appelle /api/cron/check-sessions
+        run: |
+          curl -sf -X GET "https://clk-site.vercel.app/api/cron/check-sessions" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
