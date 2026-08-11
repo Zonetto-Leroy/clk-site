@@ -349,7 +349,7 @@ export type DiscordRawEmbed = {
   fields?: Array<{ name: string; value: string; inline?: boolean }>;
 };
 
-/** Dernier embed posté dans un salon (ex: le message de statut que le bot txAdmin édite dans #status). */
+/** Dernier embed posté dans un salon (ex: le message de statut édité automatiquement dans #status). */
 export async function fetchLatestEmbed(channelId: string): Promise<DiscordRawEmbed | null> {
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
 
@@ -369,9 +369,12 @@ export async function fetchLatestEmbed(channelId: string): Promise<DiscordRawEmb
 export type DiscordEmbed = {
   title?: string;
   description?: string;
+  url?: string;
   color?: number;
   author?: { name: string; icon_url?: string };
+  thumbnail?: { url: string };
   fields?: Array<{ name: string; value: string; inline?: boolean }>;
+  footer?: { text: string; icon_url?: string };
   timestamp?: string;
 };
 
@@ -415,4 +418,42 @@ export async function postChannelMessage(
     body: JSON.stringify({ embeds, components }),
   });
   return res.ok;
+}
+
+/** Édite un message existant du bot (même principe que postChannelMessage, mais en PATCH). */
+export async function editChannelMessage(
+  channelId: string,
+  messageId: string,
+  embeds: DiscordEmbed[]
+): Promise<boolean> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages/${messageId}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ embeds }),
+  });
+  return res.ok;
+}
+
+/**
+ * Cherche, parmi les derniers messages d'un salon, celui dont le premier embed a un titre
+ * contenant `titleIncludes` — sert à retrouver le message de statut à éditer plutôt que d'en
+ * reposter un nouveau à chaque vérification.
+ */
+export async function findMessageByEmbedTitle(
+  channelId: string,
+  titleIncludes: string
+): Promise<string | null> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=20`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+
+  const data: Array<{ id: string; embeds?: DiscordRawEmbed[] }> = await res.json();
+  const match = data.find((m) => m.embeds?.[0]?.title?.includes(titleIncludes));
+  return match?.id ?? null;
 }

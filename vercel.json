@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/cron/check-sessions", "schedule": "0 9 * * *" }
+    { "path": "/api/cron/check-sessions", "schedule": "0 9 * * *" },
+    { "path": "/api/cron/update-status-embed", "schedule": "15 9 * * *" }
   ]
 }

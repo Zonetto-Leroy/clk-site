@@ -1,4 +1,4 @@
-name: Vérifie les nouvelles sessions RP
+name: Verifications periodiques (sessions RP + statut Discord)
 
 on:
   schedule:
@@ -12,4 +12,8 @@ jobs:
       - name: Appelle /api/cron/check-sessions
         run: |
           curl -sf -X GET "https://clk-site.vercel.app/api/cron/check-sessions" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+      - name: Appelle /api/cron/update-status-embed
+        run: |
+          curl -sf -X GET "https://clk-site.vercel.app/api/cron/update-status-embed" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
