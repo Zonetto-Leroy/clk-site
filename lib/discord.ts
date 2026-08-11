@@ -391,12 +391,14 @@ const BUTTON_STYLES: Record<DiscordButton["style"], number> = {
   danger: 4,
 };
 
+export type DiscordApiResult = { ok: boolean; error?: string };
+
 /** Poste un message (avec embed(s) et boutons optionnels) dans un salon via le token du bot. */
 export async function postChannelMessage(
   channelId: string,
   embeds: DiscordEmbed[],
   buttons: DiscordButton[] = []
-): Promise<boolean> {
+): Promise<DiscordApiResult> {
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
   const components = buttons.length
     ? [
@@ -417,7 +419,8 @@ export async function postChannelMessage(
     headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ embeds, components }),
   });
-  return res.ok;
+  if (res.ok) return { ok: true };
+  return { ok: false, error: await res.text() };
 }
 
 /** Édite un message existant du bot (même principe que postChannelMessage, mais en PATCH). */
@@ -425,7 +428,7 @@ export async function editChannelMessage(
   channelId: string,
   messageId: string,
   embeds: DiscordEmbed[]
-): Promise<boolean> {
+): Promise<DiscordApiResult> {
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
 
   const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages/${messageId}`, {
@@ -433,7 +436,8 @@ export async function editChannelMessage(
     headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ embeds }),
   });
-  return res.ok;
+  if (res.ok) return { ok: true };
+  return { ok: false, error: await res.text() };
 }
 
 /**

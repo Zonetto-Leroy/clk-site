@@ -59,9 +59,9 @@ export async function GET(request: Request) {
   };
 
   const existingId = await findMessageByEmbedTitle(channelId, EMBED_TITLE);
-  const ok = existingId
+  const result = existingId
     ? await editChannelMessage(channelId, existingId, [embed])
     : await postChannelMessage(channelId, [embed]);
 
-  return NextResponse.json({ ok, action: existingId ? "edited" : "created" });
+  return NextResponse.json({ ...result, action: existingId ? "edited" : "created" });
 }

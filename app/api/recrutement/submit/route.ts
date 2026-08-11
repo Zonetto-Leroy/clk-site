@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
     ]
   );
 
-  if (!posted) {
+  if (!posted.ok) {
     return NextResponse.json({ error: "discord_error" }, { status: 502 });
   }
 
