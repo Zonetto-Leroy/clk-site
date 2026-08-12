@@ -6,6 +6,9 @@ import {
   MessageCircle,
   ShieldCheck,
   CalendarDays,
+  Shield,
+  Siren,
+  Flame,
   type LucideIcon,
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
@@ -16,12 +19,42 @@ import { fetchGalleryImages } from "@/lib/discord";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
-const DEPARTMENTS = [
-  { name: "LAPD", desc: "Los Angeles Police Department — patrouilles et maintien de l'ordre dans la ville." },
-  { name: "LASD", desc: "Los Angeles Sheriff's Department — sécurité du comté et unités spécialisées." },
-  { name: "CHP", desc: "California Highway Patrol — patrouille et contrôle du réseau routier de l'État." },
-  { name: "LAFD", desc: "Los Angeles Fire Department — secours et incendies dans la ville." },
-  { name: "LA(CO)FD", desc: "Los Angeles County Fire Department — secours et incendies à l'échelle du comté." },
+type Department = { name: string; full: string; desc: string; icon: LucideIcon };
+
+const LAW_ENFORCEMENT: Department[] = [
+  {
+    name: "LAPD",
+    full: "Los Angeles Police Department",
+    desc: "Patrouilles urbaines, maintien de l'ordre et interventions au sein de la ville de Los Angeles.",
+    icon: Shield,
+  },
+  {
+    name: "LASD",
+    full: "Los Angeles Sheriff's Department",
+    desc: "Sécurité à l'échelle du comté, unités spécialisées et gestion des zones hors juridiction LAPD.",
+    icon: Shield,
+  },
+  {
+    name: "CHP",
+    full: "California Highway Patrol",
+    desc: "Patrouille et contrôle du réseau routier de l'État, interventions sur autoroutes et grands axes.",
+    icon: Siren,
+  },
+];
+
+const FIRE_RESCUE: Department[] = [
+  {
+    name: "LAFD",
+    full: "Los Angeles Fire Department",
+    desc: "Secours à personne et lutte contre les incendies à l'intérieur de la ville de Los Angeles.",
+    icon: Flame,
+  },
+  {
+    name: "LA(CO)FD",
+    full: "Los Angeles County Fire Department",
+    desc: "Secours à personne et lutte contre les incendies à l'échelle du comté de Los Angeles.",
+    icon: Flame,
+  },
 ];
 
 type QuickLink = {
@@ -129,16 +162,46 @@ export default async function Home() {
         <h2 className="text-center font-display text-2xl font-semibold uppercase tracking-wide">
           Départements
         </h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {DEPARTMENTS.map((dept) => (
-            <div
-              key={dept.name}
-              className="rounded-xl border border-border bg-background-elevated p-6 transition-colors hover:border-clk-danger/60"
-            >
-              <h3 className="font-display text-lg font-semibold">{dept.name}</h3>
-              <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
-            </div>
-          ))}
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-foreground-muted">
+          Cinq départements jouables, entre forces de l&apos;ordre et services de secours.
+        </p>
+
+        <div className="mt-10">
+          <span className="inline-flex items-center rounded-full border border-clk-primary/40 bg-clk-primary/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-primary">
+            Forces de l&apos;ordre
+          </span>
+          <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {LAW_ENFORCEMENT.map((dept) => (
+              <div
+                key={dept.name}
+                className="rounded-xl border border-border bg-background-elevated p-6 transition-colors hover:border-clk-primary/60"
+              >
+                <dept.icon className="h-8 w-8 text-clk-primary" strokeWidth={1.75} />
+                <h3 className="mt-4 font-display text-lg font-semibold">{dept.name}</h3>
+                <p className="text-xs text-foreground-muted">{dept.full}</p>
+                <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
+            Secours
+          </span>
+          <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {FIRE_RESCUE.map((dept) => (
+              <div
+                key={dept.name}
+                className="rounded-xl border border-border bg-background-elevated p-6 transition-colors hover:border-clk-danger/60"
+              >
+                <dept.icon className="h-8 w-8 text-clk-danger" strokeWidth={1.75} />
+                <h3 className="mt-4 font-display text-lg font-semibold">{dept.name}</h3>
+                <p className="text-xs text-foreground-muted">{dept.full}</p>
+                <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
