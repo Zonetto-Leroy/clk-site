@@ -5,6 +5,10 @@ export default async function ProfilPage() {
   const session = await getSession();
   if (!session) redirect("/api/auth/discord/login");
 
+  // Filtre les rôles purement décoratifs (séparateurs "----" utilisés côté Discord
+  // pour organiser visuellement la liste des rôles, sans aucun sens hors Discord).
+  const visibleRoles = session.roles.filter((role) => /[a-zA-Z0-9]/.test(role.name));
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <div className="rounded-2xl border border-border bg-background-elevated p-8">
@@ -46,18 +50,18 @@ export default async function ProfilPage() {
             </p>
           )}
 
-          {session.isMember && session.roles.length > 1 && (
+          {session.isMember && visibleRoles.length > 0 && (
             <div className="mt-6">
               <p className="text-sm uppercase tracking-wide text-foreground-muted">Tous tes rôles</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {session.roles.map((role) => (
-                  <span
-                    key={role.id}
-                    className="rounded-full border px-3 py-1 text-xs font-medium"
-                    style={{ borderColor: role.color, color: role.color }}
-                  >
-                    {role.name}
-                  </span>
+              <div className="mt-3 space-y-1.5">
+                {visibleRoles.map((role) => (
+                  <div key={role.id} className="flex items-center gap-2.5 text-sm">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: role.color }}
+                    />
+                    <span style={{ color: role.color }}>{role.name}</span>
+                  </div>
                 ))}
               </div>
             </div>
