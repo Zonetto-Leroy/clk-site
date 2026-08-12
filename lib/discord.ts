@@ -201,13 +201,6 @@ export async function fetchStaffMembers(): Promise<StaffMember[]> {
   return fetchMembersByRoleId(staffRoleId);
 }
 
-/** Liste des membres du staff actuellement marqués absents (rôle "Staff absent"). */
-export async function fetchAbsentStaffMembers(): Promise<StaffMember[]> {
-  const absentRoleId = process.env.ABSENT_ROLE_ID;
-  if (!absentRoleId) return [];
-  return fetchMembersByRoleId(absentRoleId);
-}
-
 export type RosterMember = {
   id: string;
   displayName: string;
