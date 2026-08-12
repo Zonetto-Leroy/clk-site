@@ -1,16 +1,22 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MessageSquare, CalendarDays, UserX, ServerCog, ScrollText, BookOpen, type LucideIcon } from "lucide-react";
-import { getSession, isStaff } from "@/lib/auth";
 import {
-  fetchChannelMessages,
-  fetchChannelName,
-  fetchGuildRoles,
-  fetchMemberDisplayNameById,
-  fetchStaffMembers,
-  roleColorToHex,
-} from "@/lib/discord";
-import { extractMentionIds, renderDiscordContent } from "@/lib/discordMarkup";
+  MessageSquare,
+  CalendarDays,
+  UserX,
+  ServerCog,
+  ScrollText,
+  BookOpen,
+  Users,
+  Radio,
+  Rocket,
+  TrendingUp,
+  TrendingDown,
+  type LucideIcon,
+} from "lucide-react";
+import { getSession, isStaff } from "@/lib/auth";
+import { fetchGuildRoles, fetchGuildStats, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
+import { recordMemberSnapshot, getMemberDelta } from "@/lib/guildStats";
 
 // Rôles de grade, du plus élevé au plus bas — sert à regrouper l'équipe par rang.
 // Un membre qui n'a aucun de ces rôles (juste EQUIPE CLK) tombe dans le groupe "Équipe CLK".
@@ -24,6 +30,7 @@ const STAFF_RANK_ROLE_IDS = [
 ];
 
 const QUICK_LINKS: { title: string; href: string; icon: LucideIcon }[] = [
+  { title: "Annonces", href: "/staff/annonces", icon: ScrollText },
   { title: "Messagerie", href: "/staff/messagerie", icon: MessageSquare },
   { title: "Sessions RP", href: "/staff/sessions", icon: CalendarDays },
   { title: "Absences", href: "/staff/absences", icon: UserX },
@@ -46,34 +53,19 @@ export default async function StaffPage() {
     );
   }
 
-  const announcementsChannelId = process.env.ANNOUNCEMENTS_CHANNEL_ID;
-  const [staffMembers, guildRoles, announcements] = await Promise.all([
+  const [staffMembers, guildRoles, guildStats] = await Promise.all([
     fetchStaffMembers(),
     fetchGuildRoles(),
-    announcementsChannelId ? fetchChannelMessages(announcementsChannelId, 5) : Promise.resolve([]),
+    fetchGuildStats(),
   ]);
   const roleById = new Map(guildRoles.map((r) => [r.id, r]));
 
-  // Résout les mentions de salon/membre présentes dans le contenu brut des annonces,
-  // pour ne plus afficher de <#id>/<@id> tels quels (voir lib/discordMarkup.tsx).
-  const mentionIds = announcements.reduce(
-    (acc, msg) => {
-      const { channelIds, userIds } = extractMentionIds(msg.content);
-      channelIds.forEach((id) => acc.channelIds.add(id));
-      userIds.forEach((id) => acc.userIds.add(id));
-      return acc;
-    },
-    { channelIds: new Set<string>(), userIds: new Set<string>() }
-  );
-  const [channelNamePairs, userNamePairs] = await Promise.all([
-    Promise.all([...mentionIds.channelIds].map(async (id) => [id, await fetchChannelName(id)] as const)),
-    Promise.all([...mentionIds.userIds].map(async (id) => [id, await fetchMemberDisplayNameById(id)] as const)),
-  ]);
-  const markupCtx = {
-    roleById,
-    channelNameById: new Map(channelNamePairs.filter(([, name]) => name).map(([id, name]) => [id, name!])),
-    userNameById: new Map(userNamePairs.filter(([, name]) => name).map(([id, name]) => [id, name!])),
-  };
+  let memberDelta: number | null = null;
+  if (guildStats) {
+    // Best-effort : n'empêche pas la page de s'afficher si Redis est indisponible.
+    await recordMemberSnapshot(guildStats.memberCount).catch(() => {});
+    memberDelta = await getMemberDelta(guildStats.memberCount, 7).catch(() => null);
+  }
 
   const rankGroups = STAFF_RANK_ROLE_IDS.map((roleId) => ({
     role: roleById.get(roleId),
@@ -109,7 +101,7 @@ export default async function StaffPage() {
         </div>
       </div>
 
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
         {QUICK_LINKS.map(({ title, href, icon: Icon }) => (
           <Link
             key={href}
@@ -125,39 +117,55 @@ export default async function StaffPage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-8">
           <section>
-            <h2 className="font-display text-lg font-semibold uppercase tracking-wide">Annonces</h2>
-            <p className="mt-1 text-xs text-foreground-muted">
-              Reprises automatiquement du salon #annonces — poste normalement là-bas pour publier ici.
-            </p>
-            {announcements.length > 0 ? (
-              <div className="mt-4 space-y-3">
-                {announcements.map((msg) => (
-                  <div key={msg.id} className="rounded-xl border border-border bg-background-elevated p-5">
-                    <div className="flex items-center gap-2 text-xs text-foreground-muted">
-                      {msg.authorAvatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={msg.authorAvatarUrl} alt="" className="h-6 w-6 rounded-full" />
+            <h2 className="font-display text-lg font-semibold uppercase tracking-wide">Statistiques Discord</h2>
+            {guildStats ? (
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="rounded-xl border border-border bg-background-elevated p-5 text-center">
+                  <Users className="mx-auto h-5 w-5 text-foreground-muted" />
+                  <div className="mt-2 text-2xl font-bold">{guildStats.memberCount.toLocaleString("fr-FR")}</div>
+                  <div className="text-xs text-foreground-muted">Membres</div>
+                </div>
+                <div className="rounded-xl border border-border bg-background-elevated p-5 text-center">
+                  <Radio className="mx-auto h-5 w-5 text-clk-success" />
+                  <div className="mt-2 text-2xl font-bold">{guildStats.onlineCount.toLocaleString("fr-FR")}</div>
+                  <div className="text-xs text-foreground-muted">En ligne</div>
+                </div>
+                <div className="rounded-xl border border-border bg-background-elevated p-5 text-center">
+                  <Rocket className="mx-auto h-5 w-5 text-foreground-muted" />
+                  <div className="mt-2 text-2xl font-bold">{guildStats.boostCount.toLocaleString("fr-FR")}</div>
+                  <div className="text-xs text-foreground-muted">Boosts</div>
+                </div>
+                <div className="rounded-xl border border-border bg-background-elevated p-5 text-center">
+                  {memberDelta !== null ? (
+                    <>
+                      {memberDelta >= 0 ? (
+                        <TrendingUp className="mx-auto h-5 w-5 text-clk-success" />
                       ) : (
-                        <span className="h-6 w-6 rounded-full bg-clk-primary" />
+                        <TrendingDown className="mx-auto h-5 w-5 text-clk-danger" />
                       )}
-                      <span className="font-medium text-foreground">{msg.authorName}</span>
-                      <span>
-                        {new Date(msg.timestamp).toLocaleDateString("fr-FR", {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                    <div className="mt-3 text-sm leading-relaxed">{renderDiscordContent(msg.content, markupCtx)}</div>
-                  </div>
-                ))}
+                      <div className={`mt-2 text-2xl font-bold ${memberDelta >= 0 ? "text-clk-success" : "text-clk-danger"}`}>
+                        {memberDelta >= 0 ? "+" : ""}
+                        {memberDelta}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <TrendingUp className="mx-auto h-5 w-5 text-foreground-muted" />
+                      <div className="mt-2 text-2xl font-bold text-foreground-muted">—</div>
+                    </>
+                  )}
+                  <div className="text-xs text-foreground-muted">7 derniers jours</div>
+                </div>
               </div>
             ) : (
               <div className="mt-4 rounded-xl border border-border bg-background-elevated p-6 text-sm text-foreground-muted">
-                Aucune annonce pour le moment.
+                Statistiques indisponibles pour le moment.
               </div>
+            )}
+            {guildStats && memberDelta === null && (
+              <p className="mt-2 text-xs text-foreground-muted">
+                Pas encore assez d&apos;historique pour calculer la croissance — reviens dans quelques jours.
+              </p>
             )}
           </section>
         </div>
