@@ -38,7 +38,6 @@ export async function GET(request: NextRequest) {
     // Le pseudo serveur ("nick") n'est pas fiable via l'endpoint "@me" côté utilisateur —
     // on le relit via le bot, comme pour le roster/staff.
     const nick = memberRoleIds !== null ? await fetchMemberNick(user.id) : null;
-    console.log("[auth/callback] debug", { userId: user.id, username: user.username, globalName: user.global_name, nick });
 
     let roles: SessionRole[] = [];
     let topRole: SessionRole | null = null;
