@@ -7,6 +7,7 @@ import {
   fetchDiscordUser,
   fetchGuildRoles,
   fetchGuildMember,
+  fetchMemberNick,
   roleColorToHex,
 } from "@/lib/discord";
 import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS, type SessionRole } from "@/lib/auth";
@@ -34,6 +35,9 @@ export async function GET(request: NextRequest) {
     const user = await fetchDiscordUser(tokenData.access_token);
     const member = await fetchGuildMember(tokenData.access_token);
     const memberRoleIds = member?.roleIds ?? null;
+    // Le pseudo serveur ("nick") n'est pas fiable via l'endpoint "@me" côté utilisateur —
+    // on le relit via le bot, comme pour le roster/staff.
+    const nick = memberRoleIds !== null ? await fetchMemberNick(user.id) : null;
 
     let roles: SessionRole[] = [];
     let topRole: SessionRole | null = null;
@@ -55,7 +59,7 @@ export async function GET(request: NextRequest) {
     const token = await createSessionToken({
       discordId: user.id,
       username: user.username,
-      displayName: member?.nick || user.global_name || user.username,
+      displayName: nick || user.global_name || user.username,
       avatarUrl: discordAvatarUrl(user),
       isMember: memberRoleIds !== null,
       roles,

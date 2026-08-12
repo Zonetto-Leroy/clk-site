@@ -59,12 +59,10 @@ export function discordAvatarUrl(user: DiscordUser): string | null {
 
 export type DiscordGuildMember = {
   roleIds: string[];
-  /** Pseudo défini sur CE serveur (ex: "GDP | Nicholas Darden") — prioritaire sur le pseudo global. */
-  nick: string | null;
 };
 
 /**
- * Récupère les rôles + le pseudo du visiteur sur le serveur CLK, via SON propre access token
+ * Récupère les rôles du visiteur sur le serveur CLK, via SON propre access token
  * (scope "guilds.members.read"). Retourne null s'il n'est pas membre du serveur.
  */
 export async function fetchGuildMember(accessToken: string): Promise<DiscordGuildMember | null> {
@@ -76,7 +74,23 @@ export async function fetchGuildMember(accessToken: string): Promise<DiscordGuil
   if (!res.ok) throw new Error(`Impossible de récupérer les rôles Discord (${res.status})`);
 
   const data = await res.json();
-  return { roleIds: (data.roles as string[]) || [], nick: (data.nick as string | null) ?? null };
+  return { roleIds: (data.roles as string[]) || [] };
+}
+
+/**
+ * Pseudo serveur d'un membre précis via le token du bot — même principe que le roster/staff
+ * (fiable), contrairement à l'endpoint "@me" côté utilisateur qui ne renvoie pas toujours "nick".
+ */
+export async function fetchMemberNick(userId: string): Promise<string | null> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+  const res = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  return (data.nick as string | null) ?? null;
 }
 
 export type DiscordRoleDef = {
