@@ -111,9 +111,19 @@ const QUICK_LINKS: QuickLink[] = [
   },
 ];
 
+function shuffle<T>(items: T[]): T[] {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export default async function Home() {
   const galleryChannelId = process.env.GALLERY_CHANNEL_ID;
-  const galleryImages = galleryChannelId ? (await fetchGalleryImages(galleryChannelId, 10)) : [];
+  const galleryPool = galleryChannelId ? (await fetchGalleryImages(galleryChannelId, 40)) : [];
+  const galleryImages = shuffle(galleryPool).slice(0, 10);
 
   return (
     <div>
