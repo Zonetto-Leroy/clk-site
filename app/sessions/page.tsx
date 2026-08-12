@@ -7,7 +7,6 @@ import SessionRsvpPanel from "./SessionRsvpPanel";
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
 
 const FIELD_ICONS: Record<string, typeof CalendarDays> = {
-  date: CalendarDays,
   heure: Clock,
   organisateur: User,
   serveur: MapPin,
@@ -16,6 +15,19 @@ const FIELD_ICONS: Record<string, typeof CalendarDays> = {
 
 function fieldIcon(label: string) {
   return FIELD_ICONS[label.toLowerCase()] ?? Target;
+}
+
+function parseDateBadge(dateValue: string | undefined) {
+  if (!dateValue) return null;
+  const match = dateValue.match(/(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})/);
+  if (!match) return null;
+  const months = [
+    "JANV", "FÉVR", "MARS", "AVR", "MAI", "JUIN",
+    "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC",
+  ];
+  const day = match[1].padStart(2, "0");
+  const monthIndex = Math.min(Math.max(parseInt(match[2], 10) - 1, 0), 11);
+  return { day, month: months[monthIndex] };
 }
 
 export default async function SessionsPage() {
@@ -27,6 +39,9 @@ export default async function SessionsPage() {
   const currentUser = session
     ? { id: session.discordId, name: session.username, avatarUrl: session.avatarUrl }
     : null;
+
+  const chpRoleId = process.env.CHP_ROLE_ID;
+  const hasChpRole = Boolean(session && chpRoleId && session.roles.some((r) => r.id === chpRoleId));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -43,34 +58,62 @@ export default async function SessionsPage() {
         <div className="space-y-6">
           {sessions.map((s) => {
             const { fields, description } = parseSessionDescription(s.description);
+            const dateField = fields.find((f) => f.label.toLowerCase() === "date");
+            const otherFields = fields.filter((f) => f.label.toLowerCase() !== "date");
+            const dateBadge = parseDateBadge(dateField?.value);
+
             return (
-              <div key={s.id} className="rounded-2xl border border-border bg-background-elevated p-6">
-                <h2 className="font-display text-lg font-semibold uppercase tracking-wide">{s.title}</h2>
-
-                {fields.length > 0 && (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {fields.map((f) => {
-                      const Icon = fieldIcon(f.label);
-                      return (
-                        <div key={f.label} className="flex items-center gap-2 text-sm">
-                          <Icon className="h-4 w-4 shrink-0 text-foreground-muted" />
-                          <span className="text-foreground-muted">{f.label} :</span>
-                          <span className="font-medium">{f.value}</span>
-                        </div>
-                      );
-                    })}
+              <div key={s.id} className="overflow-hidden rounded-2xl border border-border bg-background-elevated">
+                <div className="flex items-stretch gap-5 bg-clk-primary/5 p-6 sm:p-8">
+                  {dateBadge && (
+                    <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-clk-primary text-white">
+                      <span className="text-xl font-bold leading-none">{dateBadge.day}</span>
+                      <span className="mt-1 text-[10px] font-semibold tracking-widest">{dateBadge.month}</span>
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h2 className="font-display text-lg font-semibold uppercase tracking-wide">{s.title}</h2>
+                    {dateField && !dateBadge && (
+                      <p className="mt-1 text-sm text-foreground-muted">{dateField.value}</p>
+                    )}
                   </div>
-                )}
+                </div>
 
-                {description && (
-                  <p className="mt-4 whitespace-pre-wrap text-sm text-foreground-muted">{description}</p>
-                )}
+                <div className="p-6 sm:p-8">
+                  {otherFields.length > 0 && (
+                    <div
+                      className={`grid gap-4 ${
+                        otherFields.length === 1
+                          ? ""
+                          : otherFields.length === 2
+                          ? "sm:grid-cols-2"
+                          : "sm:grid-cols-3"
+                      }`}
+                    >
+                      {otherFields.map((f) => {
+                        const Icon = fieldIcon(f.label);
+                        return (
+                          <div key={f.label} className="rounded-xl border border-border p-4 text-center">
+                            <Icon className="mx-auto h-5 w-5 text-foreground-muted" />
+                            <div className="mt-2 truncate text-sm font-semibold">{f.value}</div>
+                            <div className="text-xs text-foreground-muted">{f.label}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                <SessionRsvpPanel
-                  sessionId={s.id}
-                  currentUser={currentUser}
-                  canParticipate={session?.isMember ?? false}
-                />
+                  {description && (
+                    <p className="mt-6 whitespace-pre-wrap text-sm text-foreground-muted">{description}</p>
+                  )}
+
+                  <SessionRsvpPanel
+                    sessionId={s.id}
+                    currentUser={currentUser}
+                    canParticipate={session?.isMember ?? false}
+                    hasChpRole={hasChpRole}
+                  />
+                </div>
               </div>
             );
           })}
