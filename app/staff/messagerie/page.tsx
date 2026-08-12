@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
+import { fetchStaffMembers } from "@/lib/discord";
 import StaffChat from "./StaffChat";
 
 export default async function StaffMessageriePage() {
@@ -17,6 +18,8 @@ export default async function StaffMessageriePage() {
     );
   }
 
+  const staffMembers = await fetchStaffMembers();
+
   return (
     <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-6xl flex-col px-4 py-8 sm:px-6">
       <div className="mb-4">
@@ -25,7 +28,7 @@ export default async function StaffMessageriePage() {
         </span>
         <h1 className="mt-3 font-display text-2xl font-semibold uppercase tracking-wide">Messagerie</h1>
       </div>
-      <StaffChat />
+      <StaffChat staffMembers={staffMembers} />
     </div>
   );
 }

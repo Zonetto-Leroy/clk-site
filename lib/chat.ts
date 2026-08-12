@@ -11,6 +11,12 @@ export type ChatChannel = {
   createdAt: string;
 };
 
+export type ChatAttachment = {
+  url: string;
+  contentType: string;
+  name: string;
+};
+
 export type ChatMessage = {
   id: string;
   channelId: string;
@@ -18,6 +24,7 @@ export type ChatMessage = {
   authorName: string;
   authorAvatarUrl: string | null;
   content: string;
+  attachment?: ChatAttachment | null;
   timestamp: string;
 };
 
@@ -51,6 +58,14 @@ export async function createChannel(name: string): Promise<ChatChannel | null> {
   return channel;
 }
 
+/** Supprime un salon et tout son historique de messages. */
+export async function deleteChannel(channelId: string): Promise<void> {
+  const redis = getRedis();
+  if (!redis) return;
+  await redis.hdel(CHANNELS_KEY, channelId);
+  await redis.del(`${MESSAGES_KEY_PREFIX}${channelId}`);
+}
+
 export async function getMessages(channelId: string, limit = 100): Promise<ChatMessage[]> {
   const redis = getRedis();
   if (!redis) return [];
@@ -58,19 +73,20 @@ export async function getMessages(channelId: string, limit = 100): Promise<ChatM
   return raw || [];
 }
 
-/** Poste un message et borne l'historique du salon à MAX_MESSAGES_PER_CHANNEL (coût Redis maîtrisé). */
+/** Poste un message (texte et/ou pièce jointe) et borne l'historique du salon (coût Redis maîtrisé). */
 export async function postMessage(input: {
   channelId: string;
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
   content: string;
+  attachment?: ChatAttachment | null;
 }): Promise<ChatMessage | null> {
   const redis = getRedis();
   if (!redis) return null;
 
   const content = input.content.trim().slice(0, 2000);
-  if (!content) return null;
+  if (!content && !input.attachment) return null;
 
   const message: ChatMessage = {
     id: crypto.randomUUID(),
@@ -79,6 +95,7 @@ export async function postMessage(input: {
     authorName: input.authorName,
     authorAvatarUrl: input.authorAvatarUrl,
     content,
+    attachment: input.attachment ?? null,
     timestamp: new Date().toISOString(),
   };
 

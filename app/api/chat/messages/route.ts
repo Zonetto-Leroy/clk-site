@@ -21,8 +21,8 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  if (!body?.channelId || !body?.content) {
-    return NextResponse.json({ error: "channelId ou content manquant" }, { status: 400 });
+  if (!body?.channelId || (!body?.content && !body?.attachment)) {
+    return NextResponse.json({ error: "channelId, content ou attachment manquant" }, { status: 400 });
   }
 
   const message = await postMessage({
@@ -30,7 +30,8 @@ export async function POST(request: Request) {
     authorId: session.discordId,
     authorName: session.username,
     authorAvatarUrl: session.avatarUrl,
-    content: body.content,
+    content: body.content || "",
+    attachment: body.attachment ?? null,
   });
   if (!message) {
     return NextResponse.json({ error: "Message vide ou messagerie non configurée" }, { status: 503 });
