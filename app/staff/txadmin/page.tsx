@@ -58,6 +58,7 @@ export default async function StaffTxAdminPage() {
           </div>
         ) : (
           <ServerStatusCard
+            serverName="California Law Keepers"
             online={online}
             players={players}
             uptime={parsed.uptime}

@@ -16,9 +16,15 @@ function normalize(s: string): string {
     .toLowerCase();
 }
 
+/** Retire le formatage Markdown Discord (blocs de code, gras) qui n'a aucun sens hors Discord. */
+function stripMarkdown(s: string): string {
+  return s.replace(/`+/g, "").replace(/\*\*/g, "").trim();
+}
+
 function findField(fields: DiscordRawEmbed["fields"], includes: string): string | null {
   const needle = normalize(includes);
-  return fields?.find((f) => normalize(f.name).includes(needle))?.value ?? null;
+  const value = fields?.find((f) => normalize(f.name).includes(needle))?.value;
+  return value ? stripMarkdown(value) : null;
 }
 
 /**

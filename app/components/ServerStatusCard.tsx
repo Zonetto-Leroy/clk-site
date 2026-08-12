@@ -2,6 +2,7 @@ import { Users, Clock, RotateCw } from "lucide-react";
 import CopyButton from "./CopyButton";
 
 export type ServerStatusCardProps = {
+  serverName?: string;
   online: boolean;
   players?: string | null;
   uptime?: string | null;
@@ -11,6 +12,7 @@ export type ServerStatusCardProps = {
 };
 
 export default function ServerStatusCard({
+  serverName,
   online,
   players,
   uptime,
@@ -32,7 +34,12 @@ export default function ServerStatusCard({
       )}
 
       <div className="p-6 sm:p-8">
-        <div className="flex items-center justify-center gap-3">
+        {serverName && (
+          <div className="text-center font-display text-sm font-semibold uppercase tracking-widest text-foreground-muted">
+            {serverName}
+          </div>
+        )}
+        <div className="mt-2 flex items-center justify-center gap-3">
           <span className={`h-3 w-3 rounded-full ${online ? "bg-clk-success" : "bg-clk-danger"}`} />
           <span className="font-display text-xl font-semibold uppercase tracking-wide">
             {online ? "En ligne" : "Hors ligne"}

@@ -37,6 +37,7 @@ export default async function StatusPage() {
           </div>
         ) : (
           <ServerStatusCard
+            serverName="California Law Keepers"
             online={online}
             players={players}
             uptime={parsed.uptime}
