@@ -1,4 +1,5 @@
 import Link from "next/link";
+import GalleryBanner from "../components/GalleryBanner";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -13,6 +14,7 @@ const DEPARTMENTS = [
 export default function CandidaterPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <GalleryBanner className="mb-8" />
       <div className="mb-12 text-center">
         <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
           Rejoindre l&apos;équipe

@@ -17,6 +17,10 @@ import {
 import { getSession, isStaff } from "@/lib/auth";
 import { fetchGuildRoles, fetchGuildStats, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
 import { recordMemberSnapshot, getMemberDelta } from "@/lib/guildStats";
+import changelogData from "@/lib/changelog.json";
+
+type ChangelogEntry = { hash: string; date: string; message: string };
+const changelog = changelogData as ChangelogEntry[];
 
 // Rôles de grade, du plus élevé au plus bas — sert à regrouper l'équipe par rang.
 // Un membre qui n'a aucun de ces rôles (juste EQUIPE CLK) tombe dans le groupe "Équipe CLK".
@@ -66,6 +70,13 @@ export default async function StaffPage() {
     await recordMemberSnapshot(guildStats.memberCount).catch(() => {});
     memberDelta = await getMemberDelta(guildStats.memberCount, 7).catch(() => null);
   }
+
+  const changelogByDate = new Map<string, ChangelogEntry[]>();
+  for (const entry of changelog.slice(0, 10)) {
+    if (!changelogByDate.has(entry.date)) changelogByDate.set(entry.date, []);
+    changelogByDate.get(entry.date)!.push(entry);
+  }
+  const changelogGroups = [...changelogByDate.entries()];
 
   const rankGroups = STAFF_RANK_ROLE_IDS.map((roleId) => ({
     role: roleById.get(roleId),
@@ -168,6 +179,30 @@ export default async function StaffPage() {
               </p>
             )}
           </section>
+
+          {changelogGroups.length > 0 && (
+            <section>
+              <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
+                Dernières mises à jour du site
+              </h2>
+              <div className="mt-4 space-y-5">
+                {changelogGroups.map(([date, entries]) => (
+                  <div key={date} className="flex gap-4">
+                    <div className="w-16 shrink-0 pt-0.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                      {new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5 border-l border-border pl-4">
+                      {entries.map((entry) => (
+                        <p key={entry.hash} className="text-sm text-foreground-muted">
+                          {entry.message}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
         <div className="space-y-8">

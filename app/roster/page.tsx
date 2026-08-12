@@ -1,4 +1,5 @@
 import { fetchRosterMembers } from "@/lib/discord";
+import GalleryBanner from "../components/GalleryBanner";
 import RosterList from "./RosterList";
 
 export default async function RosterPage() {
@@ -6,6 +7,7 @@ export default async function RosterPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <GalleryBanner className="mb-8" />
       <div className="mb-8 text-center">
         <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Roster</h1>
         <p className="mt-2 text-foreground-muted">L&apos;annuaire des membres du serveur.</p>

@@ -20,6 +20,7 @@ import {
   ScrollText,
   Siren,
 } from "lucide-react";
+import GalleryBanner from "../components/GalleryBanner";
 
 type Rule = { icon: ComponentType<{ className?: string }>; title: string; desc: string };
 
@@ -138,6 +139,7 @@ function RuleList({ rules }: { rules: Rule[] }) {
 export default function ReglementPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <GalleryBanner className="mb-8" />
       <div className="mb-12 text-center">
         <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Règlement</h1>
         <p className="mx-auto mt-3 max-w-xl text-foreground-muted">

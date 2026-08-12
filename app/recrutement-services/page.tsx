@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
+import GalleryBanner from "../components/GalleryBanner";
 import RecruitmentForm from "./RecruitmentForm";
 
 export default async function RecrutementServicesPage() {
@@ -7,6 +8,7 @@ export default async function RecrutementServicesPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+      <GalleryBanner className="mb-8" />
       <div className="mb-8 text-center">
         <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
           CHP

@@ -1,5 +1,10 @@
 [
   {
+    "hash": "5573aa2",
+    "date": "2026-08-12",
+    "message": "Ajoute un changelog public sous le carrousel de la galerie sur l'accueil"
+  },
+  {
     "hash": "bcfb790",
     "date": "2026-08-12",
     "message": "Deplace les annonces dans leur propre page et ajoute des stats Discord sur la vue d'ensemble staff"
@@ -93,10 +98,5 @@
     "hash": "09d5e30",
     "date": "2026-08-12",
     "message": "Redesign les cartes de session (style maison) et remplace FDO par LEO avec choix de departement"
-  },
-  {
-    "hash": "7fb2839",
-    "date": "2026-08-12",
-    "message": "Ajoute les vrais logos des departements, retire LA(CO)FD, grille unifiee"
   }
 ]
