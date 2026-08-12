@@ -11,6 +11,8 @@ import {
 import HeroVideo from "./components/HeroVideo";
 import ServerStats from "./components/ServerStats";
 import LiveWidget from "./components/LiveWidget";
+import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
+import { fetchGalleryImages } from "@/lib/discord";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -70,7 +72,10 @@ const QUICK_LINKS: QuickLink[] = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const galleryChannelId = process.env.GALLERY_CHANNEL_ID;
+  const galleryImages = galleryChannelId ? (await fetchGalleryImages(galleryChannelId, 10)) : [];
+
   return (
     <div>
       <section className="relative min-h-[75vh] overflow-hidden border-b border-border">
@@ -105,6 +110,20 @@ export default function Home() {
           })}
         </div>
       </section>
+
+      {galleryImages.length > 0 && (
+        <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
+          <h2 className="mb-8 text-center font-display text-2xl font-semibold uppercase tracking-wide">
+            Galerie
+          </h2>
+          <HomeGalleryCarousel images={galleryImages} />
+          <div className="mt-6 text-center">
+            <Link href="/galerie" className="text-sm font-semibold text-clk-danger hover:underline">
+              Voir toute la galerie →
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="text-center font-display text-2xl font-semibold uppercase tracking-wide">
