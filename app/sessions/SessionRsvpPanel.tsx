@@ -8,17 +8,27 @@ import { REGION_DEPARTMENTS, ALL_DEPARTMENTS } from "@/lib/sessionRsvp";
 
 type CurrentUser = { id: string; name: string; avatarUrl: string | null };
 type Step = "role" | "department";
+type IconSpec = { icon: typeof ShieldCheck; logo?: string };
 
-const ROLES: { value: SessionRole; label: string; icon: typeof ShieldCheck }[] = [
+function ServiceIcon({ spec, className }: { spec: IconSpec; className: string }) {
+  if (spec.logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={spec.logo} alt="" className={`${className} shrink-0 rounded-full object-contain`} />;
+  }
+  const Icon = spec.icon;
+  return <Icon className={`${className} shrink-0`} />;
+}
+
+const ROLES: { value: SessionRole; label: string; icon: typeof ShieldCheck; logo?: string }[] = [
   { value: "LEO", label: "LEO", icon: ShieldCheck },
-  { value: "Pompier", label: "Pompier", icon: Flame },
+  { value: "Pompier", label: "Pompier", icon: Flame, logo: "/logo-lafd.png" },
   { value: "Civil", label: "Civil", icon: User },
 ];
 
-const DEPARTMENT_META: Record<SessionDepartment, { label: string; icon: typeof ShieldCheck }> = {
-  LAPD: { label: "LAPD", icon: ShieldCheck },
-  LASD: { label: "LASD", icon: ShieldCheck },
-  CHP: { label: "CHP", icon: Siren },
+const DEPARTMENT_META: Record<SessionDepartment, { label: string; icon: typeof ShieldCheck; logo: string }> = {
+  LAPD: { label: "LAPD", icon: ShieldCheck, logo: "/logo-lapd.png" },
+  LASD: { label: "LASD", icon: ShieldCheck, logo: "/logo-lasd.png" },
+  CHP: { label: "CHP", icon: Siren, logo: "/logo-chp.png" },
 };
 
 export default function SessionRsvpPanel({
@@ -105,14 +115,21 @@ export default function SessionRsvpPanel({
   const visibleDepartments = departmentPool.filter((d) => d !== "CHP" || hasChpRole);
   const visibleRoles = ROLES.filter((r) => r.value !== "LEO" || hasLeoRole);
 
-  const serviceColumns: { key: string; label: string; icon: typeof ShieldCheck; members: SessionRsvp[] }[] = [
+  const serviceColumns: { key: string; label: string; icon: typeof ShieldCheck; logo?: string; members: SessionRsvp[] }[] = [
     ...departmentPool.map((d) => ({
       key: d,
       label: DEPARTMENT_META[d].label,
       icon: DEPARTMENT_META[d].icon,
+      logo: DEPARTMENT_META[d].logo,
       members: present.filter((r) => r.role === "LEO" && r.department === d),
     })),
-    { key: "Pompier", label: "Pompier", icon: Flame, members: present.filter((r) => r.role === "Pompier") },
+    {
+      key: "Pompier",
+      label: "Pompier",
+      icon: Flame,
+      logo: "/logo-lafd.png",
+      members: present.filter((r) => r.role === "Pompier"),
+    },
     { key: "Civil", label: "Civil", icon: User, members: present.filter((r) => r.role === "Civil") },
   ];
 
@@ -166,7 +183,7 @@ export default function SessionRsvpPanel({
                   disabled={submitting}
                   className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 disabled:opacity-50"
                 >
-                  <meta.icon className="h-4 w-4" /> {meta.label}
+                  <ServiceIcon spec={meta} className="h-5 w-5" /> {meta.label}
                 </button>
               );
             })}
@@ -200,7 +217,7 @@ export default function SessionRsvpPanel({
                 disabled={submitting}
                 className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-danger/60 disabled:opacity-50"
               >
-                <r.icon className="h-4 w-4" /> {r.label}
+                <ServiceIcon spec={r} className="h-5 w-5" /> {r.label}
               </button>
             ))}
             <button
@@ -245,7 +262,7 @@ export default function SessionRsvpPanel({
           {serviceColumns.map((col) => (
             <div key={col.key} className="rounded-xl border border-border p-4">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
-                <col.icon className="h-4 w-4" /> {col.label} ({col.members.length})
+                <ServiceIcon spec={col} className="h-5 w-5" /> {col.label} ({col.members.length})
               </p>
               <div className="mt-3 space-y-2.5">
                 {col.members.length > 0 ? (
