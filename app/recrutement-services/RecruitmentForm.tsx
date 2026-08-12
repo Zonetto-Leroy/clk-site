@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-
-const DEPARTMENT = "CHP";
+import type { DepartmentCode } from "@/lib/departments";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export default function RecruitmentForm() {
+export default function RecruitmentForm({ department }: { department: DepartmentCode }) {
   const [status, setStatus] = useState<Status>("idle");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -20,7 +19,7 @@ export default function RecruitmentForm() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        department: DEPARTMENT,
+        department,
         characterName: data.get("characterName"),
         characterAge: data.get("characterAge"),
         experience: data.get("experience"),
@@ -50,7 +49,7 @@ export default function RecruitmentForm() {
       <div>
         <label className="mb-1.5 block text-sm font-medium">Département visé</label>
         <span className="inline-flex items-center rounded-full border border-clk-danger bg-clk-danger px-4 py-1.5 text-sm font-medium text-white">
-          {DEPARTMENT}
+          {department}
         </span>
       </div>
 

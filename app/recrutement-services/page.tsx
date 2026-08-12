@@ -1,9 +1,23 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, isDepartmentCode } from "@/lib/departments";
 import GalleryBanner from "../components/GalleryBanner";
 import RecruitmentForm from "./RecruitmentForm";
 
-export default async function RecrutementServicesPage() {
+export default async function RecrutementServicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ department?: string }>;
+}) {
+  const { department: requested } = await searchParams;
+  const department =
+    requested && isDepartmentCode(requested) && OPEN_DEPARTMENTS.includes(requested)
+      ? requested
+      : OPEN_DEPARTMENTS[0];
+
+  if (!department) redirect("/candidater");
+
   const session = await getSession();
 
   return (
@@ -11,19 +25,19 @@ export default async function RecrutementServicesPage() {
       <GalleryBanner className="mb-8" />
       <div className="mb-8 text-center">
         <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
-          CHP
+          {department}
         </span>
         <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">
-          Recrutement Services
+          Recrutement {department}
         </h1>
         <p className="mt-3 text-foreground-muted">
-          Candidature pour rejoindre le California Highway Patrol. Les autres services de police
-          sont actuellement à whitelist complète.
+          Candidature pour rejoindre le {DEPARTMENT_NAMES[department]}. Les autres services sont
+          actuellement à whitelist complète.
         </p>
       </div>
 
       {session ? (
-        <RecruitmentForm />
+        <RecruitmentForm department={department} />
       ) : (
         <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
           <p className="text-foreground-muted">

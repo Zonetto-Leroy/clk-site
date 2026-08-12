@@ -1,15 +1,21 @@
 import Link from "next/link";
+import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, type DepartmentCode } from "@/lib/departments";
 import GalleryBanner from "../components/GalleryBanner";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
-const DEPARTMENTS = [
-  { name: "CHP", desc: "California Highway Patrol — patrouille et contrôle du réseau routier de l'État.", open: true },
-  { name: "LAPD", desc: "Los Angeles Police Department — patrouilles et maintien de l'ordre dans la ville.", open: false },
-  { name: "LASD", desc: "Los Angeles Sheriff's Department — sécurité du comté et unités spécialisées.", open: false },
-  { name: "LAFD", desc: "Los Angeles Fire Department — secours et incendies dans la ville.", open: false },
-  { name: "LA(CO)FD", desc: "Los Angeles County Fire Department — secours et incendies à l'échelle du comté.", open: false },
-];
+const DEPARTMENT_DESCRIPTIONS: Record<DepartmentCode, string> = {
+  CHP: "Patrouille et contrôle du réseau routier de l'État, interventions sur autoroutes et grands axes.",
+  LAPD: "Patrouilles urbaines, maintien de l'ordre et interventions au sein de la ville de Los Angeles.",
+  LASD: "Sécurité à l'échelle du comté, unités spécialisées et gestion des zones hors juridiction LAPD.",
+  LAFD: "Secours à personne et lutte contre les incendies à l'intérieur de la ville de Los Angeles.",
+};
+
+const DEPARTMENTS = (Object.keys(DEPARTMENT_NAMES) as DepartmentCode[]).map((code) => ({
+  code,
+  desc: `${DEPARTMENT_NAMES[code]} — ${DEPARTMENT_DESCRIPTIONS[code]}`,
+  open: OPEN_DEPARTMENTS.includes(code),
+}));
 
 export default function CandidaterPage() {
   return (
@@ -31,11 +37,11 @@ export default function CandidaterPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {DEPARTMENTS.map((dept) => (
           <div
-            key={dept.name}
+            key={dept.code}
             className="flex flex-col rounded-xl border border-border bg-background-elevated p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold">{dept.name}</h2>
+              <h2 className="font-display text-lg font-semibold">{dept.code}</h2>
               {!dept.open && (
                 <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
                   Free Access
@@ -45,7 +51,7 @@ export default function CandidaterPage() {
             <p className="mt-2 flex-1 text-sm text-foreground-muted">{dept.desc}</p>
             {dept.open && (
               <Link
-                href="/recrutement-services"
+                href={`/recrutement-services?department=${dept.code}`}
                 className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
               >
                 Postuler en ligne →

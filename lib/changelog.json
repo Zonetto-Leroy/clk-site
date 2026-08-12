@@ -1,5 +1,10 @@
 [
   {
+    "hash": "44f0d26",
+    "date": "2026-08-12",
+    "message": "Ajoute le changelog sur /staff et decore le site avec des photos de la galerie"
+  },
+  {
     "hash": "5573aa2",
     "date": "2026-08-12",
     "message": "Ajoute un changelog public sous le carrousel de la galerie sur l'accueil"
@@ -93,10 +98,5 @@
     "hash": "f5864d2",
     "date": "2026-08-12",
     "message": "Corrige la regex de parsing des champs de session (format **Label :** avec deux-points dans le gras)"
-  },
-  {
-    "hash": "09d5e30",
-    "date": "2026-08-12",
-    "message": "Redesign les cartes de session (style maison) et remplace FDO par LEO avec choix de departement"
   }
 ]
