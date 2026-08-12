@@ -8,6 +8,7 @@ import RestartButton from "./RestartButton";
 import ResourcesPanel from "./ResourcesPanel";
 
 const TXADMIN_EMBED_TITLE = "Status du Serveur";
+const STATUS_BANNER = "/status-banner.png";
 
 export default async function StaffTxAdminPage() {
   const session = await getSession();
@@ -64,7 +65,7 @@ export default async function StaffTxAdminPage() {
             uptime={parsed.uptime}
             nextRestart={parsed.nextRestart}
             connectCommand={parsed.connectCommand}
-            imageUrl={parsed.imageUrl}
+            imageUrl={STATUS_BANNER}
           />
         )}
 

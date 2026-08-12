@@ -4,6 +4,7 @@ import { parseStatusEmbed } from "@/lib/serverStatus";
 import ServerStatusCard from "@/app/components/ServerStatusCard";
 
 const TXADMIN_EMBED_TITLE = "Status du Serveur";
+const STATUS_BANNER = "/status-banner.png";
 
 export default async function StatusPage() {
   const statusChannelId = process.env.STATUS_CHANNEL_ID;
@@ -43,7 +44,7 @@ export default async function StatusPage() {
             uptime={parsed.uptime}
             nextRestart={parsed.nextRestart}
             connectCommand={parsed.connectCommand}
-            imageUrl={parsed.imageUrl}
+            imageUrl={STATUS_BANNER}
           />
         )}
       </div>
