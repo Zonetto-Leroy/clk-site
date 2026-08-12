@@ -21,8 +21,10 @@ export default async function ProfilPage() {
             <div className="h-16 w-16 rounded-full bg-clk-primary" />
           )}
           <div>
-            <h1 className="font-display text-2xl font-semibold">{session.username}</h1>
-            <p className="text-sm text-foreground-muted">ID Discord : {session.discordId}</p>
+            <h1 className="font-display text-2xl font-semibold">{session.displayName}</h1>
+            <p className="text-sm text-foreground-muted">
+              {session.username} • ID Discord : {session.discordId}
+            </p>
           </div>
         </div>
 

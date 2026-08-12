@@ -55,7 +55,7 @@ export default async function StaffPage() {
           Espace Staff
         </h1>
         <p className="mt-2 text-foreground-muted">
-          Connecté en tant que <span className="text-foreground">{session.username}</span>
+          Connecté en tant que <span className="text-foreground">{session.displayName}</span>
           {session.topRole && (
             <>
               {" "}

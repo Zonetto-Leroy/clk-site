@@ -45,7 +45,7 @@ export default async function Header() {
               ) : (
                 <span className="h-7 w-7 rounded-full bg-clk-primary" />
               )}
-              {session.username}
+              {session.displayName}
             </Link>
           ) : (
             <Link
