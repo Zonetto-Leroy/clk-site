@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSession, isStaff } from "@/lib/auth";
 import { postChannelMessage, type DiscordEmbed } from "@/lib/discord";
-import { buildSessionDescription } from "@/lib/parseSessionDescription";
+import { createSession, setSessionDiscordMessageId } from "@/lib/sessions";
+import { broadcastPush } from "@/lib/push";
 import type { SessionRegion } from "@/lib/sessionRsvp";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
@@ -10,10 +11,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clk-site.vercel.ap
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!isStaff(session)) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
-  if (!SESSIONS_CHANNEL_ID) {
-    return NextResponse.json({ error: "SESSIONS_CHANNEL_ID non configuré" }, { status: 503 });
-  }
+  if (!session || !isStaff(session)) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
 
   const body = await request.json();
   const title = String(body?.title || "").trim();
@@ -25,30 +23,41 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Région requise (Nord ou Sud)" }, { status: 400 });
   }
 
-  const description = buildSessionDescription(
-    [
-      { label: "Date", icon: "🗓️", value: date },
-      { label: "Heure", icon: "⏰", value: String(body?.heure || "") },
-      { label: "Organisateur", icon: "👤", value: String(body?.organisateur || "") },
-      { label: "Serveur", icon: "📍", value: String(body?.serveur || "") },
-      { label: "Type de session", icon: "🎯", value: String(body?.type || "") },
-      { label: "Région", icon: "🧭", value: body.region },
-    ],
-    String(body?.description || "")
-  );
-
-  const embed: DiscordEmbed = {
+  const siteSession = await createSession({
     title,
-    description,
-    color: 0x0a1f44,
-    thumbnail: { url: `${SITE_URL}/logo.png` },
-    footer: { text: "California Law Keepers", icon_url: `${SITE_URL}/logo.png` },
-    timestamp: new Date().toISOString(),
-  };
-
-  const result = await postChannelMessage(SESSIONS_CHANNEL_ID, [embed]);
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error || "Échec de la publication sur Discord" }, { status: 502 });
+    date,
+    heure: String(body?.heure || ""),
+    organisateur: String(body?.organisateur || ""),
+    serveur: String(body?.serveur || ""),
+    type: String(body?.type || ""),
+    region: body.region,
+    description: String(body?.description || ""),
+    discordMessageId: null,
+    createdBy: session.discordId,
+  });
+  if (!siteSession) {
+    return NextResponse.json({ error: "Sessions RP non configurées (base Redis manquante)" }, { status: 503 });
   }
-  return NextResponse.json({ ok: true, id: result.id });
+
+  // Le détail de la session vit sur le site — Discord ne reçoit qu'un pointeur, pas l'embed complet.
+  if (SESSIONS_CHANNEL_ID) {
+    const embed: DiscordEmbed = {
+      title: "📢 Nouvelle session RP publiée",
+      description: `**${title}**\n${date}${siteSession.heure ? ` — ${siteSession.heure}` : ""}\n\nInscris-toi directement sur le site : [${SITE_URL.replace(/^https?:\/\//, "")}/sessions](${SITE_URL}/sessions)`,
+      url: `${SITE_URL}/sessions`,
+      color: 0x0a1f44,
+      thumbnail: { url: `${SITE_URL}/logo.png` },
+      footer: { text: "California Law Keepers", icon_url: `${SITE_URL}/logo.png` },
+      timestamp: new Date().toISOString(),
+    };
+    const posted = await postChannelMessage(SESSIONS_CHANNEL_ID, [embed]);
+    if (posted.ok && posted.id) {
+      siteSession.discordMessageId = posted.id;
+      await setSessionDiscordMessageId(siteSession.id, posted.id);
+    }
+  }
+
+  await broadcastPush({ title: "Nouvelle session RP", body: title, url: "/sessions" });
+
+  return NextResponse.json({ ok: true, session: siteSession });
 }

@@ -2,7 +2,6 @@ import webpush from "web-push";
 import { getRedis } from "./redis";
 
 const SUBSCRIPTIONS_KEY = "push:subscriptions";
-const LAST_NOTIFIED_SESSION_KEY = "push:sessions:last-notified-id";
 
 export type PushSubscriptionJSON = {
   endpoint: string;
@@ -51,17 +50,4 @@ export async function broadcastPush(payload: { title: string; body: string; url?
       }
     })
   );
-}
-
-/** ID de la dernière session RP pour laquelle un push a déjà été envoyé (dédup entre exécutions du cron). */
-export async function getLastNotifiedSessionId(): Promise<string | null> {
-  const redis = getRedis();
-  if (!redis) return null;
-  return (await redis.get<string>(LAST_NOTIFIED_SESSION_KEY)) ?? null;
-}
-
-export async function setLastNotifiedSessionId(id: string): Promise<void> {
-  const redis = getRedis();
-  if (!redis) return;
-  await redis.set(LAST_NOTIFIED_SESSION_KEY, id);
 }

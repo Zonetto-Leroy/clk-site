@@ -1,12 +1,9 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
-import { fetchSessionAnnouncements } from "@/lib/discord";
+import { listSessions } from "@/lib/sessions";
 import { getRsvps } from "@/lib/sessionRsvp";
-import { parseSessionDescription } from "@/lib/parseSessionDescription";
 import DeleteSessionButton from "@/app/components/DeleteSessionButton";
 import SessionCreateForm from "./SessionCreateForm";
-
-const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
 
 export default async function StaffSessionsPage() {
   const session = await getSession();
@@ -23,18 +20,15 @@ export default async function StaffSessionsPage() {
     );
   }
 
-  const sessions = SESSIONS_CHANNEL_ID ? await fetchSessionAnnouncements(SESSIONS_CHANNEL_ID, 30) : [];
+  const sessions = await listSessions();
   const history = await Promise.all(
     sessions.map(async (s) => {
       const rsvps = await getRsvps(s.id);
-      const { fields } = parseSessionDescription(s.description);
-      const dateLabel = fields.find((f) => f.label.toLowerCase() === "date")?.value ?? null;
-      const regionLabel = fields.find((f) => f.label.toLowerCase() === "région")?.value ?? null;
       return {
         id: s.id,
         title: s.title,
-        dateLabel,
-        regionLabel,
+        dateLabel: s.date,
+        regionLabel: s.region,
         present: rsvps.filter((r) => r.status === "present").length,
         absent: rsvps.filter((r) => r.status === "absent").length,
       };
@@ -49,7 +43,8 @@ export default async function StaffSessionsPage() {
         </span>
         <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Sessions RP</h1>
         <p className="mt-2 text-foreground-muted">
-          Crée une nouvelle session (publiée directement sur Discord) et consulte l&apos;historique.
+          Crée une nouvelle session (le site en garde le détail, Discord ne reçoit qu&apos;une annonce
+          avec un lien) et consulte l&apos;historique.
         </p>
       </div>
 

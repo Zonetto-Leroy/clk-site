@@ -1,31 +1,20 @@
-import { CalendarDays, Clock, User, MapPin, Target, Compass } from "lucide-react";
-import { fetchSessionAnnouncements } from "@/lib/discord";
+import { Clock, User, MapPin, Target, Compass, type LucideIcon } from "lucide-react";
+import { listSessions, type SiteSession } from "@/lib/sessions";
 import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
-import { parseSessionDescription } from "@/lib/parseSessionDescription";
-import type { SessionRegion } from "@/lib/sessionRsvp";
 import DeleteSessionButton from "@/app/components/DeleteSessionButton";
 import SessionRsvpPanel from "./SessionRsvpPanel";
 
-const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
-
-const FIELD_ICONS: Record<string, typeof CalendarDays> = {
-  heure: Clock,
-  organisateur: User,
-  serveur: MapPin,
-  "type de session": Target,
-  région: Compass,
-};
-
-function parseSessionRegion(value: string | undefined): SessionRegion | null {
-  return value === "Nord" || value === "Sud" ? value : null;
+function sessionFields(s: SiteSession): Array<{ label: string; value: string; icon: LucideIcon }> {
+  return [
+    { label: "Heure", value: s.heure, icon: Clock },
+    { label: "Organisateur", value: s.organisateur, icon: User },
+    { label: "Serveur", value: s.serveur, icon: MapPin },
+    { label: "Type de session", value: s.type, icon: Target },
+    { label: "Région", value: s.region, icon: Compass },
+  ].filter((f) => f.value.trim());
 }
 
-function fieldIcon(label: string) {
-  return FIELD_ICONS[label.toLowerCase()] ?? Target;
-}
-
-function parseDateBadge(dateValue: string | undefined) {
-  if (!dateValue) return null;
+function parseDateBadge(dateValue: string) {
   const match = dateValue.match(/(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})/);
   if (!match) return null;
   const months = [
@@ -38,10 +27,7 @@ function parseDateBadge(dateValue: string | undefined) {
 }
 
 export default async function SessionsPage() {
-  const [sessions, session] = await Promise.all([
-    SESSIONS_CHANNEL_ID ? fetchSessionAnnouncements(SESSIONS_CHANNEL_ID, 10) : Promise.resolve([]),
-    getSession(),
-  ]);
+  const [sessions, session] = await Promise.all([listSessions(), getSession()]);
 
   const currentUser = session
     ? { id: session.discordId, name: session.username, avatarUrl: session.avatarUrl }
@@ -65,13 +51,8 @@ export default async function SessionsPage() {
       {sessions.length > 0 ? (
         <div className="space-y-6">
           {sessions.map((s) => {
-            const { fields, description } = parseSessionDescription(s.description);
-            const dateField = fields.find((f) => f.label.toLowerCase() === "date");
-            const otherFields = fields.filter((f) => f.label.toLowerCase() !== "date");
-            const dateBadge = parseDateBadge(dateField?.value);
-            const sessionRegion = parseSessionRegion(
-              fields.find((f) => f.label.toLowerCase() === "région")?.value
-            );
+            const fields = sessionFields(s);
+            const dateBadge = parseDateBadge(s.date);
 
             return (
               <div
@@ -79,17 +60,15 @@ export default async function SessionsPage() {
                 className="overflow-hidden rounded-2xl border border-border bg-background-elevated transition-shadow duration-200 hover:shadow-sm"
               >
                 <div className="flex items-stretch gap-5 bg-clk-primary/5 p-6 sm:p-8">
-                  {dateBadge && (
+                  {dateBadge ? (
                     <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-clk-primary text-white">
                       <span className="text-xl font-bold leading-none">{dateBadge.day}</span>
                       <span className="mt-1 text-[10px] font-semibold tracking-widest">{dateBadge.month}</span>
                     </div>
-                  )}
+                  ) : null}
                   <div className="min-w-0 flex-1">
                     <h2 className="font-display text-lg font-semibold uppercase tracking-wide">{s.title}</h2>
-                    {dateField && !dateBadge && (
-                      <p className="mt-1 text-sm text-foreground-muted">{dateField.value}</p>
-                    )}
+                    {!dateBadge && <p className="mt-1 text-sm text-foreground-muted">{s.date}</p>}
                   </div>
                   {staff && (
                     <DeleteSessionButton
@@ -101,34 +80,27 @@ export default async function SessionsPage() {
                 </div>
 
                 <div className="p-6 sm:p-8">
-                  {otherFields.length > 0 && (
+                  {fields.length > 0 && (
                     <div
                       className={`grid gap-4 ${
-                        otherFields.length === 1
-                          ? ""
-                          : otherFields.length === 2
-                          ? "sm:grid-cols-2"
-                          : "sm:grid-cols-3"
+                        fields.length === 1 ? "" : fields.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
                       }`}
                     >
-                      {otherFields.map((f) => {
-                        const Icon = fieldIcon(f.label);
-                        return (
-                          <div
-                            key={f.label}
-                            className="rounded-xl border border-border p-4 text-center transition-colors duration-150 hover:border-clk-primary/40"
-                          >
-                            <Icon className="mx-auto h-5 w-5 text-foreground-muted" />
-                            <div className="mt-2 truncate text-sm font-semibold">{f.value}</div>
-                            <div className="text-xs text-foreground-muted">{f.label}</div>
-                          </div>
-                        );
-                      })}
+                      {fields.map((f) => (
+                        <div
+                          key={f.label}
+                          className="rounded-xl border border-border p-4 text-center transition-colors duration-150 hover:border-clk-primary/40"
+                        >
+                          <f.icon className="mx-auto h-5 w-5 text-foreground-muted" />
+                          <div className="mt-2 truncate text-sm font-semibold">{f.value}</div>
+                          <div className="text-xs text-foreground-muted">{f.label}</div>
+                        </div>
+                      ))}
                     </div>
                   )}
 
-                  {description && (
-                    <p className="mt-6 whitespace-pre-wrap text-sm text-foreground-muted">{description}</p>
+                  {s.description && (
+                    <p className="mt-6 whitespace-pre-wrap text-sm text-foreground-muted">{s.description}</p>
                   )}
 
                   <SessionRsvpPanel
@@ -136,7 +108,7 @@ export default async function SessionsPage() {
                     currentUser={currentUser}
                     canParticipate={isVerifiedMember(session)}
                     hasChpRole={hasChpRole}
-                    sessionRegion={sessionRegion}
+                    sessionRegion={s.region}
                   />
                 </div>
               </div>

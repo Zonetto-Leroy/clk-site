@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, isStaff } from "@/lib/auth";
 import { deleteChannelMessage } from "@/lib/discord";
+import { getSessionById, deleteSession } from "@/lib/sessions";
 import { deleteAllRsvps } from "@/lib/sessionRsvp";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
@@ -8,16 +9,16 @@ const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!isStaff(session)) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
-  if (!SESSIONS_CHANNEL_ID) {
-    return NextResponse.json({ error: "SESSIONS_CHANNEL_ID non configuré" }, { status: 503 });
-  }
 
   const { id } = await params;
-  const result = await deleteChannelMessage(SESSIONS_CHANNEL_ID, id);
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error || "Échec de la suppression sur Discord" }, { status: 502 });
+  const siteSession = await getSessionById(id);
+
+  // Retire aussi l'annonce Discord (best-effort : si déjà supprimée à la main, on continue quand même).
+  if (siteSession?.discordMessageId && SESSIONS_CHANNEL_ID) {
+    await deleteChannelMessage(SESSIONS_CHANNEL_ID, siteSession.discordMessageId);
   }
 
+  await deleteSession(id);
   await deleteAllRsvps(id);
   return NextResponse.json({ ok: true });
 }
