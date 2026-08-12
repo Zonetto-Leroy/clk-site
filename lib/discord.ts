@@ -179,22 +179,33 @@ export type StaffMember = {
   roleIds: string[];
 };
 
-/** Liste des membres possédant le rôle staff (EQUIPE CLK). */
-export async function fetchStaffMembers(): Promise<StaffMember[]> {
+/** Liste des membres possédant un rôle précis. */
+async function fetchMembersByRoleId(roleId: string): Promise<StaffMember[]> {
   const guildId = requireEnv("DISCORD_GUILD_ID");
-  const staffRoleId = process.env.STAFF_ROLE_ID;
-  if (!staffRoleId) return [];
-
   const members = await fetchRawMembers();
 
   return members
-    .filter((m) => m.roles.includes(staffRoleId) && !m.user.bot)
+    .filter((m) => m.roles.includes(roleId) && !m.user.bot)
     .map((m) => ({
       id: m.user.id,
       displayName: m.nick || m.user.global_name || m.user.username,
       avatarUrl: memberAvatarUrl(guildId, m),
       roleIds: m.roles,
     }));
+}
+
+/** Liste des membres possédant le rôle staff (EQUIPE CLK). */
+export async function fetchStaffMembers(): Promise<StaffMember[]> {
+  const staffRoleId = process.env.STAFF_ROLE_ID;
+  if (!staffRoleId) return [];
+  return fetchMembersByRoleId(staffRoleId);
+}
+
+/** Liste des membres du staff actuellement marqués absents (rôle "Staff absent"). */
+export async function fetchAbsentStaffMembers(): Promise<StaffMember[]> {
+  const absentRoleId = process.env.ABSENT_ROLE_ID;
+  if (!absentRoleId) return [];
+  return fetchMembersByRoleId(absentRoleId);
 }
 
 export type RosterMember = {
