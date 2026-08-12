@@ -46,3 +46,8 @@ dev-server.log
 
 .vercel
 .env*
+
+# fichiers generes localement par les integrations Vercel (ex: doc d'agent Upstash)
+.agents/
+.claude/
+skills-lock.json
