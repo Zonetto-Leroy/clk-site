@@ -1,0 +1,102 @@
+[
+  {
+    "hash": "bcfb790",
+    "date": "2026-08-12",
+    "message": "Deplace les annonces dans leur propre page et ajoute des stats Discord sur la vue d'ensemble staff"
+  },
+  {
+    "hash": "0d4f043",
+    "date": "2026-08-12",
+    "message": "Reorganise la vue d'ensemble du staff en dashboard et rend les annonces lisibles"
+  },
+  {
+    "hash": "f549f1a",
+    "date": "2026-08-12",
+    "message": "Remplace les icones generiques par les vrais logos des services dans les RSVP de session"
+  },
+  {
+    "hash": "7348dd7",
+    "date": "2026-08-12",
+    "message": "Retire le log de diagnostic temporaire (pseudo serveur confirme fonctionnel)"
+  },
+  {
+    "hash": "21d9768",
+    "date": "2026-08-12",
+    "message": "Ajoute un log temporaire de diagnostic pour le pseudo serveur"
+  },
+  {
+    "hash": "404d56b",
+    "date": "2026-08-12",
+    "message": "Recupere le pseudo serveur via le bot au lieu de l'endpoint OAuth \"@me\""
+  },
+  {
+    "hash": "4e03876",
+    "date": "2026-08-12",
+    "message": "Affiche le pseudo serveur (displayName) au lieu du username brut sur /profil, le header et /staff"
+  },
+  {
+    "hash": "ee2fc8f",
+    "date": "2026-08-12",
+    "message": "Agrandit les colonnes de presents/absents dans les sessions RP (colonnes plus larges, avatars et texte plus grands)"
+  },
+  {
+    "hash": "b09c4b2",
+    "date": "2026-08-12",
+    "message": "Colonnes par service dans les RSVP de session + pseudo serveur au lieu du username brut"
+  },
+  {
+    "hash": "48588fb",
+    "date": "2026-08-12",
+    "message": "Restreint le choix LEO dans les RSVP de session au role Discord LEO_ROLE_ID"
+  },
+  {
+    "hash": "7400871",
+    "date": "2026-08-12",
+    "message": "Le carrousel de la galerie sur l'accueil pioche 10 images au hasard parmi les 40 dernieres"
+  },
+  {
+    "hash": "c183f8d",
+    "date": "2026-08-12",
+    "message": "Ajoute le vrai logo CHP sur la page d'accueil"
+  },
+  {
+    "hash": "66b9817",
+    "date": "2026-08-12",
+    "message": "Rend les sessions RP natives au site : Discord ne recoit plus qu'une annonce-lien"
+  },
+  {
+    "hash": "0fde14a",
+    "date": "2026-08-12",
+    "message": "Ajoute un bouton \"Rafraichir les roles\" sur /profil"
+  },
+  {
+    "hash": "45285e4",
+    "date": "2026-08-12",
+    "message": "Ajoute la suppression de session (staff), habille l'embed Discord et ajoute auto-refresh + transitions sur les sessions RP"
+  },
+  {
+    "hash": "8005ff3",
+    "date": "2026-08-12",
+    "message": "Deplace le choix de region Nord/Sud du participant vers l'organisateur"
+  },
+  {
+    "hash": "02019d0",
+    "date": "2026-08-12",
+    "message": "Ajoute la creation de sessions et l'historique cote staff, restreint les RSVP aux membres WL, et remplace le choix departement par une region Nord/Sud"
+  },
+  {
+    "hash": "f5864d2",
+    "date": "2026-08-12",
+    "message": "Corrige la regex de parsing des champs de session (format **Label :** avec deux-points dans le gras)"
+  },
+  {
+    "hash": "09d5e30",
+    "date": "2026-08-12",
+    "message": "Redesign les cartes de session (style maison) et remplace FDO par LEO avec choix de departement"
+  },
+  {
+    "hash": "7fb2839",
+    "date": "2026-08-12",
+    "message": "Ajoute les vrais logos des departements, retire LA(CO)FD, grille unifiee"
+  }
+]

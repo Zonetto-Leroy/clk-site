@@ -15,6 +15,7 @@ import HeroVideo from "./components/HeroVideo";
 import ServerStats from "./components/ServerStats";
 import LiveWidget from "./components/LiveWidget";
 import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
+import ChangelogSection from "./components/ChangelogSection";
 import { fetchGalleryImages } from "@/lib/discord";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
@@ -173,6 +174,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <ChangelogSection />
 
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="text-center font-display text-2xl font-semibold uppercase tracking-wide">
