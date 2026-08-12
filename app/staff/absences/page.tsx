@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
+import { fetchStaffMembers } from "@/lib/discord";
 import AbsencesManager from "./AbsencesManager";
 
 export default async function StaffAbsencesPage() {
@@ -17,6 +18,8 @@ export default async function StaffAbsencesPage() {
     );
   }
 
+  const staffMembers = await fetchStaffMembers();
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <div className="mb-10">
@@ -29,7 +32,7 @@ export default async function StaffAbsencesPage() {
         </p>
       </div>
 
-      <AbsencesManager />
+      <AbsencesManager staffMembers={staffMembers} />
     </div>
   );
 }

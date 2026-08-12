@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Absence } from "@/lib/absences";
+import type { StaffMember } from "@/lib/discord";
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
@@ -19,7 +20,7 @@ function formatRange(a: Absence): string {
   return start === end ? start : `${start} → ${end}`;
 }
 
-export default function AbsencesManager() {
+export default function AbsencesManager({ staffMembers }: { staffMembers: StaffMember[] }) {
   const [loading, setLoading] = useState(true);
   const [absences, setAbsences] = useState<Absence[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,23 +102,24 @@ export default function AbsencesManager() {
     .filter((a) => !isActive(a, today))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
+  const absentIds = new Set(current.map((a) => a.memberId));
+  const available = staffMembers.filter((m) => !absentIds.has(m.id));
+
   const renderRow = (a: Absence) => (
     <div
       key={a.id}
-      className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3"
+      className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-4"
     >
       {a.memberAvatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.memberAvatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full" />
+        <img src={a.memberAvatarUrl} alt="" className="h-11 w-11 shrink-0 rounded-full" />
       ) : (
-        <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary" />
+        <span className="h-11 w-11 shrink-0 rounded-full bg-clk-primary" />
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium">{a.memberName}</div>
-        <div className="truncate text-xs text-foreground-muted">
-          {formatRange(a)}
-          {a.reason && ` — ${a.reason}`}
-        </div>
+        <div className="truncate text-base font-semibold">{a.memberName}</div>
+        <div className="mt-0.5 text-sm text-foreground-muted">{formatRange(a)}</div>
+        {a.reason && <div className="mt-0.5 truncate text-sm">{a.reason}</div>}
       </div>
       <button
         onClick={() => remove(a.id)}
@@ -208,6 +210,34 @@ export default function AbsencesManager() {
           <p className="text-sm text-foreground-muted">Aucune absence en cours — tout le monde est disponible.</p>
         )}
       </section>
+
+      {staffMembers.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
+            Disponibles ({available.length})
+          </h2>
+          {available.length > 0 ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {available.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3"
+                >
+                  {m.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.avatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full" />
+                  ) : (
+                    <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary" />
+                  )}
+                  <div className="min-w-0 truncate text-sm font-medium">{m.displayName}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-foreground-muted">Personne n&apos;est disponible actuellement.</p>
+          )}
+        </section>
+      )}
 
       {upcoming.length > 0 && (
         <section>
