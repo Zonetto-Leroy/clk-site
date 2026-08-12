@@ -1,6 +1,6 @@
 import { CalendarDays, Clock, User, MapPin, Target } from "lucide-react";
 import { fetchSessionAnnouncements } from "@/lib/discord";
-import { getSession } from "@/lib/auth";
+import { getSession, isVerifiedMember } from "@/lib/auth";
 import { parseSessionDescription } from "@/lib/parseSessionDescription";
 import SessionRsvpPanel from "./SessionRsvpPanel";
 
@@ -110,7 +110,7 @@ export default async function SessionsPage() {
                   <SessionRsvpPanel
                     sessionId={s.id}
                     currentUser={currentUser}
-                    canParticipate={session?.isMember ?? false}
+                    canParticipate={isVerifiedMember(session)}
                     hasChpRole={hasChpRole}
                   />
                 </div>

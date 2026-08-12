@@ -24,3 +24,23 @@ export function parseSessionDescription(raw: string): ParsedSession {
 
   return { fields, description: rest.join("\n").trim() };
 }
+
+/**
+ * Construit la description markdown envoyée à Discord depuis un formulaire de création de
+ * session — l'inverse de parseSessionDescription, dans le même format ("🗓️ **Date :** ...").
+ */
+export function buildSessionDescription(
+  fields: Array<{ label: string; icon: string; value: string }>,
+  extra?: string
+): string {
+  const lines = fields
+    .filter((f) => f.value.trim())
+    .map((f) => `${f.icon} **${f.label} :** ${f.value.trim()}`);
+
+  if (extra?.trim()) {
+    if (lines.length) lines.push("");
+    lines.push(`📝 ${extra.trim()}`);
+  }
+
+  return lines.join("\n");
+}

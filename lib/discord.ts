@@ -422,7 +422,7 @@ const BUTTON_STYLES: Record<DiscordButton["style"], number> = {
   danger: 4,
 };
 
-export type DiscordApiResult = { ok: boolean; error?: string };
+export type DiscordApiResult = { ok: boolean; error?: string; id?: string };
 
 /** Poste un message (avec embed(s) et boutons optionnels) dans un salon via le token du bot. */
 export async function postChannelMessage(
@@ -450,8 +450,9 @@ export async function postChannelMessage(
     headers: { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ embeds, components }),
   });
-  if (res.ok) return { ok: true };
-  return { ok: false, error: await res.text() };
+  if (!res.ok) return { ok: false, error: await res.text() };
+  const posted: { id: string } = await res.json();
+  return { ok: true, id: posted.id };
 }
 
 /** Édite un message existant du bot (même principe que postChannelMessage, mais en PATCH). */

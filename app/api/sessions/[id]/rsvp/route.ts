@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { getRsvps, setRsvp, removeRsvp, type SessionRole, type SessionDepartment } from "@/lib/sessionRsvp";
+import { getSession, isVerifiedMember } from "@/lib/auth";
+import {
+  getRsvps,
+  setRsvp,
+  removeRsvp,
+  REGION_DEPARTMENTS,
+  type SessionRole,
+  type SessionRegion,
+  type SessionDepartment,
+} from "@/lib/sessionRsvp";
 
 const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil"];
+const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
 const VALID_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,8 +22,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session || !session.isMember) {
+  if (!session) {
     return NextResponse.json({ error: "Connecte-toi avec Discord pour participer." }, { status: 403 });
+  }
+  if (!isVerifiedMember(session)) {
+    return NextResponse.json(
+      { error: "Veuillez passer votre WL pour vous inscrire à la prochaine session." },
+      { status: 403 }
+    );
   }
 
   const { id } = await params;
@@ -25,14 +40,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (body.status === "present" && !VALID_ROLES.includes(body.role)) {
     return NextResponse.json({ error: "Rôle requis (LEO, Pompier ou Civil)" }, { status: 400 });
   }
-  if (body.status === "present" && body.role === "LEO" && !VALID_DEPARTMENTS.includes(body.department)) {
-    return NextResponse.json({ error: "Département requis (LAPD, LASD ou CHP)" }, { status: 400 });
-  }
-  if (body.status === "present" && body.department === "CHP") {
-    const chpRoleId = process.env.CHP_ROLE_ID;
-    const hasChpRole = chpRoleId && session.roles.some((r) => r.id === chpRoleId);
-    if (!hasChpRole) {
-      return NextResponse.json({ error: "Le rôle California Highway Patrol est requis pour choisir CHP." }, { status: 403 });
+  if (body.status === "present" && body.role === "LEO") {
+    if (!VALID_REGIONS.includes(body.region)) {
+      return NextResponse.json({ error: "Région requise (Nord ou Sud)" }, { status: 400 });
+    }
+    if (!VALID_DEPARTMENTS.includes(body.department) || !REGION_DEPARTMENTS[body.region as SessionRegion].includes(body.department)) {
+      return NextResponse.json({ error: "Département invalide pour cette région" }, { status: 400 });
+    }
+    if (body.department === "CHP") {
+      const chpRoleId = process.env.CHP_ROLE_ID;
+      const hasChpRole = chpRoleId && session.roles.some((r) => r.id === chpRoleId);
+      if (!hasChpRole) {
+        return NextResponse.json({ error: "Le rôle California Highway Patrol est requis pour choisir CHP." }, { status: 403 });
+      }
     }
   }
 
@@ -42,6 +62,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     userAvatarUrl: session.avatarUrl,
     status: body.status,
     role: body.status === "present" ? body.role : null,
+    region: body.status === "present" && body.role === "LEO" ? body.region : null,
     department: body.status === "present" && body.role === "LEO" ? body.department : null,
   });
   if (!rsvp) {

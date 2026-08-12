@@ -58,4 +58,11 @@ export function isStaff(session: Session | null): boolean {
   return session.roles.some((role) => role.id === staffRoleId);
 }
 
+/** Un membre ayant passé sa WL (rôle configuré) peut s'inscrire aux sessions RP. */
+export function isVerifiedMember(session: Session | null): boolean {
+  const memberRoleId = process.env.MEMBER_ROLE_ID;
+  if (!session || !memberRoleId) return false;
+  return session.roles.some((role) => role.id === memberRoleId);
+}
+
 export { SESSION_DURATION_SECONDS };

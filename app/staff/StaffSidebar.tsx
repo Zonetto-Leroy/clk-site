@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
-import { Home, MessageSquare, ServerCog, ScrollText, UserX, Menu, X } from "lucide-react";
+import { Home, MessageSquare, ServerCog, ScrollText, UserX, CalendarDays, Menu, X } from "lucide-react";
 import DiscordIcon from "@/app/components/icons/DiscordIcon";
 
 type NavItem = {
@@ -22,6 +22,7 @@ const NAV_CATEGORIES: NavCategory[] = [
     items: [
       { href: "/staff", label: "Vue d'ensemble", icon: Home },
       { href: "/staff/messagerie", label: "Messagerie", icon: MessageSquare },
+      { href: "/staff/sessions", label: "Sessions RP", icon: CalendarDays },
       { href: "/staff/absences", label: "Absences", icon: UserX },
     ],
   },
