@@ -1,7 +1,8 @@
-import { CalendarDays, Clock, User, MapPin, Target } from "lucide-react";
+import { CalendarDays, Clock, User, MapPin, Target, Compass } from "lucide-react";
 import { fetchSessionAnnouncements } from "@/lib/discord";
 import { getSession, isVerifiedMember } from "@/lib/auth";
 import { parseSessionDescription } from "@/lib/parseSessionDescription";
+import type { SessionRegion } from "@/lib/sessionRsvp";
 import SessionRsvpPanel from "./SessionRsvpPanel";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
@@ -11,7 +12,12 @@ const FIELD_ICONS: Record<string, typeof CalendarDays> = {
   organisateur: User,
   serveur: MapPin,
   "type de session": Target,
+  région: Compass,
 };
+
+function parseSessionRegion(value: string | undefined): SessionRegion | null {
+  return value === "Nord" || value === "Sud" ? value : null;
+}
 
 function fieldIcon(label: string) {
   return FIELD_ICONS[label.toLowerCase()] ?? Target;
@@ -61,6 +67,9 @@ export default async function SessionsPage() {
             const dateField = fields.find((f) => f.label.toLowerCase() === "date");
             const otherFields = fields.filter((f) => f.label.toLowerCase() !== "date");
             const dateBadge = parseDateBadge(dateField?.value);
+            const sessionRegion = parseSessionRegion(
+              fields.find((f) => f.label.toLowerCase() === "région")?.value
+            );
 
             return (
               <div key={s.id} className="overflow-hidden rounded-2xl border border-border bg-background-elevated">
@@ -112,6 +121,7 @@ export default async function SessionsPage() {
                     currentUser={currentUser}
                     canParticipate={isVerifiedMember(session)}
                     hasChpRole={hasChpRole}
+                    sessionRegion={sessionRegion}
                   />
                 </div>
               </div>

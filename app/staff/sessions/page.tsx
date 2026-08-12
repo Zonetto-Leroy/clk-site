@@ -28,10 +28,12 @@ export default async function StaffSessionsPage() {
       const rsvps = await getRsvps(s.id);
       const { fields } = parseSessionDescription(s.description);
       const dateLabel = fields.find((f) => f.label.toLowerCase() === "date")?.value ?? null;
+      const regionLabel = fields.find((f) => f.label.toLowerCase() === "région")?.value ?? null;
       return {
         id: s.id,
         title: s.title,
         dateLabel,
+        regionLabel,
         present: rsvps.filter((r) => r.status === "present").length,
         absent: rsvps.filter((r) => r.status === "absent").length,
       };
@@ -65,7 +67,10 @@ export default async function StaffSessionsPage() {
               >
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold">{s.title}</div>
-                  {s.dateLabel && <div className="text-xs text-foreground-muted">{s.dateLabel}</div>}
+                  <div className="text-xs text-foreground-muted">
+                    {s.dateLabel}
+                    {s.regionLabel && ` · ${s.regionLabel}`}
+                  </div>
                 </div>
                 <div className="flex shrink-0 gap-3 text-xs font-medium">
                   <span className="text-clk-success">

@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { getSession, isStaff } from "@/lib/auth";
 import { postChannelMessage, type DiscordEmbed } from "@/lib/discord";
 import { buildSessionDescription } from "@/lib/parseSessionDescription";
+import type { SessionRegion } from "@/lib/sessionRsvp";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
+const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -18,6 +20,9 @@ export async function POST(request: Request) {
   if (!title || !date) {
     return NextResponse.json({ error: "Le titre et la date sont obligatoires" }, { status: 400 });
   }
+  if (!VALID_REGIONS.includes(body?.region)) {
+    return NextResponse.json({ error: "Région requise (Nord ou Sud)" }, { status: 400 });
+  }
 
   const description = buildSessionDescription(
     [
@@ -26,6 +31,7 @@ export async function POST(request: Request) {
       { label: "Organisateur", icon: "👤", value: String(body?.organisateur || "") },
       { label: "Serveur", icon: "📍", value: String(body?.serveur || "") },
       { label: "Type de session", icon: "🎯", value: String(body?.type || "") },
+      { label: "Région", icon: "🧭", value: body.region },
     ],
     String(body?.description || "")
   );

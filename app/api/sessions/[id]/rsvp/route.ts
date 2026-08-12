@@ -40,11 +40,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (body.status === "present" && !VALID_ROLES.includes(body.role)) {
     return NextResponse.json({ error: "Rôle requis (LEO, Pompier ou Civil)" }, { status: 400 });
   }
+  // La région est fixée par l'organisateur à la création de la session (pas un choix du
+  // participant) ; les sessions historiques sans région n'imposent aucune contrainte ici.
+  const region: SessionRegion | null = VALID_REGIONS.includes(body.region) ? body.region : null;
+
   if (body.status === "present" && body.role === "LEO") {
-    if (!VALID_REGIONS.includes(body.region)) {
-      return NextResponse.json({ error: "Région requise (Nord ou Sud)" }, { status: 400 });
+    if (!VALID_DEPARTMENTS.includes(body.department)) {
+      return NextResponse.json({ error: "Département invalide" }, { status: 400 });
     }
-    if (!VALID_DEPARTMENTS.includes(body.department) || !REGION_DEPARTMENTS[body.region as SessionRegion].includes(body.department)) {
+    if (region && !REGION_DEPARTMENTS[region].includes(body.department)) {
       return NextResponse.json({ error: "Département invalide pour cette région" }, { status: 400 });
     }
     if (body.department === "CHP") {
@@ -62,7 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     userAvatarUrl: session.avatarUrl,
     status: body.status,
     role: body.status === "present" ? body.role : null,
-    region: body.status === "present" && body.role === "LEO" ? body.region : null,
+    region: body.status === "present" && body.role === "LEO" ? region : null,
     department: body.status === "present" && body.role === "LEO" ? body.department : null,
   });
   if (!rsvp) {

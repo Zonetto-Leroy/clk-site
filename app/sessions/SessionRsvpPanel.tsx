@@ -1,22 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Compass } from "lucide-react";
+import { Check, X, LogOut, ShieldCheck, Flame, User, Siren } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
-import { REGION_DEPARTMENTS } from "@/lib/sessionRsvp";
+import { REGION_DEPARTMENTS, ALL_DEPARTMENTS } from "@/lib/sessionRsvp";
 
 type CurrentUser = { id: string; name: string; avatarUrl: string | null };
-type Step = "role" | "region" | "department";
+type Step = "role" | "department";
 
 const ROLES: { value: SessionRole; label: string; icon: typeof ShieldCheck }[] = [
   { value: "LEO", label: "LEO", icon: ShieldCheck },
   { value: "Pompier", label: "Pompier", icon: Flame },
   { value: "Civil", label: "Civil", icon: User },
-];
-
-const REGIONS: { value: SessionRegion; label: string; hint: string }[] = [
-  { value: "Sud", label: "Sud", hint: "LAPD + CHP" },
-  { value: "Nord", label: "Nord", hint: "LASD + CHP" },
 ];
 
 const DEPARTMENT_META: Record<SessionDepartment, { label: string; icon: typeof ShieldCheck }> = {
@@ -30,15 +25,17 @@ export default function SessionRsvpPanel({
   currentUser,
   canParticipate,
   hasChpRole,
+  sessionRegion,
 }: {
   sessionId: string;
   currentUser: CurrentUser | null;
   canParticipate: boolean;
   hasChpRole: boolean;
+  /** Région fixée par l'organisateur à la création de la session — pas un choix du participant. */
+  sessionRegion: SessionRegion | null;
 }) {
   const [rsvps, setRsvps] = useState<SessionRsvp[] | null>(null);
   const [step, setStep] = useState<Step | null>(null);
-  const [pendingRegion, setPendingRegion] = useState<SessionRegion | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +56,6 @@ export default function SessionRsvpPanel({
   const submit = async (
     status: "present" | "absent",
     role: SessionRole | null,
-    region: SessionRegion | null,
     department: SessionDepartment | null
   ) => {
     setSubmitting(true);
@@ -68,7 +64,7 @@ export default function SessionRsvpPanel({
       const res = await fetch(`/api/sessions/${sessionId}/rsvp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, role, region, department }),
+        body: JSON.stringify({ status, role, region: sessionRegion, department }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -77,7 +73,6 @@ export default function SessionRsvpPanel({
       }
       setRsvps((prev) => [...(prev || []).filter((r) => r.userId !== data.rsvp.userId), data.rsvp]);
       setStep(null);
-      setPendingRegion(null);
     } catch {
       setError("Erreur réseau.");
     } finally {
@@ -99,9 +94,9 @@ export default function SessionRsvpPanel({
 
   const present = rsvps.filter((r) => r.status === "present");
   const absent = rsvps.filter((r) => r.status === "absent");
-  const visibleDepartments = pendingRegion
-    ? REGION_DEPARTMENTS[pendingRegion].filter((d) => d !== "CHP" || hasChpRole)
-    : [];
+  const visibleDepartments = (sessionRegion ? REGION_DEPARTMENTS[sessionRegion] : ALL_DEPARTMENTS).filter(
+    (d) => d !== "CHP" || hasChpRole
+  );
 
   return (
     <div className="mt-6 border-t border-border pt-6">
@@ -127,9 +122,7 @@ export default function SessionRsvpPanel({
           >
             {myRsvp.status === "present" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
             {myRsvp.status === "present"
-              ? `Présent — ${myRsvp.role}${myRsvp.department ? ` · ${myRsvp.department}` : ""}${
-                  myRsvp.region ? ` (${myRsvp.region})` : ""
-                }`
+              ? `Présent — ${myRsvp.role}${myRsvp.department ? ` · ${myRsvp.department}` : ""}`
               : "Non présent"}
           </span>
           <button
@@ -140,10 +133,10 @@ export default function SessionRsvpPanel({
             <LogOut className="h-3.5 w-3.5" /> Se désinscrire
           </button>
         </div>
-      ) : step === "department" && pendingRegion ? (
+      ) : step === "department" ? (
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-            Choisis ton département — {pendingRegion}
+            Choisis ton département{sessionRegion ? ` — ${sessionRegion}` : ""}
           </p>
           <div className="flex flex-wrap gap-2">
             {visibleDepartments.map((value) => {
@@ -151,7 +144,7 @@ export default function SessionRsvpPanel({
               return (
                 <button
                   key={value}
-                  onClick={() => submit("present", "LEO", pendingRegion, value)}
+                  onClick={() => submit("present", "LEO", value)}
                   disabled={submitting}
                   className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:border-clk-primary/60 disabled:opacity-50"
                 >
@@ -160,7 +153,7 @@ export default function SessionRsvpPanel({
               );
             })}
             <button
-              onClick={() => setStep("region")}
+              onClick={() => setStep("role")}
               className="rounded-full px-3 py-1.5 text-sm text-foreground-muted hover:text-foreground"
             >
               Retour
@@ -172,33 +165,6 @@ export default function SessionRsvpPanel({
             </p>
           )}
         </div>
-      ) : step === "region" ? (
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-            Choisis ta région
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {REGIONS.map((r) => (
-              <button
-                key={r.value}
-                onClick={() => {
-                  setPendingRegion(r.value);
-                  setStep("department");
-                }}
-                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:border-clk-primary/60"
-              >
-                <Compass className="h-4 w-4" /> {r.label}
-                <span className="text-xs text-foreground-muted">({r.hint})</span>
-              </button>
-            ))}
-            <button
-              onClick={() => setStep("role")}
-              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted hover:text-foreground"
-            >
-              Retour
-            </button>
-          </div>
-        </div>
       ) : step === "role" ? (
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
@@ -208,7 +174,7 @@ export default function SessionRsvpPanel({
             {ROLES.map((r) => (
               <button
                 key={r.value}
-                onClick={() => (r.value === "LEO" ? setStep("region") : submit("present", r.value, null, null))}
+                onClick={() => (r.value === "LEO" ? setStep("department") : submit("present", r.value, null))}
                 disabled={submitting}
                 className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:border-clk-danger/60 disabled:opacity-50"
               >
@@ -232,7 +198,7 @@ export default function SessionRsvpPanel({
             <Check className="h-4 w-4" /> Participer
           </button>
           <button
-            onClick={() => submit("absent", null, null, null)}
+            onClick={() => submit("absent", null, null)}
             disabled={submitting}
             className="flex items-center gap-1.5 rounded-full border border-clk-danger/50 px-4 py-2 text-sm font-semibold text-clk-danger transition-colors hover:bg-clk-danger/10 disabled:opacity-50"
           >
@@ -261,8 +227,7 @@ export default function SessionRsvpPanel({
                   <span className="min-w-0 truncate">{r.userName}</span>
                   <span className="shrink-0 text-xs text-foreground-muted">
                     ({r.role}
-                    {r.department ? ` · ${r.department}` : ""}
-                    {r.region ? ` · ${r.region}` : ""})
+                    {r.department ? ` · ${r.department}` : ""})
                   </span>
                 </div>
               ))}

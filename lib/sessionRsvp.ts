@@ -13,6 +13,8 @@ export const REGION_DEPARTMENTS: Record<SessionRegion, SessionDepartment[]> = {
   Nord: ["LASD", "CHP"],
 };
 
+export const ALL_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
+
 export type SessionRsvp = {
   userId: string;
   userName: string;
@@ -33,8 +35,10 @@ export async function getRsvps(sessionId: string): Promise<SessionRsvp[]> {
 
 /**
  * Le rôle (LEO / Pompier / Civil) est obligatoire dès qu'on se déclare présent.
- * Pour LEO, une région (Nord / Sud) et un département cohérent avec cette région
- * (voir REGION_DEPARTMENTS) sont en plus obligatoires.
+ * La région (Nord / Sud) est fixée par l'organisateur à la création de la session
+ * (pas un choix du participant) : pour LEO, le département doit correspondre à
+ * la région de la session si elle en a une (REGION_DEPARTMENTS), sinon n'importe
+ * quel département reste possible (sessions historiques sans région définie).
  */
 export async function setRsvp(
   sessionId: string,
@@ -52,8 +56,8 @@ export async function setRsvp(
   if (!redis) return null;
   if (input.status === "present" && !input.role) return null;
   if (input.status === "present" && input.role === "LEO") {
-    if (!input.region || !input.department) return null;
-    if (!REGION_DEPARTMENTS[input.region].includes(input.department)) return null;
+    if (!input.department || !ALL_DEPARTMENTS.includes(input.department)) return null;
+    if (input.region && !REGION_DEPARTMENTS[input.region].includes(input.department)) return null;
   }
 
   const rsvp: SessionRsvp = { ...input, updatedAt: new Date().toISOString() };

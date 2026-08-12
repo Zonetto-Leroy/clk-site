@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Send } from "lucide-react";
+import type { SessionRegion } from "@/lib/sessionRsvp";
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
@@ -13,6 +14,11 @@ function toFrenchDate(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+const REGIONS: { value: SessionRegion; label: string; hint: string }[] = [
+  { value: "Sud", label: "Sud", hint: "LAPD + CHP" },
+  { value: "Nord", label: "Nord", hint: "LASD + CHP" },
+];
+
 export default function SessionCreateForm() {
   const router = useRouter();
   const [showForm, setShowForm] = useState(false);
@@ -22,6 +28,7 @@ export default function SessionCreateForm() {
   const [organisateur, setOrganisateur] = useState("CLK");
   const [serveur, setServeur] = useState("California Law Keepers");
   const [type, setType] = useState("");
+  const [region, setRegion] = useState<SessionRegion>("Sud");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +47,7 @@ export default function SessionCreateForm() {
           organisateur,
           serveur,
           type,
+          region,
           description,
         }),
       });
@@ -143,6 +151,28 @@ export default function SessionCreateForm() {
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground-muted focus:border-clk-danger/60"
           />
         </label>
+      </div>
+
+      <div className="mt-3">
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          Région (détermine les départements LEO proposés aux participants)
+        </span>
+        <div className="flex gap-2">
+          {REGIONS.map((r) => (
+            <button
+              key={r.value}
+              type="button"
+              onClick={() => setRegion(r.value)}
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                region === r.value
+                  ? "border-clk-danger/60 bg-clk-danger/10 text-clk-danger"
+                  : "border-border text-foreground-muted hover:text-foreground"
+              }`}
+            >
+              {r.label} <span className="text-xs text-foreground-muted">({r.hint})</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <label className="mt-3 block text-sm">
