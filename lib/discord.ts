@@ -472,6 +472,18 @@ export async function editChannelMessage(
   return { ok: false, error: await res.text() };
 }
 
+/** Supprime un message posté par le bot (ex: une annonce de session retirée par le staff). */
+export async function deleteChannelMessage(channelId: string, messageId: string): Promise<DiscordApiResult> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages/${messageId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bot ${botToken}` },
+  });
+  if (res.ok) return { ok: true };
+  return { ok: false, error: await res.text() };
+}
+
 /**
  * Cherche, parmi les derniers messages d'un salon, celui dont le premier embed a un titre
  * contenant `titleIncludes` — sert à retrouver le message de statut à éditer plutôt que d'en

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, X, LogOut, ShieldCheck, Flame, User, Siren } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
 import { REGION_DEPARTMENTS, ALL_DEPARTMENTS } from "@/lib/sessionRsvp";
@@ -34,6 +35,7 @@ export default function SessionRsvpPanel({
   /** Région fixée par l'organisateur à la création de la session — pas un choix du participant. */
   sessionRegion: SessionRegion | null;
 }) {
+  const router = useRouter();
   const [rsvps, setRsvps] = useState<SessionRsvp[] | null>(null);
   const [step, setStep] = useState<Step | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -73,6 +75,7 @@ export default function SessionRsvpPanel({
       }
       setRsvps((prev) => [...(prev || []).filter((r) => r.userId !== data.rsvp.userId), data.rsvp]);
       setStep(null);
+      router.refresh();
     } catch {
       setError("Erreur réseau.");
     } finally {
@@ -86,6 +89,7 @@ export default function SessionRsvpPanel({
     setRsvps((prev) => prev?.filter((r) => r.userId !== currentUser.id) ?? prev);
     await fetch(`/api/sessions/${sessionId}/rsvp`, { method: "DELETE" });
     setSubmitting(false);
+    router.refresh();
   };
 
   if (rsvps === null) {
@@ -103,18 +107,18 @@ export default function SessionRsvpPanel({
       {!currentUser ? (
         <a
           href="/api/auth/discord/login"
-          className="inline-flex items-center gap-2 rounded-full bg-clk-danger px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="clk-fade-in inline-flex items-center gap-2 rounded-full bg-clk-danger px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:opacity-90"
         >
           Se connecter pour indiquer ta présence
         </a>
       ) : !canParticipate ? (
-        <p className="text-sm text-foreground-muted">
+        <p className="clk-fade-in text-sm text-foreground-muted">
           Veuillez passer votre WL pour vous inscrire à la prochaine session.
         </p>
       ) : myRsvp ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div key="rsvp" className="clk-fade-in flex flex-wrap items-center gap-3">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
               myRsvp.status === "present"
                 ? "bg-clk-success/10 text-clk-success"
                 : "bg-clk-danger/10 text-clk-danger"
@@ -128,13 +132,13 @@ export default function SessionRsvpPanel({
           <button
             onClick={unregister}
             disabled={submitting}
-            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-muted hover:text-foreground disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-muted transition-all duration-150 hover:text-foreground disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" /> Se désinscrire
           </button>
         </div>
       ) : step === "department" ? (
-        <div>
+        <div key="department" className="clk-fade-in">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Choisis ton département{sessionRegion ? ` — ${sessionRegion}` : ""}
           </p>
@@ -146,7 +150,7 @@ export default function SessionRsvpPanel({
                   key={value}
                   onClick={() => submit("present", "LEO", value)}
                   disabled={submitting}
-                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:border-clk-primary/60 disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 disabled:opacity-50"
                 >
                   <meta.icon className="h-4 w-4" /> {meta.label}
                 </button>
@@ -154,7 +158,7 @@ export default function SessionRsvpPanel({
             })}
             <button
               onClick={() => setStep("role")}
-              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted hover:text-foreground"
+              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
             >
               Retour
             </button>
@@ -166,7 +170,7 @@ export default function SessionRsvpPanel({
           )}
         </div>
       ) : step === "role" ? (
-        <div>
+        <div key="role" className="clk-fade-in">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Choisis ton rôle pour cette session
           </p>
@@ -176,31 +180,31 @@ export default function SessionRsvpPanel({
                 key={r.value}
                 onClick={() => (r.value === "LEO" ? setStep("department") : submit("present", r.value, null))}
                 disabled={submitting}
-                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:border-clk-danger/60 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-danger/60 disabled:opacity-50"
               >
                 <r.icon className="h-4 w-4" /> {r.label}
               </button>
             ))}
             <button
               onClick={() => setStep(null)}
-              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted hover:text-foreground"
+              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
             >
               Annuler
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex gap-2">
+        <div key="initial" className="clk-fade-in flex gap-2">
           <button
             onClick={() => setStep("role")}
-            className="flex items-center gap-1.5 rounded-full bg-clk-success px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="flex items-center gap-1.5 rounded-full bg-clk-success px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:opacity-90"
           >
             <Check className="h-4 w-4" /> Participer
           </button>
           <button
             onClick={() => submit("absent", null, null)}
             disabled={submitting}
-            className="flex items-center gap-1.5 rounded-full border border-clk-danger/50 px-4 py-2 text-sm font-semibold text-clk-danger transition-colors hover:bg-clk-danger/10 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full border border-clk-danger/50 px-4 py-2 text-sm font-semibold text-clk-danger transition-all duration-150 hover:bg-clk-danger/10 disabled:opacity-50"
           >
             <X className="h-4 w-4" /> Non présent
           </button>
@@ -217,7 +221,7 @@ export default function SessionRsvpPanel({
             </p>
             <div className="mt-3 space-y-2">
               {present.map((r) => (
-                <div key={r.userId} className="flex items-center gap-2 text-sm">
+                <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm">
                   {r.userAvatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={r.userAvatarUrl} alt="" className="h-6 w-6 rounded-full" />
@@ -239,7 +243,7 @@ export default function SessionRsvpPanel({
             </p>
             <div className="mt-3 space-y-2">
               {absent.map((r) => (
-                <div key={r.userId} className="flex items-center gap-2 text-sm text-foreground-muted">
+                <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm text-foreground-muted">
                   {r.userAvatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={r.userAvatarUrl} alt="" className="h-6 w-6 rounded-full opacity-70" />

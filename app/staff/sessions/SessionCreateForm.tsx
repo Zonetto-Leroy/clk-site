@@ -72,7 +72,7 @@ export default function SessionCreateForm() {
     return (
       <button
         onClick={() => setShowForm(true)}
-        className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground-muted transition-colors hover:border-clk-danger/60 hover:text-foreground"
+        className="clk-fade-in flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground-muted transition-all duration-150 hover:border-clk-danger/60 hover:text-foreground"
       >
         <Plus className="h-4 w-4" /> Créer une session
       </button>
@@ -80,7 +80,7 @@ export default function SessionCreateForm() {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-background-elevated p-5">
+    <div className="clk-fade-in rounded-2xl border border-border bg-background-elevated p-5">
       <label className="block text-sm">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground-muted">
           Titre
@@ -163,7 +163,7 @@ export default function SessionCreateForm() {
               key={r.value}
               type="button"
               onClick={() => setRegion(r.value)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all duration-150 ${
                 region === r.value
                   ? "border-clk-danger/60 bg-clk-danger/10 text-clk-danger"
                   : "border-border text-foreground-muted hover:text-foreground"
@@ -193,13 +193,13 @@ export default function SessionCreateForm() {
         <button
           onClick={submit}
           disabled={submitting || !title.trim()}
-          className="flex items-center gap-1.5 rounded-full bg-clk-danger px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-full bg-clk-danger px-4 py-2 text-sm font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:opacity-50"
         >
           <Send className="h-4 w-4" /> {submitting ? "Publication…" : "Publier sur Discord"}
         </button>
         <button
           onClick={() => setShowForm(false)}
-          className="rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground-muted hover:text-foreground"
+          className="rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground-muted transition-colors duration-150 hover:text-foreground"
         >
           Annuler
         </button>

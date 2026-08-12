@@ -1,8 +1,9 @@
 import { CalendarDays, Clock, User, MapPin, Target, Compass } from "lucide-react";
 import { fetchSessionAnnouncements } from "@/lib/discord";
-import { getSession, isVerifiedMember } from "@/lib/auth";
+import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
 import { parseSessionDescription } from "@/lib/parseSessionDescription";
 import type { SessionRegion } from "@/lib/sessionRsvp";
+import DeleteSessionButton from "@/app/components/DeleteSessionButton";
 import SessionRsvpPanel from "./SessionRsvpPanel";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
@@ -48,6 +49,7 @@ export default async function SessionsPage() {
 
   const chpRoleId = process.env.CHP_ROLE_ID;
   const hasChpRole = Boolean(session && chpRoleId && session.roles.some((r) => r.id === chpRoleId));
+  const staff = isStaff(session);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -72,7 +74,10 @@ export default async function SessionsPage() {
             );
 
             return (
-              <div key={s.id} className="overflow-hidden rounded-2xl border border-border bg-background-elevated">
+              <div
+                key={s.id}
+                className="overflow-hidden rounded-2xl border border-border bg-background-elevated transition-shadow duration-200 hover:shadow-sm"
+              >
                 <div className="flex items-stretch gap-5 bg-clk-primary/5 p-6 sm:p-8">
                   {dateBadge && (
                     <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-clk-primary text-white">
@@ -80,12 +85,19 @@ export default async function SessionsPage() {
                       <span className="mt-1 text-[10px] font-semibold tracking-widest">{dateBadge.month}</span>
                     </div>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <h2 className="font-display text-lg font-semibold uppercase tracking-wide">{s.title}</h2>
                     {dateField && !dateBadge && (
                       <p className="mt-1 text-sm text-foreground-muted">{dateField.value}</p>
                     )}
                   </div>
+                  {staff && (
+                    <DeleteSessionButton
+                      sessionId={s.id}
+                      title={s.title}
+                      className="shrink-0 self-start rounded-lg p-1.5 text-foreground-muted/70 transition-colors duration-150 hover:bg-clk-danger/10 hover:text-clk-danger"
+                    />
+                  )}
                 </div>
 
                 <div className="p-6 sm:p-8">
@@ -102,7 +114,10 @@ export default async function SessionsPage() {
                       {otherFields.map((f) => {
                         const Icon = fieldIcon(f.label);
                         return (
-                          <div key={f.label} className="rounded-xl border border-border p-4 text-center">
+                          <div
+                            key={f.label}
+                            className="rounded-xl border border-border p-4 text-center transition-colors duration-150 hover:border-clk-primary/40"
+                          >
                             <Icon className="mx-auto h-5 w-5 text-foreground-muted" />
                             <div className="mt-2 truncate text-sm font-semibold">{f.value}</div>
                             <div className="text-xs text-foreground-muted">{f.label}</div>

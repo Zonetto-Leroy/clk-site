@@ -3,6 +3,7 @@ import { getSession, isStaff } from "@/lib/auth";
 import { fetchSessionAnnouncements } from "@/lib/discord";
 import { getRsvps } from "@/lib/sessionRsvp";
 import { parseSessionDescription } from "@/lib/parseSessionDescription";
+import DeleteSessionButton from "@/app/components/DeleteSessionButton";
 import SessionCreateForm from "./SessionCreateForm";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
@@ -63,7 +64,7 @@ export default async function StaffSessionsPage() {
             {history.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background-elevated p-4"
+                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background-elevated p-4 transition-colors duration-150 hover:border-clk-primary/40"
               >
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold">{s.title}</div>
@@ -72,13 +73,14 @@ export default async function StaffSessionsPage() {
                     {s.regionLabel && ` · ${s.regionLabel}`}
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-3 text-xs font-medium">
+                <div className="flex shrink-0 items-center gap-3 text-xs font-medium">
                   <span className="text-clk-success">
                     {s.present} présent{s.present > 1 ? "s" : ""}
                   </span>
                   <span className="text-foreground-muted">
                     {s.absent} absent{s.absent > 1 ? "s" : ""}
                   </span>
+                  <DeleteSessionButton sessionId={s.id} title={s.title} />
                 </div>
               </div>
             ))}

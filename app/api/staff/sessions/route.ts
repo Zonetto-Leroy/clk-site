@@ -6,6 +6,7 @@ import type { SessionRegion } from "@/lib/sessionRsvp";
 
 const SESSIONS_CHANNEL_ID = process.env.SESSIONS_CHANNEL_ID;
 const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://clk-site.vercel.app";
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
     title,
     description,
     color: 0x0a1f44,
+    thumbnail: { url: `${SITE_URL}/logo.png` },
+    footer: { text: "California Law Keepers", icon_url: `${SITE_URL}/logo.png` },
     timestamp: new Date().toISOString(),
   };
 

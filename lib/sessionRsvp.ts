@@ -70,3 +70,10 @@ export async function removeRsvp(sessionId: string, userId: string): Promise<voi
   if (!redis) return;
   await redis.hdel(`${KEY_PREFIX}${sessionId}`, userId);
 }
+
+/** Supprime tous les RSVP d'une session (appelé quand le staff supprime la session). */
+export async function deleteAllRsvps(sessionId: string): Promise<void> {
+  const redis = getRedis();
+  if (!redis) return;
+  await redis.del(`${KEY_PREFIX}${sessionId}`);
+}
