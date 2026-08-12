@@ -241,51 +241,51 @@ export default function SessionRsvpPanel({
       {error && <p className="mt-2 text-xs text-clk-danger">{error}</p>}
 
       {(present.length > 0 || absent.length > 0) && (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           {serviceColumns.map((col) => (
             <div key={col.key} className="rounded-xl border border-border p-4">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-                <col.icon className="h-3.5 w-3.5" /> {col.label} ({col.members.length})
+              <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
+                <col.icon className="h-4 w-4" /> {col.label} ({col.members.length})
               </p>
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 space-y-2.5">
                 {col.members.length > 0 ? (
                   col.members.map((r) => (
-                    <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm">
+                    <div key={r.userId} className="clk-fade-in flex items-center gap-2.5">
                       {r.userAvatarUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.userAvatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full" />
+                        <img src={r.userAvatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full" />
                       ) : (
-                        <span className="h-6 w-6 shrink-0 rounded-full bg-clk-primary" />
+                        <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary" />
                       )}
-                      <span className="min-w-0 truncate">{r.userName}</span>
+                      <span className="min-w-0 truncate text-base font-medium">{r.userName}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
+                  <p className="text-sm text-foreground-muted">Personne pour l&apos;instant.</p>
                 )}
               </div>
             </div>
           ))}
 
           <div className="rounded-xl border border-border p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-              <X className="h-3.5 w-3.5" /> Non présents ({absent.length})
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
+              <X className="h-4 w-4" /> Non présents ({absent.length})
             </p>
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-2.5">
               {absent.length > 0 ? (
                 absent.map((r) => (
-                  <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm text-foreground-muted">
+                  <div key={r.userId} className="clk-fade-in flex items-center gap-2.5 text-foreground-muted">
                     {r.userAvatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.userAvatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full opacity-70" />
+                      <img src={r.userAvatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full opacity-70" />
                     ) : (
-                      <span className="h-6 w-6 shrink-0 rounded-full bg-clk-primary opacity-70" />
+                      <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary opacity-70" />
                     )}
-                    <span className="min-w-0 truncate">{r.userName}</span>
+                    <span className="min-w-0 truncate text-base font-medium">{r.userName}</span>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
+                <p className="text-sm text-foreground-muted">Personne pour l&apos;instant.</p>
               )}
             </div>
           </div>
