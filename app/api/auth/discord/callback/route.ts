@@ -6,7 +6,7 @@ import {
   exchangeCodeForToken,
   fetchDiscordUser,
   fetchGuildRoles,
-  fetchMemberRoleIds,
+  fetchGuildMember,
   roleColorToHex,
 } from "@/lib/discord";
 import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS, type SessionRole } from "@/lib/auth";
@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
   try {
     const tokenData = await exchangeCodeForToken(code);
     const user = await fetchDiscordUser(tokenData.access_token);
-    const memberRoleIds = await fetchMemberRoleIds(tokenData.access_token);
+    const member = await fetchGuildMember(tokenData.access_token);
+    const memberRoleIds = member?.roleIds ?? null;
 
     let roles: SessionRole[] = [];
     let topRole: SessionRole | null = null;
@@ -54,6 +55,7 @@ export async function GET(request: NextRequest) {
     const token = await createSessionToken({
       discordId: user.id,
       username: user.username,
+      displayName: member?.nick || user.global_name || user.username,
       avatarUrl: discordAvatarUrl(user),
       isMember: memberRoleIds !== null,
       roles,

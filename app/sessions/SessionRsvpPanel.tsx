@@ -101,10 +101,20 @@ export default function SessionRsvpPanel({
 
   const present = rsvps.filter((r) => r.status === "present");
   const absent = rsvps.filter((r) => r.status === "absent");
-  const visibleDepartments = (sessionRegion ? REGION_DEPARTMENTS[sessionRegion] : ALL_DEPARTMENTS).filter(
-    (d) => d !== "CHP" || hasChpRole
-  );
+  const departmentPool = sessionRegion ? REGION_DEPARTMENTS[sessionRegion] : ALL_DEPARTMENTS;
+  const visibleDepartments = departmentPool.filter((d) => d !== "CHP" || hasChpRole);
   const visibleRoles = ROLES.filter((r) => r.value !== "LEO" || hasLeoRole);
+
+  const serviceColumns: { key: string; label: string; icon: typeof ShieldCheck; members: SessionRsvp[] }[] = [
+    ...departmentPool.map((d) => ({
+      key: d,
+      label: DEPARTMENT_META[d].label,
+      icon: DEPARTMENT_META[d].icon,
+      members: present.filter((r) => r.role === "LEO" && r.department === d),
+    })),
+    { key: "Pompier", label: "Pompier", icon: Flame, members: present.filter((r) => r.role === "Pompier") },
+    { key: "Civil", label: "Civil", icon: User, members: present.filter((r) => r.role === "Civil") },
+  ];
 
   return (
     <div className="mt-6 border-t border-border pt-6">
@@ -231,45 +241,52 @@ export default function SessionRsvpPanel({
       {error && <p className="mt-2 text-xs text-clk-danger">{error}</p>}
 
       {(present.length > 0 || absent.length > 0) && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-              Présents ({present.length})
-            </p>
-            <div className="mt-3 space-y-2">
-              {present.map((r) => (
-                <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm">
-                  {r.userAvatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.userAvatarUrl} alt="" className="h-6 w-6 rounded-full" />
-                  ) : (
-                    <span className="h-6 w-6 rounded-full bg-clk-primary" />
-                  )}
-                  <span className="min-w-0 truncate">{r.userName}</span>
-                  <span className="shrink-0 text-xs text-foreground-muted">
-                    ({r.role}
-                    {r.department ? ` · ${r.department}` : ""})
-                  </span>
-                </div>
-              ))}
+        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
+          {serviceColumns.map((col) => (
+            <div key={col.key} className="rounded-xl border border-border p-4">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                <col.icon className="h-3.5 w-3.5" /> {col.label} ({col.members.length})
+              </p>
+              <div className="mt-3 space-y-2">
+                {col.members.length > 0 ? (
+                  col.members.map((r) => (
+                    <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm">
+                      {r.userAvatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.userAvatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full" />
+                      ) : (
+                        <span className="h-6 w-6 shrink-0 rounded-full bg-clk-primary" />
+                      )}
+                      <span className="min-w-0 truncate">{r.userName}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
+                )}
+              </div>
             </div>
-          </div>
+          ))}
+
           <div className="rounded-xl border border-border p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-foreground-muted">
-              Non présents ({absent.length})
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+              <X className="h-3.5 w-3.5" /> Non présents ({absent.length})
             </p>
             <div className="mt-3 space-y-2">
-              {absent.map((r) => (
-                <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm text-foreground-muted">
-                  {r.userAvatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.userAvatarUrl} alt="" className="h-6 w-6 rounded-full opacity-70" />
-                  ) : (
-                    <span className="h-6 w-6 rounded-full bg-clk-primary opacity-70" />
-                  )}
-                  <span className="min-w-0 truncate">{r.userName}</span>
-                </div>
-              ))}
+              {absent.length > 0 ? (
+                absent.map((r) => (
+                  <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-sm text-foreground-muted">
+                    {r.userAvatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.userAvatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full opacity-70" />
+                    ) : (
+                      <span className="h-6 w-6 shrink-0 rounded-full bg-clk-primary opacity-70" />
+                    )}
+                    <span className="min-w-0 truncate">{r.userName}</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
+              )}
             </div>
           </div>
         </div>

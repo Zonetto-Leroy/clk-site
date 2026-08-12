@@ -30,7 +30,7 @@ export default async function SessionsPage() {
   const [sessions, session] = await Promise.all([listSessions(), getSession()]);
 
   const currentUser = session
-    ? { id: session.discordId, name: session.username, avatarUrl: session.avatarUrl }
+    ? { id: session.discordId, name: session.displayName, avatarUrl: session.avatarUrl }
     : null;
 
   const chpRoleId = process.env.CHP_ROLE_ID;

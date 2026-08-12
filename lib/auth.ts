@@ -22,6 +22,8 @@ export type SessionRole = {
 export type Session = {
   discordId: string;
   username: string;
+  /** Pseudo à afficher : surnom du serveur CLK (ex: "GDP | Nicholas Darden"), sinon pseudo global Discord. */
+  displayName: string;
   avatarUrl: string | null;
   isMember: boolean; // fait partie du serveur CLK ou non
   roles: SessionRole[]; // rôles CLK, du plus haut au plus bas

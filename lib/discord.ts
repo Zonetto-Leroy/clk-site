@@ -39,6 +39,7 @@ export async function exchangeCodeForToken(code: string): Promise<DiscordTokenRe
 export type DiscordUser = {
   id: string;
   username: string;
+  global_name: string | null;
   avatar: string | null;
 };
 
@@ -56,11 +57,17 @@ export function discordAvatarUrl(user: DiscordUser): string | null {
   return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`;
 }
 
+export type DiscordGuildMember = {
+  roleIds: string[];
+  /** Pseudo défini sur CE serveur (ex: "GDP | Nicholas Darden") — prioritaire sur le pseudo global. */
+  nick: string | null;
+};
+
 /**
- * Récupère les rôles du visiteur sur le serveur CLK, via SON propre access token
+ * Récupère les rôles + le pseudo du visiteur sur le serveur CLK, via SON propre access token
  * (scope "guilds.members.read"). Retourne null s'il n'est pas membre du serveur.
  */
-export async function fetchMemberRoleIds(accessToken: string): Promise<string[] | null> {
+export async function fetchGuildMember(accessToken: string): Promise<DiscordGuildMember | null> {
   const guildId = requireEnv("DISCORD_GUILD_ID");
   const res = await fetch(`${DISCORD_API}/users/@me/guilds/${guildId}/member`, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -69,7 +76,7 @@ export async function fetchMemberRoleIds(accessToken: string): Promise<string[] 
   if (!res.ok) throw new Error(`Impossible de récupérer les rôles Discord (${res.status})`);
 
   const data = await res.json();
-  return (data.roles as string[]) || [];
+  return { roleIds: (data.roles as string[]) || [], nick: (data.nick as string | null) ?? null };
 }
 
 export type DiscordRoleDef = {

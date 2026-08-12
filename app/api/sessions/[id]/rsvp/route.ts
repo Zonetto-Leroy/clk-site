@@ -67,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const rsvp = await setRsvp(id, {
     userId: session.discordId,
-    userName: session.username,
+    userName: session.displayName,
     userAvatarUrl: session.avatarUrl,
     status: body.status,
     role: body.status === "present" ? body.role : null,
