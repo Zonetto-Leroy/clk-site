@@ -8,24 +8,37 @@ function colorToHex(color?: number) {
 export default function DiscordEmbedCard({ embed }: { embed: DiscordRawEmbed }) {
   return (
     <div
-      className="rounded-lg border-l-4 bg-background-elevated p-4"
+      className="overflow-hidden rounded-lg border-l-4 bg-background-elevated p-4"
       style={{ borderLeftColor: colorToHex(embed.color) }}
     >
-      {embed.author && (
-        <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-          {embed.author.icon_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={embed.author.icon_url} alt="" className="h-5 w-5 rounded-full" />
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          {embed.author && (
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+              {embed.author.icon_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={embed.author.icon_url} alt="" className="h-5 w-5 rounded-full" />
+              )}
+              {embed.author.name}
+            </div>
           )}
-          {embed.author.name}
+
+          {embed.title && <div className="font-display text-base font-semibold">{embed.title}</div>}
+
+          {embed.description && (
+            <p className="mt-1 whitespace-pre-wrap text-sm text-foreground-muted">{embed.description}</p>
+          )}
         </div>
-      )}
 
-      {embed.title && <div className="font-display text-base font-semibold">{embed.title}</div>}
-
-      {embed.description && (
-        <p className="mt-1 whitespace-pre-wrap text-sm text-foreground-muted">{embed.description}</p>
-      )}
+        {embed.thumbnail?.url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={embed.thumbnail.url}
+            alt=""
+            className="h-16 w-16 shrink-0 rounded-md object-cover"
+          />
+        )}
+      </div>
 
       {embed.fields && embed.fields.length > 0 && (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -38,6 +51,15 @@ export default function DiscordEmbedCard({ embed }: { embed: DiscordRawEmbed }) 
             </div>
           ))}
         </div>
+      )}
+
+      {embed.image?.url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={embed.image.url}
+          alt=""
+          className="mt-3 max-h-80 w-full rounded-md object-cover"
+        />
       )}
 
       {(embed.footer?.text || embed.timestamp) && (

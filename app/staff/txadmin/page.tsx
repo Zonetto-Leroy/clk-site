@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
 import { getServerStatus } from "@/lib/txadmin";
-import { fetchLatestEmbed } from "@/lib/discord";
+import { fetchEmbedByTitle } from "@/lib/discord";
 import DiscordEmbedCard from "@/app/components/DiscordEmbedCard";
 import RestartButton from "./RestartButton";
 import ResourcesPanel from "./ResourcesPanel";
+
+const TXADMIN_EMBED_TITLE = "Status du Serveur";
 
 export default async function StaffTxAdminPage() {
   const session = await getSession();
@@ -24,7 +26,7 @@ export default async function StaffTxAdminPage() {
   const statusChannelId = process.env.STATUS_CHANNEL_ID;
   const [status, statusEmbed] = await Promise.all([
     getServerStatus(),
-    statusChannelId ? fetchLatestEmbed(statusChannelId) : Promise.resolve(null),
+    statusChannelId ? fetchEmbedByTitle(statusChannelId, TXADMIN_EMBED_TITLE) : Promise.resolve(null),
   ]);
 
   return (

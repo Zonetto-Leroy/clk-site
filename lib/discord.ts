@@ -346,10 +346,12 @@ export type DiscordRawEmbed = {
   timestamp?: string;
   footer?: { text: string; icon_url?: string };
   author?: { name: string; icon_url?: string };
+  thumbnail?: { url: string };
+  image?: { url: string };
   fields?: Array<{ name: string; value: string; inline?: boolean }>;
 };
 
-/** Dernier embed posté dans un salon (ex: le message de statut édité automatiquement dans #status). */
+/** Dernier embed posté dans un salon, quel qu'il soit. */
 export async function fetchLatestEmbed(channelId: string): Promise<DiscordRawEmbed | null> {
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
 
@@ -362,6 +364,31 @@ export async function fetchLatestEmbed(channelId: string): Promise<DiscordRawEmb
   const data: Array<{ embeds?: DiscordRawEmbed[] }> = await res.json();
   for (const msg of data) {
     if (msg.embeds && msg.embeds.length > 0) return msg.embeds[0];
+  }
+  return null;
+}
+
+/**
+ * Comme fetchLatestEmbed, mais cible un embed précis par son titre — utile quand un salon
+ * contient plusieurs embeds différents (ex: celui de txAdmin ET celui d'un autre bot dans #status).
+ */
+export async function fetchEmbedByTitle(
+  channelId: string,
+  titleIncludes: string,
+  limit = 20
+): Promise<DiscordRawEmbed | null> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}/messages?limit=${limit}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 30 },
+  });
+  if (!res.ok) return null;
+
+  const data: Array<{ embeds?: DiscordRawEmbed[] }> = await res.json();
+  for (const msg of data) {
+    const embed = msg.embeds?.[0];
+    if (embed?.title?.includes(titleIncludes)) return embed;
   }
   return null;
 }
