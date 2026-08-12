@@ -93,6 +93,33 @@ export async function fetchMemberNick(userId: string): Promise<string | null> {
   return (data.nick as string | null) ?? null;
 }
 
+/** Nom d'un salon (pour résoudre les mentions "#salon" dans le contenu brut des messages). */
+export async function fetchChannelName(channelId: string): Promise<string | null> {
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+  const res = await fetch(`${DISCORD_API}/channels/${channelId}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 300 },
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  return (data.name as string | null) ?? null;
+}
+
+/** Pseudo affiché d'un membre (pour résoudre les mentions "@membre" dans le contenu brut des messages). */
+export async function fetchMemberDisplayNameById(userId: string): Promise<string | null> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+  const res = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 300 },
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  return (data.nick as string | null) || (data.user?.global_name as string | null) || (data.user?.username as string | null) || null;
+}
+
 export type DiscordRoleDef = {
   id: string;
   name: string;
