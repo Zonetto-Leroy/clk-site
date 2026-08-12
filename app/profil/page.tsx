@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { RefreshCw, LogOut } from "lucide-react";
 import { getSession } from "@/lib/auth";
 
 export default async function ProfilPage() {
@@ -68,12 +69,20 @@ export default async function ProfilPage() {
           )}
         </div>
 
-        <a
-          href="/api/auth/logout"
-          className="mt-8 inline-block text-sm text-foreground-muted underline underline-offset-4 hover:text-foreground"
-        >
-          Se déconnecter
-        </a>
+        <div className="mt-8 flex flex-wrap items-center gap-5">
+          <a
+            href="/api/auth/discord/login"
+            className="flex items-center gap-1.5 text-sm text-foreground-muted underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Rafraîchir les rôles
+          </a>
+          <a
+            href="/api/auth/logout"
+            className="flex items-center gap-1.5 text-sm text-foreground-muted underline underline-offset-4 transition-colors duration-150 hover:text-foreground"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Se déconnecter
+          </a>
+        </div>
       </div>
     </div>
   );

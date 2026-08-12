@@ -165,7 +165,11 @@ export default function SessionRsvpPanel({
           </div>
           {!hasChpRole && (
             <p className="mt-2 text-xs text-foreground-muted">
-              Le rôle CHP n&apos;apparaît pas ? Reconnecte-toi via Discord pour rafraîchir tes rôles.
+              Le rôle CHP n&apos;apparaît pas ?{" "}
+              <a href="/api/auth/discord/login" className="underline underline-offset-2 hover:text-foreground">
+                Rafraîchis tes rôles
+              </a>
+              .
             </p>
           )}
         </div>
