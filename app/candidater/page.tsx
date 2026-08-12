@@ -29,8 +29,7 @@ export default function CandidaterPage() {
           Candidater à California Law Keepers
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-foreground-muted">
-          Seul le <span className="text-foreground">CHP</span> recrute actuellement. Les autres
-          départements sont à whitelist complète pour le moment.
+          Voici les services qui sont disponibles :
         </p>
       </div>
 
