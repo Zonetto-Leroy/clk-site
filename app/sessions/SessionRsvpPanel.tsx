@@ -26,12 +26,15 @@ export default function SessionRsvpPanel({
   currentUser,
   canParticipate,
   hasChpRole,
+  hasLeoRole,
   sessionRegion,
 }: {
   sessionId: string;
   currentUser: CurrentUser | null;
   canParticipate: boolean;
   hasChpRole: boolean;
+  /** Rôle Discord "Law Enforcement Officer" — condition l'accès au choix LEO. */
+  hasLeoRole: boolean;
   /** Région fixée par l'organisateur à la création de la session — pas un choix du participant. */
   sessionRegion: SessionRegion | null;
 }) {
@@ -101,6 +104,7 @@ export default function SessionRsvpPanel({
   const visibleDepartments = (sessionRegion ? REGION_DEPARTMENTS[sessionRegion] : ALL_DEPARTMENTS).filter(
     (d) => d !== "CHP" || hasChpRole
   );
+  const visibleRoles = ROLES.filter((r) => r.value !== "LEO" || hasLeoRole);
 
   return (
     <div className="mt-6 border-t border-border pt-6">
@@ -179,7 +183,7 @@ export default function SessionRsvpPanel({
             Choisis ton rôle pour cette session
           </p>
           <div className="flex flex-wrap gap-2">
-            {ROLES.map((r) => (
+            {visibleRoles.map((r) => (
               <button
                 key={r.value}
                 onClick={() => (r.value === "LEO" ? setStep("department") : submit("present", r.value, null))}
@@ -196,6 +200,15 @@ export default function SessionRsvpPanel({
               Annuler
             </button>
           </div>
+          {!hasLeoRole && (
+            <p className="mt-2 text-xs text-foreground-muted">
+              Le rôle LEO n&apos;apparaît pas ?{" "}
+              <a href="/api/auth/discord/login" className="underline underline-offset-2 hover:text-foreground">
+                Rafraîchis tes rôles
+              </a>
+              .
+            </p>
+          )}
         </div>
       ) : (
         <div key="initial" className="clk-fade-in flex gap-2">

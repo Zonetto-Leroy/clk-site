@@ -45,6 +45,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const region: SessionRegion | null = VALID_REGIONS.includes(body.region) ? body.region : null;
 
   if (body.status === "present" && body.role === "LEO") {
+    const leoRoleId = process.env.LEO_ROLE_ID;
+    const hasLeoRole = leoRoleId && session.roles.some((r) => r.id === leoRoleId);
+    if (!hasLeoRole) {
+      return NextResponse.json({ error: "Le rôle Law Enforcement Officer est requis pour choisir LEO." }, { status: 403 });
+    }
     if (!VALID_DEPARTMENTS.includes(body.department)) {
       return NextResponse.json({ error: "Département invalide" }, { status: 400 });
     }
