@@ -51,6 +51,7 @@ const DEPARTMENTS: Department[] = [
     desc: "Patrouille et contrôle du réseau routier de l'État, interventions sur autoroutes et grands axes.",
     category: "Forces de l'ordre",
     icon: Siren,
+    logo: "/logo-chp.png",
   },
   {
     name: "LAFD",
