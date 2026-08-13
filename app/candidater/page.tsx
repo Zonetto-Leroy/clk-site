@@ -3,6 +3,7 @@ import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, type DepartmentCode } from "@/lib/d
 import GalleryBanner from "../components/GalleryBanner";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
+const LAPD_SITE_URL = "https://lapd-site-nu.vercel.app";
 
 const DEPARTMENT_DESCRIPTIONS: Record<DepartmentCode, string> = {
   CHP: "Patrouille et contrôle du réseau routier de l'État, interventions sur autoroutes et grands axes.",
@@ -41,20 +42,31 @@ export default function CandidaterPage() {
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-semibold">{dept.code}</h2>
-              {!dept.open && (
+              {!dept.open && dept.code !== "LAPD" && (
                 <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
                   Free Access
                 </span>
               )}
             </div>
             <p className="mt-2 flex-1 text-sm text-foreground-muted">{dept.desc}</p>
-            {dept.open && (
-              <Link
-                href={`/recrutement-services?department=${dept.code}`}
+            {dept.code === "LAPD" ? (
+              <a
+                href={LAPD_SITE_URL}
+                target="_blank"
+                rel="noreferrer"
                 className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
               >
-                Postuler en ligne →
-              </Link>
+                Postuler sur le site LAPD →
+              </a>
+            ) : (
+              dept.open && (
+                <Link
+                  href={`/recrutement-services?department=${dept.code}`}
+                  className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
+                >
+                  Postuler en ligne →
+                </Link>
+              )
             )}
           </div>
         ))}

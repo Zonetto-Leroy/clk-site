@@ -1,5 +1,10 @@
 [
   {
+    "hash": "7262743",
+    "date": "2026-08-13",
+    "message": "Ajoute un fondu visible a chaque changement de page"
+  },
+  {
     "hash": "43a7cc2",
     "date": "2026-08-13",
     "message": "Ajoute des transitions fluides par defaut sur tous les elements interactifs"
@@ -93,10 +98,5 @@
     "hash": "66b9817",
     "date": "2026-08-12",
     "message": "Rend les sessions RP natives au site : Discord ne recoit plus qu'une annonce-lien"
-  },
-  {
-    "hash": "0fde14a",
-    "date": "2026-08-12",
-    "message": "Ajoute un bouton \"Rafraichir les roles\" sur /profil"
   }
 ]
