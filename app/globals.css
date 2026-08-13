@@ -32,6 +32,44 @@ body {
   color: var(--foreground);
 }
 
+/*
+ * Fluidité par défaut : tout élément interactif (lien, bouton, champ) a une transition
+ * douce sur ses états au lieu d'un changement instantané, et un léger retrait au clic
+ * pour donner un retour tactile. Les classes Tailwind explicites (transition-*, duration-*)
+ * posées sur un composant précis restent prioritaires grâce à @layer base.
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
+  }
+
+  a[href]:active,
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @keyframes clk-fade-in {
   from {
     opacity: 0;
