@@ -1,5 +1,10 @@
 [
   {
+    "hash": "43a7cc2",
+    "date": "2026-08-13",
+    "message": "Ajoute des transitions fluides par defaut sur tous les elements interactifs"
+  },
+  {
     "hash": "e95065b",
     "date": "2026-08-13",
     "message": "Remplace le fond du hero par le drapeau americain et ajoute un medaillon drapeau CA"
@@ -93,10 +98,5 @@
     "hash": "0fde14a",
     "date": "2026-08-12",
     "message": "Ajoute un bouton \"Rafraichir les roles\" sur /profil"
-  },
-  {
-    "hash": "45285e4",
-    "date": "2026-08-12",
-    "message": "Ajoute la suppression de session (staff), habille l'embed Discord et ajoute auto-refresh + transitions sur les sessions RP"
   }
 ]

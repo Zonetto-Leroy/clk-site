@@ -84,3 +84,18 @@ body {
 .clk-fade-in {
   animation: clk-fade-in 180ms ease-out;
 }
+
+@keyframes clk-page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clk-page-fade-in {
+  animation: clk-page-fade-in 280ms ease-out;
+}
