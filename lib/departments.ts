@@ -12,4 +12,4 @@ export function isDepartmentCode(value: string): value is DepartmentCode {
 }
 
 /** Départements acceptant des candidatures en ce moment — à mettre à jour au fil des ouvertures de WL. */
-export const OPEN_DEPARTMENTS: DepartmentCode[] = ["CHP", "LAPD"];
+export const OPEN_DEPARTMENTS: DepartmentCode[] = ["CHP", "LAPD", "LASD", "LAFD"];

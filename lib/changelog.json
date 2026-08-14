@@ -1,5 +1,10 @@
 [
   {
+    "hash": "7fac739",
+    "date": "2026-08-14",
+    "message": "Ouvre le recrutement LAPD sur le site principal, comme la CHP"
+  },
+  {
     "hash": "c1886be",
     "date": "2026-08-13",
     "message": "Renvoie vers le site LAPD dedie sur la page Candidater"
@@ -93,10 +98,5 @@
     "hash": "7400871",
     "date": "2026-08-12",
     "message": "Le carrousel de la galerie sur l'accueil pioche 10 images au hasard parmi les 40 dernieres"
-  },
-  {
-    "hash": "c183f8d",
-    "date": "2026-08-12",
-    "message": "Ajoute le vrai logo CHP sur la page d'accueil"
   }
 ]
