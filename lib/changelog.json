@@ -1,5 +1,10 @@
 [
   {
+    "hash": "d3bd5e4",
+    "date": "2026-08-14",
+    "message": "Ouvre le recrutement pour tous les services (LASD, LAFD inclus)"
+  },
+  {
     "hash": "7fac739",
     "date": "2026-08-14",
     "message": "Ouvre le recrutement LAPD sur le site principal, comme la CHP"
@@ -93,10 +98,5 @@
     "hash": "48588fb",
     "date": "2026-08-12",
     "message": "Restreint le choix LEO dans les RSVP de session au role Discord LEO_ROLE_ID"
-  },
-  {
-    "hash": "7400871",
-    "date": "2026-08-12",
-    "message": "Le carrousel de la galerie sur l'accueil pioche 10 images au hasard parmi les 40 dernieres"
   }
 ]

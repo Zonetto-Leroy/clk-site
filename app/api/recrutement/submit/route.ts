@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, isVerifiedMember } from "@/lib/auth";
 import { postChannelMessage } from "@/lib/discord";
 
 const MAX_FIELD_LENGTH = 1000;
@@ -12,6 +12,9 @@ export async function POST(request: NextRequest) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
+  }
+  if (!isVerifiedMember(session)) {
+    return NextResponse.json({ error: "not_verified_member" }, { status: 403 });
   }
 
   const channelId = process.env.RECRUITMENT_APPLICATIONS_CHANNEL_ID;
