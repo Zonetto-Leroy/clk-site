@@ -33,6 +33,18 @@ export default function CandidaterPage() {
         </p>
       </div>
 
+      <div className="mb-8 rounded-xl border border-clk-danger/40 bg-clk-danger/10 p-6 text-center">
+        <p className="text-sm text-foreground-muted">
+          Pas encore Membre CLK ? Passe d&apos;abord la whitelist générale du serveur.
+        </p>
+        <Link
+          href="/candidater-clk"
+          className="mt-3 inline-block text-sm font-semibold text-clk-danger hover:underline"
+        >
+          Candidater comme Membre CLK →
+        </Link>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {DEPARTMENTS.map((dept) => (
           <div

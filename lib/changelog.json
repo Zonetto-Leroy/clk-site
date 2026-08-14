@@ -1,5 +1,10 @@
 [
   {
+    "hash": "dbc4380",
+    "date": "2026-08-14",
+    "message": "Reserve la candidature aux membres CLK verifies"
+  },
+  {
     "hash": "d3bd5e4",
     "date": "2026-08-14",
     "message": "Ouvre le recrutement pour tous les services (LASD, LAFD inclus)"
@@ -93,10 +98,5 @@
     "hash": "b09c4b2",
     "date": "2026-08-12",
     "message": "Colonnes par service dans les RSVP de session + pseudo serveur au lieu du username brut"
-  },
-  {
-    "hash": "48588fb",
-    "date": "2026-08-12",
-    "message": "Restreint le choix LEO dans les RSVP de session au role Discord LEO_ROLE_ID"
   }
 ]

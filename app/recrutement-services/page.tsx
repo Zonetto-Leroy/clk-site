@@ -5,8 +5,6 @@ import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, isDepartmentCode } from "@/lib/depa
 import GalleryBanner from "../components/GalleryBanner";
 import RecruitmentForm from "./RecruitmentForm";
 
-const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
-
 export default async function RecrutementServicesPage({
   searchParams,
 }: {
@@ -43,17 +41,15 @@ export default async function RecrutementServicesPage({
       ) : session ? (
         <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
           <p className="text-foreground-muted">
-            Réservé aux membres CLK vérifiés. Si ce n&apos;est pas encore ton cas, ouvre un ticket
-            <strong> Recrutement</strong> sur le Discord pour passer la whitelist générale du serveur.
+            Réservé aux membres CLK vérifiés. Si ce n&apos;est pas encore ton cas, passe d&apos;abord la
+            whitelist générale du serveur.
           </p>
-          <a
-            href={DISCORD_INVITE_URL}
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            href="/candidater-clk"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
-            Ouvrir un ticket sur le Discord
-          </a>
+            Candidater comme Membre CLK
+          </Link>
         </div>
       ) : (
         <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
