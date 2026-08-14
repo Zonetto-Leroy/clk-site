@@ -1,5 +1,10 @@
 [
   {
+    "hash": "c1886be",
+    "date": "2026-08-13",
+    "message": "Renvoie vers le site LAPD dedie sur la page Candidater"
+  },
+  {
     "hash": "7262743",
     "date": "2026-08-13",
     "message": "Ajoute un fondu visible a chaque changement de page"
@@ -93,10 +98,5 @@
     "hash": "c183f8d",
     "date": "2026-08-12",
     "message": "Ajoute le vrai logo CHP sur la page d'accueil"
-  },
-  {
-    "hash": "66b9817",
-    "date": "2026-08-12",
-    "message": "Rend les sessions RP natives au site : Discord ne recoit plus qu'une annonce-lien"
   }
 ]
