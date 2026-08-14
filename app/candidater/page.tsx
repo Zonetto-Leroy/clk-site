@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { getSession, isVerifiedMember } from "@/lib/auth";
 import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, type DepartmentCode } from "@/lib/departments";
 import GalleryBanner from "../components/GalleryBanner";
+import CandidatureClkForm from "./CandidatureClkForm";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -17,7 +19,10 @@ const DEPARTMENTS = (Object.keys(DEPARTMENT_NAMES) as DepartmentCode[]).map((cod
   open: OPEN_DEPARTMENTS.includes(code),
 }));
 
-export default function CandidaterPage() {
+export default async function CandidaterPage() {
+  const session = await getSession();
+  const verified = isVerifiedMember(session);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <GalleryBanner className="mb-8" />
@@ -29,66 +34,74 @@ export default function CandidaterPage() {
           Candidater à California Law Keepers
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-foreground-muted">
-          Voici les services qui sont disponibles :
+          {verified
+            ? "Voici les services qui sont disponibles :"
+            : "Cette candidature te permet de devenir Membre CLK, l'étape indispensable avant de pouvoir postuler à un service précis (LAPD, LASD, CHP, LAFD)."}
         </p>
       </div>
 
-      <div className="mb-8 rounded-xl border border-clk-danger/40 bg-clk-danger/10 p-6 text-center">
-        <p className="text-sm text-foreground-muted">
-          Pas encore Membre CLK ? Passe d&apos;abord la whitelist générale du serveur.
-        </p>
-        <Link
-          href="/candidater-clk"
-          className="mt-3 inline-block text-sm font-semibold text-clk-danger hover:underline"
-        >
-          Candidater comme Membre CLK →
-        </Link>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {DEPARTMENTS.map((dept) => (
-          <div
-            key={dept.code}
-            className="flex flex-col rounded-xl border border-border bg-background-elevated p-6"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold">{dept.code}</h2>
-              {!dept.open && (
-                <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
-                  Free Access
-                </span>
+      {!verified ? (
+        <div className="mx-auto max-w-2xl">
+          {!session ? (
+            <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
+              <p className="text-foreground-muted">Connecte-toi avec Discord pour soumettre ta candidature.</p>
+              <Link
+                href="/api/auth/discord/login"
+                className="mt-4 inline-block rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                Se connecter avec Discord
+              </Link>
+            </div>
+          ) : (
+            <CandidatureClkForm />
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {DEPARTMENTS.map((dept) => (
+            <div
+              key={dept.code}
+              className="flex flex-col rounded-xl border border-border bg-background-elevated p-6"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold">{dept.code}</h2>
+                {!dept.open && (
+                  <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
+                    Free Access
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 flex-1 text-sm text-foreground-muted">{dept.desc}</p>
+              {dept.open && (
+                <Link
+                  href={`/recrutement-services?department=${dept.code}`}
+                  className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
+                >
+                  Postuler en ligne →
+                </Link>
               )}
             </div>
-            <p className="mt-2 flex-1 text-sm text-foreground-muted">{dept.desc}</p>
-            {dept.open && (
-              <Link
-                href={`/recrutement-services?department=${dept.code}`}
-                className="mt-4 inline-block text-sm font-semibold text-clk-danger hover:underline"
-              >
-                Postuler en ligne →
-              </Link>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
 
-      <div className="mt-12 rounded-xl border border-border bg-background-elevated p-8 text-center">
-        <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
-          Whitelist complète ailleurs ?
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-foreground-muted">
-          Rejoins le Discord pour être informé dès qu&apos;un autre département rouvre ses
-          candidatures.
-        </p>
-        <a
-          href={DISCORD_INVITE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          Rejoindre le Discord
-        </a>
-      </div>
+          <div className="col-span-full mt-4 rounded-xl border border-border bg-background-elevated p-8 text-center">
+            <h2 className="font-display text-lg font-semibold uppercase tracking-wide">
+              Whitelist complète ailleurs ?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-foreground-muted">
+              Rejoins le Discord pour être informé dès qu&apos;un autre département rouvre ses
+              candidatures.
+            </p>
+            <a
+              href={DISCORD_INVITE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              Rejoindre le Discord
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

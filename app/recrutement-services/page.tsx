@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, isVerifiedMember } from "@/lib/auth";
 import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, isDepartmentCode } from "@/lib/departments";
@@ -19,6 +18,9 @@ export default async function RecrutementServicesPage({
   if (!department) redirect("/candidater");
 
   const session = await getSession();
+  // Réservé aux membres CLK vérifiés — les autres sont renvoyés vers la candidature
+  // WL générale, ils ne doivent pas voir les services disponibles avant ça.
+  if (!isVerifiedMember(session)) redirect("/candidater");
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
@@ -36,34 +38,7 @@ export default async function RecrutementServicesPage({
         </p>
       </div>
 
-      {session && isVerifiedMember(session) ? (
-        <RecruitmentForm department={department} />
-      ) : session ? (
-        <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
-          <p className="text-foreground-muted">
-            Réservé aux membres CLK vérifiés. Si ce n&apos;est pas encore ton cas, passe d&apos;abord la
-            whitelist générale du serveur.
-          </p>
-          <Link
-            href="/candidater-clk"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            Candidater comme Membre CLK
-          </Link>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-border bg-background-elevated p-8 text-center">
-          <p className="text-foreground-muted">
-            Connecte-toi avec Discord pour soumettre ta candidature.
-          </p>
-          <Link
-            href="/api/auth/discord/login"
-            className="mt-4 inline-block rounded-full bg-clk-danger px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            Se connecter avec Discord
-          </Link>
-        </div>
-      )}
+      <RecruitmentForm department={department} />
     </div>
   );
 }

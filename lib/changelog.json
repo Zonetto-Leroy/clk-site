@@ -1,5 +1,10 @@
 [
   {
+    "hash": "0dce767",
+    "date": "2026-08-14",
+    "message": "Ajoute la candidature Membre CLK sur le site (remplace le ticket recrutement)"
+  },
+  {
     "hash": "dbc4380",
     "date": "2026-08-14",
     "message": "Reserve la candidature aux membres CLK verifies"
@@ -93,10 +98,5 @@
     "hash": "ee2fc8f",
     "date": "2026-08-12",
     "message": "Agrandit les colonnes de presents/absents dans les sessions RP (colonnes plus larges, avatars et texte plus grands)"
-  },
-  {
-    "hash": "b09c4b2",
-    "date": "2026-08-12",
-    "message": "Colonnes par service dans les RSVP de session + pseudo serveur au lieu du username brut"
   }
 ]
