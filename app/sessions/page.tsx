@@ -1,4 +1,4 @@
-import { Clock, User, MapPin, Target, Compass, type LucideIcon } from "lucide-react";
+import { Clock, User, MapPin, Target, Compass, MapPinned, type LucideIcon } from "lucide-react";
 import { listSessions, type SiteSession } from "@/lib/sessions";
 import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
 import DeleteSessionButton from "@/app/components/DeleteSessionButton";
@@ -98,6 +98,24 @@ export default async function SessionsPage() {
                           <div className="text-xs text-foreground-muted">{f.label}</div>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {s.secteurs.length > 0 && (
+                    <div className="mt-6">
+                      <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                        <MapPinned className="h-3.5 w-3.5" /> Secteurs de patrouille annoncés
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {s.secteurs.map((secteur) => (
+                          <span
+                            key={secteur}
+                            className="rounded-full border border-clk-primary/30 bg-clk-primary/5 px-2.5 py-1 text-xs font-medium text-clk-primary"
+                          >
+                            {secteur}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
 

@@ -2,8 +2,9 @@ import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
 import { listSessions } from "@/lib/sessions";
 import { getRsvps } from "@/lib/sessionRsvp";
-import DeleteSessionButton from "@/app/components/DeleteSessionButton";
+import { isSessionPast } from "@/lib/sessionDate";
 import SessionCreateForm from "./SessionCreateForm";
+import SessionHistoryItem from "./SessionHistoryItem";
 
 export default async function StaffSessionsPage() {
   const session = await getSession();
@@ -25,10 +26,7 @@ export default async function StaffSessionsPage() {
     sessions.map(async (s) => {
       const rsvps = await getRsvps(s.id);
       return {
-        id: s.id,
-        title: s.title,
-        dateLabel: s.date,
-        regionLabel: s.region,
+        session: s,
         present: rsvps.filter((r) => r.status === "present").length,
         absent: rsvps.filter((r) => r.status === "absent").length,
       };
@@ -44,7 +42,8 @@ export default async function StaffSessionsPage() {
         <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Sessions RP</h1>
         <p className="mt-2 text-foreground-muted">
           Crée une nouvelle session (le site en garde le détail, Discord ne reçoit qu&apos;une annonce
-          avec un lien) et consulte l&apos;historique.
+          avec un lien) et consulte l&apos;historique. Une session reste modifiable jusqu&apos;à sa date ;
+          passé ce délai, elle n&apos;est plus que consultable.
         </p>
       </div>
 
@@ -56,28 +55,14 @@ export default async function StaffSessionsPage() {
         </h2>
         {history.length > 0 ? (
           <div className="space-y-2">
-            {history.map((s) => (
-              <div
+            {history.map(({ session: s, present, absent }) => (
+              <SessionHistoryItem
                 key={s.id}
-                className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background-elevated p-4 transition-colors duration-150 hover:border-clk-primary/40"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold">{s.title}</div>
-                  <div className="text-xs text-foreground-muted">
-                    {s.dateLabel}
-                    {s.regionLabel && ` · ${s.regionLabel}`}
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-3 text-xs font-medium">
-                  <span className="text-clk-success">
-                    {s.present} présent{s.present > 1 ? "s" : ""}
-                  </span>
-                  <span className="text-foreground-muted">
-                    {s.absent} absent{s.absent > 1 ? "s" : ""}
-                  </span>
-                  <DeleteSessionButton sessionId={s.id} title={s.title} />
-                </div>
-              </div>
+                session={s}
+                present={present}
+                absent={absent}
+                isPast={isSessionPast(s.date)}
+              />
             ))}
           </div>
         ) : (

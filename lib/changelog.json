@@ -1,5 +1,10 @@
 [
   {
+    "hash": "4961c4d",
+    "date": "2026-08-14",
+    "message": "Masque la liste des services aux non-membres CLK"
+  },
+  {
     "hash": "0dce767",
     "date": "2026-08-14",
     "message": "Ajoute la candidature Membre CLK sur le site (remplace le ticket recrutement)"
@@ -93,10 +98,5 @@
     "hash": "4e03876",
     "date": "2026-08-12",
     "message": "Affiche le pseudo serveur (displayName) au lieu du username brut sur /profil, le header et /staff"
-  },
-  {
-    "hash": "ee2fc8f",
-    "date": "2026-08-12",
-    "message": "Agrandit les colonnes de presents/absents dans les sessions RP (colonnes plus larges, avatars et texte plus grands)"
   }
 ]
