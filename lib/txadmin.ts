@@ -1,7 +1,8 @@
+import { io } from "socket.io-client";
+
 const TXADMIN_URL = process.env.TXADMIN_URL?.replace(/\/$/, "");
 const TXADMIN_USERNAME = process.env.TXADMIN_USERNAME;
 const TXADMIN_PASSWORD = process.env.TXADMIN_PASSWORD;
-const TXADMIN_API_TOKEN = process.env.TXADMIN_API_TOKEN;
 
 export type TxAdminStatus = {
   online: boolean;
@@ -9,35 +10,9 @@ export type TxAdminStatus = {
   playerCount: number | null;
   playerSlots: number | null;
   projectName: string | null;
+  /** Depuis combien de temps le processus FXServer tourne, en millisecondes. */
+  uptimeMs: number | null;
 };
-
-/**
- * Statut du serveur via /host/status — nécessite TXHOST_API_TOKEN configuré côté
- * FXServer (variable d'environnement, pas dans l'UI) avec la même valeur que TXADMIN_API_TOKEN ici.
- */
-export async function getServerStatus(): Promise<TxAdminStatus | null> {
-  if (!TXADMIN_URL || !TXADMIN_API_TOKEN) return null;
-
-  try {
-    const res = await fetch(`${TXADMIN_URL}/host/status`, {
-      headers: { "x-txadmin-envtoken": TXADMIN_API_TOKEN },
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.status) return null;
-
-    return {
-      online: data.status === "ONLINE",
-      status: data.status,
-      playerCount: data.playerCount ?? null,
-      playerSlots: data.playerSlots ?? null,
-      projectName: data.projectName ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
 
 type TxAdminSession = { cookie: string; csrfToken: string };
 
@@ -64,6 +39,78 @@ async function loginSession(): Promise<TxAdminSession | null> {
   } catch {
     return null;
   }
+}
+
+type TxAdminStatusEvent = { server?: { health?: string; uptime?: number } };
+type TxAdminPlayerlistEvent = Array<{ type: string; playerlist?: unknown[] }>;
+
+/**
+ * Statut du serveur via le canal temps réel de txAdmin (le même que celui utilisé par son
+ * dashboard) : pas de route REST simple pour ça, et le jeton dédié à /host/status (réservé à
+ * certains hébergeurs comme ZAP-Hosting) n'est pas disponible sur cet hébergement Pterodactyl.
+ * On se connecte donc brièvement en tant qu'admin (même identifiants que getResources) et on
+ * écoute les évènements "status" (santé du serveur) et "playerlist" (nombre de joueurs connectés).
+ */
+export async function getServerStatus(): Promise<TxAdminStatus | null> {
+  const session = await loginSession();
+  if (!session || !TXADMIN_URL) return null;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    let statusEvent: TxAdminStatusEvent | null = null;
+    let playerCount: number | null = null;
+    let playerlistReceived = false;
+
+    const socket = io(TXADMIN_URL, {
+      path: "/socket.io",
+      transports: ["polling"],
+      upgrade: false,
+      extraHeaders: { Cookie: session.cookie },
+      query: { rooms: ["status", "playerlist"], uiVersion: "8.0.1" },
+    });
+
+    const finish = (result: TxAdminStatus | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      socket.disconnect();
+      resolve(result);
+    };
+
+    const buildResult = (): TxAdminStatus | null => {
+      const health = statusEvent?.server?.health;
+      if (!health) return null;
+      const status = health === "ONLINE" || health === "OFFLINE" ? health : "PARTIAL";
+      return {
+        online: status === "ONLINE",
+        status,
+        playerCount,
+        playerSlots: null,
+        projectName: null,
+        uptimeMs: statusEvent?.server?.uptime ?? null,
+      };
+    };
+
+    const maybeFinish = () => {
+      if (statusEvent && playerlistReceived) finish(buildResult());
+    };
+
+    socket.on("status", (data: TxAdminStatusEvent) => {
+      statusEvent = data;
+      maybeFinish();
+    });
+
+    socket.on("playerlist", (events: TxAdminPlayerlistEvent) => {
+      const full = events.find((e) => e.type === "fullPlayerlist");
+      if (full && Array.isArray(full.playerlist)) playerCount = full.playerlist.length;
+      playerlistReceived = true;
+      maybeFinish();
+    });
+
+    socket.on("connect_error", () => finish(null));
+
+    const timer = setTimeout(() => finish(buildResult()), 6000);
+  });
 }
 
 export type TxAdminResource = {

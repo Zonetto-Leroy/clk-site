@@ -10,6 +10,22 @@ import { getServerStatus } from "@/lib/txadmin";
 const EMBED_TITLE = "Statut du site — California Law Keepers";
 const SITE_URL = "https://clk-site.vercel.app";
 
+const COLOR_ONLINE = 0x1f8a70; // vert — clk-success
+const COLOR_OFFLINE = 0xd7263d; // rouge — clk-danger
+const COLOR_UNKNOWN = 0x5b6472; // gris neutre — foreground-muted
+
+function formatUptime(ms: number): string {
+  const totalMinutes = Math.floor(ms / 60_000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}j`);
+  if (days > 0 || hours > 0) parts.push(`${hours}h`);
+  parts.push(`${minutes}min`);
+  return parts.join(" ");
+}
+
 /**
  * Appelé périodiquement (voir vercel.json + .github/workflows) : maintient à jour un embed
  * riche dans #status, en éditant toujours le même message plutôt que d'en reposter un à chaque fois.
@@ -31,30 +47,38 @@ export async function GET(request: Request) {
     { name: "Site web", value: "🟢 En ligne", inline: true },
   ];
 
+  let color: number = COLOR_ONLINE;
+
   if (fxStatus) {
     fields.push({
       name: "Serveur FiveM",
       value: fxStatus.online ? "🟢 En ligne" : "🔴 Hors ligne",
       inline: true,
     });
+    if (!fxStatus.online) color = COLOR_OFFLINE;
+
     if (fxStatus.online && fxStatus.playerCount !== null) {
       fields.push({
-        name: "Joueurs",
+        name: "Joueurs connectés",
         value: `${fxStatus.playerCount}${fxStatus.playerSlots !== null ? ` / ${fxStatus.playerSlots}` : ""}`,
         inline: true,
       });
     }
+    if (fxStatus.online && fxStatus.uptimeMs !== null) {
+      fields.push({ name: "Uptime serveur", value: formatUptime(fxStatus.uptimeMs), inline: true });
+    }
   } else {
-    fields.push({ name: "Serveur FiveM", value: "❔ Non configuré", inline: true });
+    fields.push({ name: "Serveur FiveM", value: "⚪ Non configuré", inline: true });
+    color = COLOR_UNKNOWN;
   }
 
   const embed: DiscordEmbed = {
     title: `🌐 ${EMBED_TITLE}`,
     url: SITE_URL,
-    color: 0x1f8a70,
+    color,
     thumbnail: { url: `${SITE_URL}/logo.png` },
     fields,
-    footer: { text: "Mis à jour automatiquement" },
+    footer: { text: "Mis à jour automatiquement toutes les 10 minutes" },
     timestamp: new Date().toISOString(),
   };
 
