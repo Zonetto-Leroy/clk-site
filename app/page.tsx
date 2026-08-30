@@ -139,10 +139,12 @@ export default async function Home() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_LINKS.map(({ title, desc, href, icon: Icon, external }) => {
             const cardClass =
-              "group rounded-xl border border-border bg-background-elevated p-6 transition-colors hover:border-clk-danger/60";
+              "group rounded-xl border border-border bg-background-elevated p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-clk-danger/60 hover:shadow-lg hover:shadow-clk-danger/5";
             const content = (
               <>
-                <Icon className="h-8 w-8 text-clk-danger" strokeWidth={1.75} />
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-clk-danger/10 transition-colors duration-200 group-hover:bg-clk-danger/15">
+                  <Icon className="h-7 w-7 text-clk-danger" strokeWidth={1.75} />
+                </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-foreground-muted">{desc}</p>
               </>
@@ -191,8 +193,8 @@ export default async function Home() {
             return (
               <div
                 key={dept.name}
-                className={`flex flex-col items-center rounded-xl border border-border bg-background-elevated p-6 text-center transition-colors ${
-                  isLaw ? "hover:border-clk-primary/60" : "hover:border-clk-danger/60"
+                className={`flex flex-col items-center rounded-xl border border-border bg-background-elevated p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+                  isLaw ? "hover:border-clk-primary/60 hover:shadow-clk-primary/5" : "hover:border-clk-danger/60 hover:shadow-clk-danger/5"
                 }`}
               >
                 {dept.logo ? (

@@ -50,35 +50,35 @@ export default function RosterList({ members }: { members: RosterMember[] }) {
       </p>
 
       <div className="mt-6 space-y-8">
-        {groups.map((group) => (
-          <div key={group.id}>
-            <h2
-              className="text-sm font-semibold uppercase tracking-wide"
-              style={group.color ? { color: roleColorToHex(group.color) } : undefined}
-            >
-              {group.name}
-              <span className="ml-2 text-xs font-normal text-foreground-muted">
-                {group.members.length}
-              </span>
-            </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.members.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3"
-                >
-                  {m.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={m.avatarUrl} alt="" className="h-10 w-10 rounded-full" />
-                  ) : (
-                    <span className="h-10 w-10 rounded-full bg-clk-primary" />
-                  )}
-                  <div className="min-w-0 truncate text-sm font-medium">{m.displayName}</div>
-                </div>
-              ))}
+        {groups.map((group) => {
+          const hex = group.color ? roleColorToHex(group.color) : "#99a1af";
+          return (
+            <div key={group.id}>
+              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: hex }} />
+                <span style={group.color ? { color: hex } : undefined}>{group.name}</span>
+                <span className="text-xs font-normal text-foreground-muted">{group.members.length}</span>
+              </h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.members.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-background-elevated p-3 pl-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                    style={{ borderLeft: `3px solid ${hex}` }}
+                  >
+                    {m.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={m.avatarUrl} alt="" className="h-10 w-10 shrink-0 rounded-full" />
+                    ) : (
+                      <span className="h-10 w-10 shrink-0 rounded-full bg-clk-primary" />
+                    )}
+                    <div className="min-w-0 truncate text-sm font-medium">{m.displayName}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {filtered.length === 0 && (
