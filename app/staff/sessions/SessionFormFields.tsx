@@ -51,7 +51,7 @@ export default function SessionFormFields({
         />
       </label>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 @sm:grid-cols-2">
         <label className="text-sm">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Date
@@ -97,7 +97,7 @@ export default function SessionFormFields({
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-clk-danger/60"
           />
         </label>
-        <label className="text-sm sm:col-span-2">
+        <label className="text-sm @sm:col-span-2">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Type de session
           </span>
@@ -137,7 +137,7 @@ export default function SessionFormFields({
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground-muted">
           Secteurs de patrouille annoncés {values.secteurs.length > 0 && `(${values.secteurs.length})`}
         </span>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 @lg:grid-cols-2">
           {(["Sud", "Nord"] as const).map((group) => (
             <div key={group} className="rounded-lg border border-border p-3">
               <div className="mb-2 text-xs font-semibold text-foreground-muted">

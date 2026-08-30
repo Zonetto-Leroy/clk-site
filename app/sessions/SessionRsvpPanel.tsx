@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X, LogOut, ShieldCheck, Flame, User, Siren } from "lucide-react";
+import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
 import { REGION_DEPARTMENTS, ALL_DEPARTMENTS } from "@/lib/sessionRsvp";
 
@@ -106,7 +106,11 @@ export default function SessionRsvpPanel({
   };
 
   if (rsvps === null) {
-    return <p className="mt-6 text-sm text-foreground-muted">Chargement…</p>;
+    return (
+      <div className="rounded-xl border border-border bg-background p-4 text-sm text-foreground-muted">
+        Chargement…
+      </div>
+    );
   }
 
   const present = rsvps.filter((r) => r.status === "present");
@@ -134,7 +138,17 @@ export default function SessionRsvpPanel({
   ];
 
   return (
-    <div className="mt-6 border-t border-border pt-6">
+    <div className="rounded-xl border border-border bg-background p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          <Users className="h-3.5 w-3.5" /> Ta présence
+        </p>
+        <span className="text-xs text-foreground-muted">
+          {present.length} présent{present.length > 1 ? "s" : ""} · {absent.length} non présent
+          {absent.length > 1 ? "s" : ""}
+        </span>
+      </div>
+
       {!currentUser ? (
         <a
           href="/api/auth/discord/login"
@@ -170,10 +184,10 @@ export default function SessionRsvpPanel({
         </div>
       ) : step === "department" ? (
         <div key="department" className="clk-fade-in">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Choisis ton département{sessionRegion ? ` — ${sessionRegion}` : ""}
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:max-w-sm">
             {visibleDepartments.map((value) => {
               const meta = DEPARTMENT_META[value];
               return (
@@ -181,19 +195,19 @@ export default function SessionRsvpPanel({
                   key={value}
                   onClick={() => submit("present", "LEO", value)}
                   disabled={submitting}
-                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 disabled:opacity-50"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background-elevated py-3 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 hover:bg-clk-primary/5 disabled:opacity-50"
                 >
-                  <ServiceIcon spec={meta} className="h-5 w-5" /> {meta.label}
+                  <ServiceIcon spec={meta} className="h-6 w-6" /> {meta.label}
                 </button>
               );
             })}
-            <button
-              onClick={() => setStep("role")}
-              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
-            >
-              Retour
-            </button>
           </div>
+          <button
+            onClick={() => setStep("role")}
+            className="mt-2.5 rounded-full px-1 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
+          >
+            ← Retour
+          </button>
           {!hasChpRole && (
             <p className="mt-2 text-xs text-foreground-muted">
               Le rôle CHP n&apos;apparaît pas ?{" "}
@@ -206,27 +220,27 @@ export default function SessionRsvpPanel({
         </div>
       ) : step === "role" ? (
         <div key="role" className="clk-fade-in">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
             Choisis ton rôle pour cette session
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:max-w-sm">
             {visibleRoles.map((r) => (
               <button
                 key={r.value}
                 onClick={() => (r.value === "LEO" ? setStep("department") : submit("present", r.value, null))}
                 disabled={submitting}
-                className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-all duration-150 hover:border-clk-danger/60 disabled:opacity-50"
+                className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background-elevated py-3 text-sm font-medium transition-all duration-150 hover:border-clk-danger/60 hover:bg-clk-danger/5 disabled:opacity-50"
               >
-                <ServiceIcon spec={r} className="h-5 w-5" /> {r.label}
+                <ServiceIcon spec={r} className="h-6 w-6" /> {r.label}
               </button>
             ))}
-            <button
-              onClick={() => setStep(null)}
-              className="rounded-full px-3 py-1.5 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
-            >
-              Annuler
-            </button>
           </div>
+          <button
+            onClick={() => setStep(null)}
+            className="mt-2.5 rounded-full px-1 text-sm text-foreground-muted transition-colors duration-150 hover:text-foreground"
+          >
+            Annuler
+          </button>
           {!hasLeoRole && (
             <p className="mt-2 text-xs text-foreground-muted">
               Le rôle LEO n&apos;apparaît pas ?{" "}
@@ -258,51 +272,57 @@ export default function SessionRsvpPanel({
       {error && <p className="mt-2 text-xs text-clk-danger">{error}</p>}
 
       {(present.length > 0 || absent.length > 0) && (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3 border-t border-border pt-5">
           {serviceColumns.map((col) => (
-            <div key={col.key} className="rounded-xl border border-border p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
-                <ServiceIcon spec={col} className="h-5 w-5" /> {col.label} ({col.members.length})
+            <div key={col.key} className="rounded-lg border border-border bg-background-elevated p-3.5">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                <ServiceIcon spec={col} className="h-4 w-4" /> {col.label}
+                <span className="ml-auto rounded-full bg-border px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted">
+                  {col.members.length}
+                </span>
               </p>
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-2.5 space-y-2">
                 {col.members.length > 0 ? (
                   col.members.map((r) => (
-                    <div key={r.userId} className="clk-fade-in flex items-center gap-2.5">
+                    <div key={r.userId} className="clk-fade-in flex items-center gap-2">
                       {r.userAvatarUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.userAvatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full" />
+                        <img src={r.userAvatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full" />
                       ) : (
-                        <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary" />
+                        <span className="h-7 w-7 shrink-0 rounded-full bg-clk-primary" />
                       )}
-                      <span className="min-w-0 truncate text-base font-medium">{r.userName}</span>
+                      <span className="min-w-0 truncate text-sm font-medium">{r.userName}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-foreground-muted">Personne pour l&apos;instant.</p>
+                  <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
                 )}
               </div>
             </div>
           ))}
 
-          <div className="rounded-xl border border-border p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-foreground-muted">
-              <X className="h-4 w-4" /> Non présents ({absent.length})
+          <div className="rounded-lg border border-border bg-background-elevated p-3.5">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+              <X className="h-4 w-4" /> Non présents
+              <span className="ml-auto rounded-full bg-border px-1.5 py-0.5 text-[10px] font-bold text-foreground-muted">
+                {absent.length}
+              </span>
             </p>
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-2.5 space-y-2">
               {absent.length > 0 ? (
                 absent.map((r) => (
-                  <div key={r.userId} className="clk-fade-in flex items-center gap-2.5 text-foreground-muted">
+                  <div key={r.userId} className="clk-fade-in flex items-center gap-2 text-foreground-muted">
                     {r.userAvatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.userAvatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full opacity-70" />
+                      <img src={r.userAvatarUrl} alt="" className="h-7 w-7 shrink-0 rounded-full opacity-70" />
                     ) : (
-                      <span className="h-9 w-9 shrink-0 rounded-full bg-clk-primary opacity-70" />
+                      <span className="h-7 w-7 shrink-0 rounded-full bg-clk-primary opacity-70" />
                     )}
-                    <span className="min-w-0 truncate text-base font-medium">{r.userName}</span>
+                    <span className="min-w-0 truncate text-sm font-medium">{r.userName}</span>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-foreground-muted">Personne pour l&apos;instant.</p>
+                <p className="text-xs text-foreground-muted">Personne pour l&apos;instant.</p>
               )}
             </div>
           </div>

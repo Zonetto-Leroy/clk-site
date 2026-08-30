@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Send } from "lucide-react";
+import { Pencil, Send, Check, X } from "lucide-react";
 import type { SiteSession } from "@/lib/sessions";
 import { frenchDateToIsoInput, isoDateToFrench } from "@/lib/sessionDate";
 import DeleteSessionButton from "@/app/components/DeleteSessionButton";
@@ -66,7 +66,7 @@ export default function SessionHistoryItem({
 
   if (editing) {
     return (
-      <div className="clk-fade-in rounded-xl border border-clk-primary/40 bg-background-elevated p-4">
+      <div className="clk-fade-in @container rounded-xl border border-clk-primary/40 bg-background-elevated p-4">
         <SessionFormFields values={values} onChange={update} />
 
         {error && <p className="mt-2 text-xs text-clk-danger">{error}</p>}
@@ -95,35 +95,46 @@ export default function SessionHistoryItem({
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background-elevated p-4 transition-colors duration-150 hover:border-clk-primary/40">
-      <div className="min-w-0">
-        <div className="truncate text-sm font-semibold">{session.title}</div>
-        <div className="text-xs text-foreground-muted">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background-elevated px-4 py-3.5 transition-colors duration-150 hover:border-clk-primary/40">
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+              isPast ? "bg-border text-foreground-muted" : "bg-clk-success/10 text-clk-success"
+            }`}
+          >
+            {isPast ? "Terminée" : "À venir"}
+          </span>
+          <span className="truncate text-sm font-semibold">{session.title}</span>
+        </div>
+        <div className="mt-1 text-xs text-foreground-muted">
           {session.date}
+          {session.type && ` · ${session.type}`}
           {session.region && ` · ${session.region}`}
           {session.secteurs.length > 0 &&
             ` · ${session.secteurs.length} secteur${session.secteurs.length > 1 ? "s" : ""}`}
-          {isPast && " · Terminée"}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-3 text-xs font-medium">
-        <span className="text-clk-success">
-          {present} présent{present > 1 ? "s" : ""}
+      <div className="flex shrink-0 items-center gap-4 text-xs font-medium">
+        <span className="flex items-center gap-1 text-clk-success">
+          <Check className="h-3.5 w-3.5" /> {present}
         </span>
-        <span className="text-foreground-muted">
-          {absent} absent{absent > 1 ? "s" : ""}
+        <span className="flex items-center gap-1 text-foreground-muted">
+          <X className="h-3.5 w-3.5" /> {absent}
         </span>
-        {!isPast && (
-          <button
-            onClick={() => setEditing(true)}
-            aria-label={`Modifier la session ${session.title}`}
-            title="Modifier la session"
-            className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-foreground-muted transition-colors duration-150 hover:bg-clk-primary/10 hover:text-clk-primary"
-          >
-            <Pencil className="h-4 w-4" />
-          </button>
-        )}
-        <DeleteSessionButton sessionId={session.id} title={session.title} />
+        <div className="flex items-center gap-1 border-l border-border pl-3">
+          {!isPast && (
+            <button
+              onClick={() => setEditing(true)}
+              aria-label={`Modifier la session ${session.title}`}
+              title="Modifier la session"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-foreground-muted transition-colors duration-150 hover:bg-clk-primary/10 hover:text-clk-primary"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          )}
+          <DeleteSessionButton sessionId={session.id} title={session.title} />
+        </div>
       </div>
     </div>
   );
