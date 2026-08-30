@@ -55,7 +55,11 @@ export default async function SessionsPage() {
   const chpRoleId = process.env.CHP_ROLE_ID;
   const hasChpRole = Boolean(session && chpRoleId && session.roles.some((r) => r.id === chpRoleId));
   const leoRoleId = process.env.LEO_ROLE_ID;
-  const hasLeoRole = Boolean(session && leoRoleId && session.roles.some((r) => r.id === leoRoleId));
+  const probationaryLeoRoleId = process.env.PROBATIONARY_LEO_ROLE_ID;
+  const hasLeoRole = Boolean(
+    session &&
+      session.roles.some((r) => r.id === leoRoleId || r.id === probationaryLeoRoleId)
+  );
   const staff = isStaff(session);
 
   return (

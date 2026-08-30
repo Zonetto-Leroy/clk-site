@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
-import { REGION_DEPARTMENTS, ALL_DEPARTMENTS } from "@/lib/sessionRsvp";
+import { REGION_DEPARTMENTS, ALL_DEPARTMENTS, primaryDepartment, chpCap } from "@/lib/sessionRsvp";
 
 type CurrentUser = { id: string; name: string; avatarUrl: string | null };
 type Step = "role" | "department";
@@ -119,6 +119,16 @@ export default function SessionRsvpPanel({
   const visibleDepartments = departmentPool.filter((d) => d !== "CHP" || hasChpRole);
   const visibleRoles = ROLES.filter((r) => r.value !== "LEO" || hasLeoRole);
 
+  // CHP est plafonné à la moitié de l'effectif du département principal de la région
+  // (voir chpCap dans lib/sessionRsvp.ts) — on exclut l'utilisateur courant du calcul pour
+  // ne pas se bloquer lui-même s'il change de choix.
+  const others = present.filter((r) => r.userId !== currentUser?.id);
+  const primary = sessionRegion ? primaryDepartment(sessionRegion) : null;
+  const primaryCount = primary ? others.filter((r) => r.role === "LEO" && r.department === primary).length : 0;
+  const chpCurrentCount = others.filter((r) => r.role === "LEO" && r.department === "CHP").length;
+  const chpMax = primary ? chpCap(primaryCount) : null;
+  const chpFull = chpMax !== null && chpCurrentCount >= chpMax;
+
   const serviceColumns: { key: string; label: string; icon: typeof ShieldCheck; logo?: string; members: SessionRsvp[] }[] = [
     ...departmentPool.map((d) => ({
       key: d,
@@ -190,14 +200,21 @@ export default function SessionRsvpPanel({
           <div className="grid grid-cols-3 gap-2 sm:max-w-sm">
             {visibleDepartments.map((value) => {
               const meta = DEPARTMENT_META[value];
+              const full = value === "CHP" && chpFull;
               return (
                 <button
                   key={value}
                   onClick={() => submit("present", "LEO", value)}
-                  disabled={submitting}
+                  disabled={submitting || full}
+                  title={full ? `Places CHP limitées (${chpMax} max pour ${primaryCount} ${primary} inscrits)` : undefined}
                   className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background-elevated py-3 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 hover:bg-clk-primary/5 disabled:opacity-50"
                 >
                   <ServiceIcon spec={meta} className="h-6 w-6" /> {meta.label}
+                  {value === "CHP" && chpMax !== null && (
+                    <span className="text-[10px] font-normal text-foreground-muted">
+                      {chpCurrentCount} / {chpMax}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -208,6 +225,11 @@ export default function SessionRsvpPanel({
           >
             ← Retour
           </button>
+          {chpFull && (
+            <p className="mt-2 text-xs text-foreground-muted">
+              Places CHP limitées à {chpMax} pour {primaryCount} {primary} inscrits pour l&apos;instant.
+            </p>
+          )}
           {!hasChpRole && (
             <p className="mt-2 text-xs text-foreground-muted">
               Le rôle CHP n&apos;apparaît pas ?{" "}

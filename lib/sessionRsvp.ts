@@ -15,6 +15,20 @@ export const REGION_DEPARTMENTS: Record<SessionRegion, SessionDepartment[]> = {
 
 export const ALL_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
 
+/** Département principal de la région (celui dont dépend le quota CHP — voir chpCap). */
+export function primaryDepartment(region: SessionRegion): "LAPD" | "LASD" {
+  return region === "Sud" ? "LAPD" : "LASD";
+}
+
+/**
+ * CHP est un service d'appoint : son effectif est plafonné à la moitié de celui du
+ * département principal de la région (LAPD pour Sud, LASD pour Nord) — 4 LAPD => 2 CHP
+ * max, 6 LAPD => 3 CHP max, etc.
+ */
+export function chpCap(primaryCount: number): number {
+  return Math.floor(primaryCount / 2);
+}
+
 export type SessionRsvp = {
   userId: string;
   userName: string;

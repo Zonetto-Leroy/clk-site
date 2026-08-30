@@ -5,6 +5,8 @@ import {
   setRsvp,
   removeRsvp,
   REGION_DEPARTMENTS,
+  primaryDepartment,
+  chpCap,
   type SessionRole,
   type SessionRegion,
   type SessionDepartment,
@@ -46,7 +48,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   if (body.status === "present" && body.role === "LEO") {
     const leoRoleId = process.env.LEO_ROLE_ID;
-    const hasLeoRole = leoRoleId && session.roles.some((r) => r.id === leoRoleId);
+    const probationaryLeoRoleId = process.env.PROBATIONARY_LEO_ROLE_ID;
+    const hasLeoRole = session.roles.some((r) => r.id === leoRoleId || r.id === probationaryLeoRoleId);
     if (!hasLeoRole) {
       return NextResponse.json({ error: "Le rôle Law Enforcement Officer est requis pour choisir LEO." }, { status: 403 });
     }
@@ -61,6 +64,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const hasChpRole = chpRoleId && session.roles.some((r) => r.id === chpRoleId);
       if (!hasChpRole) {
         return NextResponse.json({ error: "Le rôle California Highway Patrol est requis pour choisir CHP." }, { status: 403 });
+      }
+
+      if (region) {
+        const others = (await getRsvps(id)).filter((r) => r.userId !== session.discordId);
+        const primary = primaryDepartment(region);
+        const primaryCount = others.filter((r) => r.role === "LEO" && r.department === primary).length;
+        const chpCount = others.filter((r) => r.role === "LEO" && r.department === "CHP").length;
+        const cap = chpCap(primaryCount);
+        if (chpCount >= cap) {
+          return NextResponse.json(
+            { error: `Places CHP limitées (${cap} max pour ${primaryCount} ${primary} inscrits pour l'instant).` },
+            { status: 409 }
+          );
+        }
       }
     }
   }
