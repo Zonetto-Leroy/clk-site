@@ -24,10 +24,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
 
-  const { characterName, characterAge, experience, motivation } = body as Record<string, string | undefined>;
+  const { firstName, ageIRL, characterName, motivation, goal, howFound } = body as Record<
+    string,
+    string | undefined
+  >;
 
-  if (!characterName?.trim() || !motivation?.trim()) {
+  if (!ageIRL?.trim() || !characterName?.trim() || !motivation?.trim() || !goal?.trim() || !howFound?.trim()) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
+  }
+
+  const ageNumber = Number(ageIRL);
+  if (!Number.isFinite(ageNumber) || ageNumber < 16) {
+    return NextResponse.json({ error: "age_too_low" }, { status: 400 });
   }
 
   const posted = await postChannelMessage(
@@ -39,9 +47,11 @@ export async function POST(request: NextRequest) {
         author: { name: session.username, icon_url: session.avatarUrl ?? undefined },
         fields: [
           { name: "Candidat Discord", value: `<@${session.discordId}>`, inline: true },
+          { name: "Prénom", value: firstName?.trim() ? truncate(firstName) : "Non précisé", inline: true },
+          { name: "Âge IRL", value: truncate(ageIRL), inline: true },
           { name: "Nom du personnage", value: truncate(characterName), inline: true },
-          { name: "Âge du personnage", value: characterAge?.trim() ? truncate(characterAge) : "Non précisé", inline: true },
-          { name: "Expérience RP", value: experience?.trim() ? truncate(experience) : "Aucune précisée" },
+          { name: "Objectif (service à terme)", value: truncate(goal), inline: true },
+          { name: "Comment il/elle a connu le serveur", value: truncate(howFound) },
           { name: "Motivation", value: truncate(motivation) },
         ],
         timestamp: new Date().toISOString(),
