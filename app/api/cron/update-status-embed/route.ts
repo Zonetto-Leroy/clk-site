@@ -6,6 +6,7 @@ import {
   type DiscordEmbed,
 } from "@/lib/discord";
 import { getServerStatus } from "@/lib/txadmin";
+import { formatDurationMs } from "@/lib/duration";
 
 const EMBED_TITLE = "Statut du site — California Law Keepers";
 const SITE_URL = "https://clk-site.vercel.app";
@@ -13,18 +14,6 @@ const SITE_URL = "https://clk-site.vercel.app";
 const COLOR_ONLINE = 0x1f8a70; // vert — clk-success
 const COLOR_OFFLINE = 0xd7263d; // rouge — clk-danger
 const COLOR_UNKNOWN = 0x5b6472; // gris neutre — foreground-muted
-
-function formatUptime(ms: number): string {
-  const totalMinutes = Math.floor(ms / 60_000);
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  const parts: string[] = [];
-  if (days > 0) parts.push(`${days}j`);
-  if (days > 0 || hours > 0) parts.push(`${hours}h`);
-  parts.push(`${minutes}min`);
-  return parts.join(" ");
-}
 
 const WHITELIST_LABELS: Record<string, string> = {
   disabled: "Désactivée",
@@ -81,7 +70,7 @@ export async function GET(request: Request) {
       });
     }
     if (fxStatus.online && fxStatus.uptimeMs !== null) {
-      fields.push({ name: "Uptime serveur", value: formatUptime(fxStatus.uptimeMs), inline: true });
+      fields.push({ name: "Uptime serveur", value: formatDurationMs(fxStatus.uptimeMs), inline: true });
     }
     if (fxStatus.online && fxStatus.nextRestartMs !== null) {
       const restartUnix = Math.floor((Date.now() + fxStatus.nextRestartMs) / 1000);

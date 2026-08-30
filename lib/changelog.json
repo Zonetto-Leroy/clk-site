@@ -1,5 +1,10 @@
 [
   {
+    "hash": "2f91f35",
+    "date": "2026-08-30",
+    "message": "Enrichit l'embed de statut (prochain redemarrage, whitelist, joueurs) et nettoie le workflow de secours"
+  },
+  {
     "hash": "ab142ec",
     "date": "2026-08-30",
     "message": "RSVP session : role probationary LEO + quota CHP proportionnel"
@@ -93,10 +98,5 @@
     "hash": "0d4f043",
     "date": "2026-08-12",
     "message": "Reorganise la vue d'ensemble du staff en dashboard et rend les annonces lisibles"
-  },
-  {
-    "hash": "f549f1a",
-    "date": "2026-08-12",
-    "message": "Remplace les icones generiques par les vrais logos des services dans les RSVP de session"
   }
 ]

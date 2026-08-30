@@ -3,6 +3,7 @@ import { getSession, isStaff } from "@/lib/auth";
 import { getServerStatus } from "@/lib/txadmin";
 import { fetchEmbedByTitle } from "@/lib/discord";
 import { parseStatusEmbed } from "@/lib/serverStatus";
+import { formatDurationMs, formatRelativeFuture } from "@/lib/duration";
 import ServerStatusCard from "@/app/components/ServerStatusCard";
 import RestartButton from "./RestartButton";
 import ResourcesPanel from "./ResourcesPanel";
@@ -36,6 +37,9 @@ export default async function StaffTxAdminPage() {
     directStatus?.playerCount != null
       ? `${directStatus.playerCount}${directStatus.playerSlots != null ? ` / ${directStatus.playerSlots}` : ""}`
       : parsed.players;
+  const uptime = directStatus?.uptimeMs != null ? formatDurationMs(directStatus.uptimeMs) : parsed.uptime;
+  const nextRestart =
+    directStatus?.nextRestartMs != null ? formatRelativeFuture(directStatus.nextRestartMs) : parsed.nextRestart;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -52,9 +56,9 @@ export default async function StaffTxAdminPage() {
         {online === null ? (
           <div className="rounded-2xl border border-border bg-background-elevated p-5">
             <p className="text-sm text-foreground-muted">
-              Statut indisponible — vérifie que <code>TXADMIN_URL</code> et <code>TXADMIN_API_TOKEN</code>{" "}
-              sont configurés (et que <code>TXHOST_API_TOKEN</code> correspond côté serveur FiveM), ou que{" "}
-              <code>STATUS_CHANNEL_ID</code> pointe vers le bon salon.
+              Statut indisponible — vérifie que <code>TXADMIN_URL</code>, <code>TXADMIN_USERNAME</code> et{" "}
+              <code>TXADMIN_PASSWORD</code> sont configurés, ou que <code>STATUS_CHANNEL_ID</code> pointe vers
+              le bon salon.
             </p>
           </div>
         ) : (
@@ -62,8 +66,8 @@ export default async function StaffTxAdminPage() {
             serverName="California Law Keepers"
             online={online}
             players={players}
-            uptime={parsed.uptime}
-            nextRestart={parsed.nextRestart}
+            uptime={uptime}
+            nextRestart={nextRestart}
             connectCommand={parsed.connectCommand}
             imageUrl={STATUS_BANNER}
           />
