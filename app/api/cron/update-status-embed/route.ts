@@ -26,6 +26,22 @@ function formatUptime(ms: number): string {
   return parts.join(" ");
 }
 
+const WHITELIST_LABELS: Record<string, string> = {
+  disabled: "Désactivée",
+  discordRoles: "Rôles Discord",
+  discordGuild: "Membres du Discord",
+  approvedLicense: "Licences approuvées",
+  adminOnly: "Admins uniquement",
+};
+
+/** Liste tronquée pour rester sous la limite de 1024 caractères d'un champ d'embed. */
+function formatPlayerNames(names: string[]): string {
+  const shown = names.slice(0, 20);
+  const label = shown.join(", ");
+  const rest = names.length - shown.length;
+  return rest > 0 ? `${label}, +${rest} autre${rest > 1 ? "s" : ""}` : label;
+}
+
 /**
  * Appelé périodiquement (voir vercel.json + .github/workflows) : maintient à jour un embed
  * riche dans #status, en éditant toujours le même message plutôt que d'en reposter un à chaque fois.
@@ -67,6 +83,20 @@ export async function GET(request: Request) {
     if (fxStatus.online && fxStatus.uptimeMs !== null) {
       fields.push({ name: "Uptime serveur", value: formatUptime(fxStatus.uptimeMs), inline: true });
     }
+    if (fxStatus.online && fxStatus.nextRestartMs !== null) {
+      const restartUnix = Math.floor((Date.now() + fxStatus.nextRestartMs) / 1000);
+      fields.push({ name: "Prochain redémarrage", value: `<t:${restartUnix}:R>`, inline: true });
+    }
+    if (fxStatus.whitelistMode) {
+      fields.push({
+        name: "Liste blanche",
+        value: WHITELIST_LABELS[fxStatus.whitelistMode] ?? fxStatus.whitelistMode,
+        inline: true,
+      });
+    }
+    if (fxStatus.online && fxStatus.playerNames.length > 0) {
+      fields.push({ name: "Joueurs en ligne", value: formatPlayerNames(fxStatus.playerNames) });
+    }
   } else {
     fields.push({ name: "Serveur FiveM", value: "⚪ Non configuré", inline: true });
     color = COLOR_UNKNOWN;
@@ -78,7 +108,7 @@ export async function GET(request: Request) {
     color,
     thumbnail: { url: `${SITE_URL}/logo.png` },
     fields,
-    footer: { text: "Mis à jour automatiquement toutes les 10 minutes" },
+    footer: { text: "Mis à jour automatiquement toutes les 2 minutes" },
     timestamp: new Date().toISOString(),
   };
 

@@ -12,6 +12,12 @@ export type TxAdminStatus = {
   projectName: string | null;
   /** Depuis combien de temps le processus FXServer tourne, en millisecondes. */
   uptimeMs: number | null;
+  /** Pseudos des joueurs connectés (nom serveur), plafonné côté appelant si besoin. */
+  playerNames: string[];
+  /** Millisecondes avant le prochain redémarrage programmé — null si aucun de prévu. */
+  nextRestartMs: number | null;
+  /** Mode de whitelist tel que rapporté par txAdmin (ex: "discordRoles", "disabled"). */
+  whitelistMode: string | null;
 };
 
 type TxAdminSession = { cookie: string; csrfToken: string };
@@ -41,8 +47,12 @@ async function loginSession(): Promise<TxAdminSession | null> {
   }
 }
 
-type TxAdminStatusEvent = { server?: { health?: string; uptime?: number } };
-type TxAdminPlayerlistEvent = Array<{ type: string; playerlist?: unknown[] }>;
+type TxAdminStatusEvent = {
+  server?: { health?: string; uptime?: number; whitelist?: string };
+  scheduler?: { nextRelativeMs?: number; nextSkip?: boolean };
+};
+type TxAdminPlayer = { displayName?: string };
+type TxAdminPlayerlistEvent = Array<{ type: string; playerlist?: TxAdminPlayer[] }>;
 
 /**
  * Statut du serveur via le canal temps réel de txAdmin (le même que celui utilisé par son
@@ -58,7 +68,7 @@ export async function getServerStatus(): Promise<TxAdminStatus | null> {
   return new Promise((resolve) => {
     let settled = false;
     let statusEvent: TxAdminStatusEvent | null = null;
-    let playerCount: number | null = null;
+    let playerNames: string[] = [];
     let playerlistReceived = false;
 
     const socket = io(TXADMIN_URL, {
@@ -81,13 +91,20 @@ export async function getServerStatus(): Promise<TxAdminStatus | null> {
       const health = statusEvent?.server?.health;
       if (!health) return null;
       const status = health === "ONLINE" || health === "OFFLINE" ? health : "PARTIAL";
+      const scheduler = statusEvent?.scheduler;
       return {
         online: status === "ONLINE",
         status,
-        playerCount,
+        playerCount: playerNames.length,
         playerSlots: null,
         projectName: null,
         uptimeMs: statusEvent?.server?.uptime ?? null,
+        playerNames,
+        nextRestartMs:
+          scheduler && !scheduler.nextSkip && typeof scheduler.nextRelativeMs === "number"
+            ? scheduler.nextRelativeMs
+            : null,
+        whitelistMode: statusEvent?.server?.whitelist ?? null,
       };
     };
 
@@ -102,7 +119,9 @@ export async function getServerStatus(): Promise<TxAdminStatus | null> {
 
     socket.on("playerlist", (events: TxAdminPlayerlistEvent) => {
       const full = events.find((e) => e.type === "fullPlayerlist");
-      if (full && Array.isArray(full.playerlist)) playerCount = full.playerlist.length;
+      if (full && Array.isArray(full.playerlist)) {
+        playerNames = full.playerlist.map((p) => p.displayName).filter((n): n is string => Boolean(n));
+      }
       playerlistReceived = true;
       maybeFinish();
     });

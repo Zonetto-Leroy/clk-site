@@ -1,5 +1,9 @@
-name: Verifications periodiques (sessions RP + statut Discord)
+name: Statut Discord (secours)
 
+# GitHub retarde fortement les workflows programmes sur les depots peu actifs
+# (ecarts constates de plusieurs heures) : ceci n'est qu'un filet de secours,
+# le rafraichissement frequent et fiable est assure par un service de ping
+# externe (voir README) qui appelle /api/cron/update-status-embed directement.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -9,10 +13,6 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Appelle /api/cron/check-sessions
-        run: |
-          curl -sf -X GET "https://clk-site.vercel.app/api/cron/check-sessions" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
       - name: Appelle /api/cron/update-status-embed
         run: |
           curl -sf -X GET "https://clk-site.vercel.app/api/cron/update-status-embed" \

@@ -1,5 +1,25 @@
 [
   {
+    "hash": "ab142ec",
+    "date": "2026-08-30",
+    "message": "RSVP session : role probationary LEO + quota CHP proportionnel"
+  },
+  {
+    "hash": "a95dddb",
+    "date": "2026-08-30",
+    "message": "Corrige le statut FiveM \"Non configure\" et enrichit l'embed"
+  },
+  {
+    "hash": "c80e46f",
+    "date": "2026-08-30",
+    "message": "Redesign complet de l'interface Sessions RP (public + staff)"
+  },
+  {
+    "hash": "3a5ae03",
+    "date": "2026-08-29",
+    "message": "Ajoute les secteurs/zones aux sessions RP et enrichit l'historique"
+  },
+  {
     "hash": "4961c4d",
     "date": "2026-08-14",
     "message": "Masque la liste des services aux non-membres CLK"
@@ -78,25 +98,5 @@
     "hash": "f549f1a",
     "date": "2026-08-12",
     "message": "Remplace les icones generiques par les vrais logos des services dans les RSVP de session"
-  },
-  {
-    "hash": "7348dd7",
-    "date": "2026-08-12",
-    "message": "Retire le log de diagnostic temporaire (pseudo serveur confirme fonctionnel)"
-  },
-  {
-    "hash": "21d9768",
-    "date": "2026-08-12",
-    "message": "Ajoute un log temporaire de diagnostic pour le pseudo serveur"
-  },
-  {
-    "hash": "404d56b",
-    "date": "2026-08-12",
-    "message": "Recupere le pseudo serveur via le bot au lieu de l'endpoint OAuth \"@me\""
-  },
-  {
-    "hash": "4e03876",
-    "date": "2026-08-12",
-    "message": "Affiche le pseudo serveur (displayName) au lieu du username brut sur /profil, le header et /staff"
   }
 ]
