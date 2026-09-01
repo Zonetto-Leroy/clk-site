@@ -3,6 +3,11 @@ import { fetchGuildRoles, fetchStaffMembers, computeTopRole, roleColorToHex } fr
 
 export const revalidate = 300;
 
+// Roles personnels/vanity a ignorer pour le regroupement : un membre qui possede l'un
+// de ces roles en plus de son grade normal doit apparaitre sous son grade, pas sous
+// une categorie a part portant le nom de son role personnel.
+const PERSONAL_ROLE_NAMES = ["Drixize"];
+
 /**
  * Endpoint public (sans authentification) : hierarchie de l'equipe CLK, groupee par
  * grade comme sur /roster, mais filtree aux membres possedant STAFF_ROLE_ID.
@@ -10,11 +15,12 @@ export const revalidate = 300;
  */
 export async function GET() {
   const [staffMembers, guildRoles] = await Promise.all([fetchStaffMembers(), fetchGuildRoles()]);
+  const groupingRoles = guildRoles.filter((r) => !PERSONAL_ROLE_NAMES.includes(r.name));
 
   const staff = staffMembers
     .map((m) => ({
       displayName: m.displayName,
-      topRole: computeTopRole(m.roleIds, guildRoles),
+      topRole: computeTopRole(m.roleIds, groupingRoles),
     }))
     .sort((a, b) => (b.topRole?.position ?? -1) - (a.topRole?.position ?? -1));
 
