@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users, Headset } from "lucide-react";
+import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users, Headset, RefreshCw } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
 import { REGION_DEPARTMENTS, ALL_DEPARTMENTS, primaryDepartment, chpCap } from "@/lib/sessionRsvp";
 
@@ -183,28 +183,6 @@ export default function SessionRsvpPanel({
         <p className="clk-fade-in text-sm text-foreground-muted">
           Veuillez passer votre WL pour vous inscrire à la prochaine session.
         </p>
-      ) : myRsvp ? (
-        <div key="rsvp" className="clk-fade-in flex flex-wrap items-center gap-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
-              myRsvp.status === "present"
-                ? "bg-clk-success/10 text-clk-success"
-                : "bg-clk-danger/10 text-clk-danger"
-            }`}
-          >
-            {myRsvp.status === "present" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-            {myRsvp.status === "present"
-              ? `Présent — ${myRsvp.role}${myRsvp.department ? ` · ${myRsvp.department}` : ""}`
-              : "Non présent"}
-          </span>
-          <button
-            onClick={unregister}
-            disabled={submitting}
-            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-muted transition-all duration-150 hover:text-foreground disabled:opacity-50"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Se désinscrire
-          </button>
-        </div>
       ) : step === "department" ? (
         <div key="department" className="clk-fade-in">
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
@@ -285,6 +263,37 @@ export default function SessionRsvpPanel({
               .
             </p>
           )}
+        </div>
+      ) : myRsvp ? (
+        <div key="rsvp" className="clk-fade-in flex flex-wrap items-center gap-3">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+              myRsvp.status === "present"
+                ? "bg-clk-success/10 text-clk-success"
+                : "bg-clk-danger/10 text-clk-danger"
+            }`}
+          >
+            {myRsvp.status === "present" ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+            {myRsvp.status === "present"
+              ? `Présent — ${myRsvp.role}${myRsvp.department ? ` · ${myRsvp.department}` : ""}`
+              : "Non présent"}
+          </span>
+          {myRsvp.status === "present" && (
+            <button
+              onClick={() => setStep("role")}
+              disabled={submitting}
+              className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-muted transition-all duration-150 hover:text-foreground disabled:opacity-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Changer
+            </button>
+          )}
+          <button
+            onClick={unregister}
+            disabled={submitting}
+            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground-muted transition-all duration-150 hover:text-foreground disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Se désinscrire
+          </button>
         </div>
       ) : (
         <div key="initial" className="clk-fade-in flex gap-2">
