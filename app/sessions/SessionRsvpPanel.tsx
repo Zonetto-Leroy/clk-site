@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users } from "lucide-react";
+import { Check, X, LogOut, ShieldCheck, Flame, User, Siren, Users, Headset } from "lucide-react";
 import type { SessionRsvp, SessionRole, SessionRegion, SessionDepartment } from "@/lib/sessionRsvp";
 import { REGION_DEPARTMENTS, ALL_DEPARTMENTS, primaryDepartment, chpCap } from "@/lib/sessionRsvp";
 
@@ -22,6 +22,7 @@ function ServiceIcon({ spec, className }: { spec: IconSpec; className: string })
 const ROLES: { value: SessionRole; label: string; icon: typeof ShieldCheck; logo?: string }[] = [
   { value: "LEO", label: "LEO", icon: ShieldCheck },
   { value: "Pompier", label: "Pompier", icon: Flame, logo: "/logo-lafd.png" },
+  { value: "Dispatch", label: "Dispatch", icon: Headset, logo: "/logo-dispatch.png" },
   { value: "Civil", label: "Civil", icon: User },
 ];
 
@@ -37,6 +38,7 @@ export default function SessionRsvpPanel({
   canParticipate,
   hasChpRole,
   hasLeoRole,
+  hasDispatcherRole,
   sessionRegion,
 }: {
   sessionId: string;
@@ -45,6 +47,8 @@ export default function SessionRsvpPanel({
   hasChpRole: boolean;
   /** Rôle Discord "Law Enforcement Officer" — condition l'accès au choix LEO. */
   hasLeoRole: boolean;
+  /** Rôle Discord "Dispatcher" — condition l'accès au choix Dispatch, en plus du reste (LEO/Pompier/Civil restent disponibles). */
+  hasDispatcherRole: boolean;
   /** Région fixée par l'organisateur à la création de la session — pas un choix du participant. */
   sessionRegion: SessionRegion | null;
 }) {
@@ -117,7 +121,9 @@ export default function SessionRsvpPanel({
   const absent = rsvps.filter((r) => r.status === "absent");
   const departmentPool = sessionRegion ? REGION_DEPARTMENTS[sessionRegion] : ALL_DEPARTMENTS;
   const visibleDepartments = departmentPool.filter((d) => d !== "CHP" || hasChpRole);
-  const visibleRoles = ROLES.filter((r) => r.value !== "LEO" || hasLeoRole);
+  const visibleRoles = ROLES.filter(
+    (r) => (r.value !== "LEO" || hasLeoRole) && (r.value !== "Dispatch" || hasDispatcherRole)
+  );
 
   // CHP est plafonné à la moitié de l'effectif du département principal de la région
   // (voir chpCap dans lib/sessionRsvp.ts) — on exclut l'utilisateur courant du calcul pour
@@ -143,6 +149,13 @@ export default function SessionRsvpPanel({
       icon: Flame,
       logo: "/logo-lafd.png",
       members: present.filter((r) => r.role === "Pompier"),
+    },
+    {
+      key: "Dispatch",
+      label: "Dispatch",
+      icon: Headset,
+      logo: "/logo-dispatch.png",
+      members: present.filter((r) => r.role === "Dispatch"),
     },
     { key: "Civil", label: "Civil", icon: User, members: present.filter((r) => r.role === "Civil") },
   ];

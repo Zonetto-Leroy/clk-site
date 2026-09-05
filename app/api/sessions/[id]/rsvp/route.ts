@@ -12,7 +12,7 @@ import {
   type SessionDepartment,
 } from "@/lib/sessionRsvp";
 
-const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil"];
+const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil", "Dispatch"];
 const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
 const VALID_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
 
@@ -45,6 +45,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // La région est fixée par l'organisateur à la création de la session (pas un choix du
   // participant) ; les sessions historiques sans région n'imposent aucune contrainte ici.
   const region: SessionRegion | null = VALID_REGIONS.includes(body.region) ? body.region : null;
+
+  if (body.status === "present" && body.role === "Dispatch") {
+    const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
+    const hasDispatcherRole = dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId);
+    if (!hasDispatcherRole) {
+      return NextResponse.json({ error: "Le rôle Dispatcher est requis pour choisir Dispatch." }, { status: 403 });
+    }
+  }
 
   if (body.status === "present" && body.role === "LEO") {
     const leoRoleId = process.env.LEO_ROLE_ID;

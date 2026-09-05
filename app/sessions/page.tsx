@@ -60,6 +60,8 @@ export default async function SessionsPage() {
     session &&
       session.roles.some((r) => r.id === leoRoleId || r.id === probationaryLeoRoleId)
   );
+  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
+  const hasDispatcherRole = Boolean(session && dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId));
   const staff = isStaff(session);
 
   return (
@@ -158,6 +160,7 @@ export default async function SessionsPage() {
                       canParticipate={isVerifiedMember(session)}
                       hasChpRole={hasChpRole}
                       hasLeoRole={hasLeoRole}
+                      hasDispatcherRole={hasDispatcherRole}
                       sessionRegion={s.region}
                     />
                   </div>
