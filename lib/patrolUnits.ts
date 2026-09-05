@@ -3,15 +3,14 @@ import { getRedis } from "./redis";
 const KEY = "patrol:units";
 
 export type PatrolDepartment = "LAPD" | "DISPATCH" | "CHP";
-export type PatrolStatus = "service" | "busy" | "intervention" | "offline";
+export type PatrolStatus = "service" | "busy" | "offline";
 
 export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "DISPATCH", "CHP"];
-export const PATROL_STATUSES: PatrolStatus[] = ["service", "busy", "intervention", "offline"];
+export const PATROL_STATUSES: PatrolStatus[] = ["service", "busy", "offline"];
 
 export const PATROL_STATUS_META: Record<PatrolStatus, { label: string }> = {
   service: { label: "En service" },
-  busy: { label: "Occupé" },
-  intervention: { label: "Intervention" },
+  busy: { label: "CODE 7" },
   offline: { label: "Hors service" },
 };
 

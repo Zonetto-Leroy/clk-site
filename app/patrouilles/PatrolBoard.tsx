@@ -21,7 +21,6 @@ const DEPT_STYLE: Record<PatrolDepartment, { label: string; text: string; border
 const STATUS_STYLE: Record<PatrolStatus, { text: string; bg: string }> = {
   service: { text: "text-clk-success", bg: "bg-clk-success/10" },
   busy: { text: "text-[#b5790f]", bg: "bg-[#b5790f]/10" },
-  intervention: { text: "text-clk-danger", bg: "bg-clk-danger/10" },
   offline: { text: "text-foreground-muted", bg: "bg-background" },
 };
 
@@ -131,13 +130,13 @@ export default function PatrolBoard({
 
   const counts = PATROL_STATUSES.reduce<Record<PatrolStatus, number>>(
     (acc, s) => ({ ...acc, [s]: units.filter((u) => u.status === s).length }),
-    { service: 0, busy: 0, intervention: 0, offline: 0 }
+    { service: 0, busy: 0, offline: 0 }
   );
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {(["service", "intervention", "busy", "offline"] as PatrolStatus[]).map((s) => {
+      <div className="grid grid-cols-3 gap-3">
+        {(["service", "busy", "offline"] as PatrolStatus[]).map((s) => {
           const style = STATUS_STYLE[s];
           return (
             <div key={s} className={`rounded-xl border border-border p-3 ${style.bg}`}>
