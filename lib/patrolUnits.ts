@@ -2,10 +2,10 @@ import { getRedis } from "./redis";
 
 const KEY = "patrol:units";
 
-export type PatrolDepartment = "LAPD" | "LASD" | "CHP";
+export type PatrolDepartment = "LAPD" | "DISPATCH" | "CHP";
 export type PatrolStatus = "service" | "busy" | "intervention" | "offline";
 
-export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "LASD", "CHP"];
+export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "DISPATCH", "CHP"];
 export const PATROL_STATUSES: PatrolStatus[] = ["service", "busy", "intervention", "offline"];
 
 export const PATROL_STATUS_META: Record<PatrolStatus, { label: string }> = {

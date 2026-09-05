@@ -14,7 +14,7 @@ import {
 
 const DEPT_STYLE: Record<PatrolDepartment, { label: string; text: string; border: string; bg: string }> = {
   LAPD: { label: "LAPD", text: "text-clk-primary", border: "border-t-clk-primary", bg: "bg-clk-primary/10" },
-  LASD: { label: "LASD", text: "text-clk-gold", border: "border-t-clk-gold", bg: "bg-clk-gold/10" },
+  DISPATCH: { label: "DISPATCH", text: "text-clk-gold", border: "border-t-clk-gold", bg: "bg-clk-gold/10" },
   CHP: { label: "CHP", text: "text-[#3f6b8a]", border: "border-t-[#3f6b8a]", bg: "bg-[#3f6b8a]/10" },
 };
 
@@ -243,9 +243,9 @@ function UnitRow({
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-start gap-x-4 gap-y-1.5 text-xs">
-        <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="shrink-0 uppercase tracking-wide text-foreground-muted">Membres</span>
+      <div className="mt-2 text-xs">
+        <div className="flex items-start gap-1.5">
+          <span className="shrink-0 pt-0.5 uppercase tracking-wide text-foreground-muted">Membres</span>
           {canEdit ? (
             <MemberPicker
               selected={unit.members}
@@ -256,19 +256,21 @@ function UnitRow({
           ) : (
             <MemberSummary unit={unit} rosterById={rosterById} />
           )}
-        </span>
-        <span className="flex items-baseline gap-1.5">
-          <span className="uppercase tracking-wide text-foreground-muted">Secteur</span>
-          <input
-            value={sector}
-            disabled={!canEdit}
-            placeholder="—"
-            onChange={(e) => setSector(e.target.value)}
-            onBlur={() => sector !== unit.sector && onChange({ sector })}
-            className="min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 font-mono outline-none hover:border-border focus:border-clk-primary/40 disabled:hover:border-transparent"
-          />
-        </span>
-        <span className="ml-auto shrink-0 text-foreground-muted">{relativeTime(unit.updatedAt)}</span>
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="flex items-baseline gap-1.5">
+            <span className="uppercase tracking-wide text-foreground-muted">Secteur</span>
+            <input
+              value={sector}
+              disabled={!canEdit}
+              placeholder="—"
+              onChange={(e) => setSector(e.target.value)}
+              onBlur={() => sector !== unit.sector && onChange({ sector })}
+              className="min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 font-mono outline-none hover:border-border focus:border-clk-primary/40 disabled:hover:border-transparent"
+            />
+          </span>
+          <span className="ml-auto shrink-0 text-foreground-muted">{relativeTime(unit.updatedAt)}</span>
+        </div>
       </div>
     </div>
   );
@@ -324,10 +326,10 @@ function MemberPicker({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex min-w-0 max-w-[220px] items-center gap-1 rounded border border-transparent px-1 py-0.5 text-left outline-none hover:border-border focus:border-clk-primary/40"
+        className="flex min-w-0 flex-1 items-start gap-1 rounded border border-transparent px-1 py-0.5 text-left outline-none hover:border-border focus:border-clk-primary/40"
       >
-        <span className="min-w-0 truncate">{label}</span>
-        <ChevronDown className="h-3 w-3 shrink-0 text-foreground-muted" />
+        <span className="min-w-0 flex-1">{label}</span>
+        <ChevronDown className="mt-0.5 h-3 w-3 shrink-0 text-foreground-muted" />
       </button>
 
       {open && (

@@ -18,7 +18,7 @@ export default async function PatrolPage() {
       <div className="mb-10 text-center">
         <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Unités de patrouille</h1>
         <p className="mx-auto mt-3 max-w-xl text-foreground-muted">
-          Suivi en direct des unités LAPD, LASD et CHP en service sur le serveur.
+          Suivi en direct des unités LAPD, Dispatch et CHP en service sur le serveur.
         </p>
       </div>
 
