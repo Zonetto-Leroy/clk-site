@@ -21,6 +21,9 @@ export type PatrolUnit = {
   department: PatrolDepartment;
   /** IDs Discord des membres affectés (résolus côté client via le roster LEO). */
   members: string[];
+  /** Ancienne saisie libre (avant le sélecteur de roster) — affichée en secours tant que
+   * l'unité n'a pas été resauvegardée ; disparaît dès la prochaine modification. */
+  legacyMembersText?: string;
   sector: string;
   status: PatrolStatus;
   updatedAt: string;
@@ -31,7 +34,15 @@ export async function getPatrolUnits(): Promise<PatrolUnit[]> {
   const redis = getRedis();
   if (!redis) return [];
   const all = (await redis.hgetall<Record<string, PatrolUnit>>(KEY)) || {};
-  return Object.values(all).sort((a, b) => a.callsign.localeCompare(b.callsign));
+  return Object.values(all)
+    .map((u) => {
+      const raw = u as unknown as PatrolUnit & { members: unknown };
+      if (!Array.isArray(raw.members)) {
+        return { ...u, members: [], legacyMembersText: typeof raw.members === "string" ? raw.members : undefined };
+      }
+      return u;
+    })
+    .sort((a, b) => a.callsign.localeCompare(b.callsign));
 }
 
 export async function setPatrolUnit(unit: PatrolUnit): Promise<PatrolUnit | null> {

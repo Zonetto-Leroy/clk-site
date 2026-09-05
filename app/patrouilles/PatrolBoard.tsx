@@ -250,10 +250,11 @@ function UnitRow({
             <MemberPicker
               selected={unit.members}
               roster={roster}
+              placeholder={unit.legacyMembersText}
               onChange={(members) => onChange({ members })}
             />
           ) : (
-            <MemberSummary memberIds={unit.members} rosterById={rosterById} />
+            <MemberSummary unit={unit} rosterById={rosterById} />
           )}
         </span>
         <span className="flex items-baseline gap-1.5">
@@ -273,24 +274,29 @@ function UnitRow({
   );
 }
 
-function MemberSummary({ memberIds, rosterById }: { memberIds: string[]; rosterById: Map<string, LeoRosterMember> }) {
-  if (memberIds.length === 0) return <span className="text-foreground-muted">—</span>;
-  return (
-    <span>
-      {memberIds
-        .map((id) => rosterById.get(id)?.displayName ?? "Membre retiré")
-        .join(", ")}
-    </span>
-  );
+function MemberSummary({ unit, rosterById }: { unit: PatrolUnit; rosterById: Map<string, LeoRosterMember> }) {
+  if (unit.members.length > 0) {
+    return <span>{unit.members.map((id) => rosterById.get(id)?.displayName ?? "Membre retiré").join(", ")}</span>;
+  }
+  if (unit.legacyMembersText) {
+    return (
+      <span className="italic text-foreground-muted" title="Ancienne saisie libre, à resélectionner">
+        {unit.legacyMembersText}
+      </span>
+    );
+  }
+  return <span className="text-foreground-muted">—</span>;
 }
 
 function MemberPicker({
   selected,
   roster,
+  placeholder,
   onChange,
 }: {
   selected: string[];
   roster: LeoRosterMember[];
+  placeholder?: string;
   onChange: (ids: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -309,9 +315,9 @@ function MemberPicker({
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
   }
 
-  const label = selected.length === 0
-    ? "—"
-    : selected.map((id) => roster.find((m) => m.id === id)?.displayName ?? "Membre retiré").join(", ");
+  const label = selected.length > 0
+    ? selected.map((id) => roster.find((m) => m.id === id)?.displayName ?? "Membre retiré").join(", ")
+    : placeholder || "—";
 
   return (
     <div ref={wrapRef} className="relative min-w-0">
