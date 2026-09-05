@@ -9,8 +9,9 @@
 
   /* Palette officielle CLK Guardian (reprise du bot Discord) */
   --clk-primary: #0a1f44; /* bleu foncé — bandeau/nav, à l'image du bleu LA City */
-  --clk-danger: #d7263d; /* rouge — accent principal du site (boutons, CTA) */
+  --clk-danger: #d7263d; /* rouge — alertes/urgence, utilisé avec parcimonie */
   --clk-success: #1f8a70; /* vert discret */
+  --clk-gold: #b8902f; /* laiton/insigne — nouvel accent, dividers et mise en avant */
 }
 
 @theme inline {
@@ -22,6 +23,7 @@
   --color-clk-primary: var(--clk-primary);
   --color-clk-danger: var(--clk-danger);
   --color-clk-success: var(--clk-success);
+  --color-clk-gold: var(--clk-gold);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-oswald);

@@ -121,6 +121,30 @@ const QUICK_LINKS: QuickLink[] = [
   },
 ];
 
+const CATEGORY_STYLES: Record<Department["category"], { badge: string; icon: string; iconBg: string; border: string; hoverBorder: string }> = {
+  "Forces de l'ordre": {
+    badge: "bg-clk-primary/10 text-clk-primary",
+    icon: "text-clk-primary",
+    iconBg: "bg-clk-primary/10",
+    border: "border-t-clk-primary",
+    hoverBorder: "hover:border-clk-primary/60",
+  },
+  Secours: {
+    badge: "bg-clk-danger/10 text-clk-danger",
+    icon: "text-clk-danger",
+    iconBg: "bg-clk-danger/10",
+    border: "border-t-clk-danger",
+    hoverBorder: "hover:border-clk-danger/60",
+  },
+  Support: {
+    badge: "bg-clk-gold/10 text-clk-gold",
+    icon: "text-clk-gold",
+    iconBg: "bg-clk-gold/10",
+    border: "border-t-clk-gold",
+    hoverBorder: "hover:border-clk-gold/60",
+  },
+};
+
 function shuffle<T>(items: T[]): T[] {
   const shuffled = [...items];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -148,11 +172,11 @@ export default async function Home() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_LINKS.map(({ title, desc, href, icon: Icon, external }) => {
             const cardClass =
-              "group rounded-xl border border-border bg-background-elevated p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-clk-danger/60 hover:shadow-lg hover:shadow-clk-danger/5";
+              "group rounded-lg border border-border border-t-2 border-t-clk-gold bg-background-elevated p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-t-clk-gold hover:shadow-lg hover:shadow-clk-gold/5";
             const content = (
               <>
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-clk-danger/10 transition-colors duration-200 group-hover:bg-clk-danger/15">
-                  <Icon className="h-7 w-7 text-clk-danger" strokeWidth={1.75} />
+                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-primary/10 transition-colors duration-200 group-hover:bg-clk-primary/15">
+                  <Icon className="h-7 w-7 text-clk-primary" strokeWidth={1.75} />
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-foreground-muted">{desc}</p>
@@ -188,52 +212,46 @@ export default async function Home() {
 
       <ChangelogSection />
 
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 className="text-center font-display text-2xl font-semibold uppercase tracking-wide">
-          Départements
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-foreground-muted">
-          Cinq départements jouables, entre forces de l&apos;ordre, secours et coordination.
-        </p>
+      <section className="border-t border-border bg-clk-primary/[0.03] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto flex max-w-xl flex-col items-center text-center">
+            <span className="h-px w-12 bg-clk-gold" />
+            <h2 className="mt-4 font-display text-2xl font-semibold uppercase tracking-wide">
+              Départements
+            </h2>
+            <p className="mt-2 text-sm text-foreground-muted">
+              Cinq départements jouables, entre forces de l&apos;ordre, secours et coordination.
+            </p>
+          </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-          {DEPARTMENTS.map((dept) => {
-            const isLaw = dept.category === "Forces de l'ordre";
-            return (
-              <div
-                key={dept.name}
-                className={`flex flex-col items-center rounded-xl border border-border bg-background-elevated p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
-                  isLaw ? "hover:border-clk-primary/60 hover:shadow-clk-primary/5" : "hover:border-clk-danger/60 hover:shadow-clk-danger/5"
-                }`}
-              >
-                {dept.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={dept.logo} alt={`Logo ${dept.name}`} className="h-20 w-20 object-contain" />
-                ) : (
-                  <span
-                    className={`flex h-20 w-20 items-center justify-center rounded-full ${
-                      isLaw ? "bg-clk-primary/10" : "bg-clk-danger/10"
-                    }`}
-                  >
-                    <dept.icon
-                      className={isLaw ? "h-9 w-9 text-clk-primary" : "h-9 w-9 text-clk-danger"}
-                      strokeWidth={1.75}
-                    />
-                  </span>
-                )}
-                <span
-                  className={`mt-4 inline-flex items-center rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${
-                    isLaw ? "bg-clk-primary/10 text-clk-primary" : "bg-clk-danger/10 text-clk-danger"
-                  }`}
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {DEPARTMENTS.map((dept) => {
+              const style = CATEGORY_STYLES[dept.category];
+              return (
+                <div
+                  key={dept.name}
+                  className={`flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${style.hoverBorder}`}
                 >
-                  {dept.category}
-                </span>
-                <h3 className="mt-3 font-display text-lg font-semibold">{dept.name}</h3>
-                <p className="text-xs text-foreground-muted">{dept.full}</p>
-                <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
-              </div>
-            );
-          })}
+                  {dept.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={dept.logo} alt={`Logo ${dept.name}`} className="h-20 w-20 object-contain" />
+                  ) : (
+                    <span className={`flex h-20 w-20 items-center justify-center rounded-md ${style.iconBg}`}>
+                      <dept.icon className={`h-9 w-9 ${style.icon}`} strokeWidth={1.75} />
+                    </span>
+                  )}
+                  <span
+                    className={`mt-4 inline-flex items-center rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${style.badge}`}
+                  >
+                    {dept.category}
+                  </span>
+                  <h3 className="mt-3 font-display text-lg font-semibold">{dept.name}</h3>
+                  <p className="text-xs text-foreground-muted">{dept.full}</p>
+                  <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>
