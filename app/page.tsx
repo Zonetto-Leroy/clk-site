@@ -9,6 +9,7 @@ import {
   Shield,
   Siren,
   Flame,
+  Headset,
   type LucideIcon,
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
@@ -24,7 +25,7 @@ type Department = {
   name: string;
   full: string;
   desc: string;
-  category: "Forces de l'ordre" | "Secours";
+  category: "Forces de l'ordre" | "Secours" | "Support";
   icon: LucideIcon;
   logo?: string;
 };
@@ -61,6 +62,14 @@ const DEPARTMENTS: Department[] = [
     category: "Secours",
     icon: Flame,
     logo: "/logo-lafd.png",
+  },
+  {
+    name: "DISPATCH",
+    full: "California Law Keepers Dispatch",
+    desc: "Réception des appels d'urgence, coordination radio et répartition des unités sur le terrain.",
+    category: "Support",
+    icon: Headset,
+    logo: "/logo-dispatch.png",
   },
 ];
 
@@ -184,10 +193,10 @@ export default async function Home() {
           Départements
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-foreground-muted">
-          Quatre départements jouables, entre forces de l&apos;ordre et services de secours.
+          Cinq départements jouables, entre forces de l&apos;ordre, secours et coordination.
         </p>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {DEPARTMENTS.map((dept) => {
             const isLaw = dept.category === "Forces de l'ordre";
             return (

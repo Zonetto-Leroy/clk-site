@@ -11,6 +11,7 @@ const DEPARTMENT_DESCRIPTIONS: Record<DepartmentCode, string> = {
   LAPD: "Patrouilles urbaines, maintien de l'ordre et interventions au sein de la ville de Los Angeles.",
   LASD: "Sécurité à l'échelle du comté, unités spécialisées et gestion des zones hors juridiction LAPD.",
   LAFD: "Secours à personne et lutte contre les incendies à l'intérieur de la ville de Los Angeles.",
+  DISPATCH: "Réception des appels d'urgence, coordination radio et répartition des unités sur le terrain.",
 };
 
 const DEPARTMENTS = (Object.keys(DEPARTMENT_NAMES) as DepartmentCode[]).map((code) => ({
@@ -36,7 +37,7 @@ export default async function CandidaterPage() {
         <p className="mx-auto mt-4 max-w-2xl text-foreground-muted">
           {verified
             ? "Voici les services qui sont disponibles :"
-            : "Cette candidature te permet de devenir Membre CLK, l'étape indispensable avant de pouvoir postuler à un service précis (LAPD, LASD, CHP, LAFD)."}
+            : "Cette candidature te permet de devenir Membre CLK, l'étape indispensable avant de pouvoir postuler à un service précis (police, secours, dispatch...)."}
         </p>
       </div>
 
