@@ -1,5 +1,50 @@
 [
   {
+    "hash": "b385ba7",
+    "date": "2026-09-05",
+    "message": "Permet de changer de role RSVP sans se desinscrire d'abord"
+  },
+  {
+    "hash": "1f540f8",
+    "date": "2026-09-05",
+    "message": "Ajoute Dispatch comme role RSVP possible pour les sessions"
+  },
+  {
+    "hash": "76b9d99",
+    "date": "2026-09-05",
+    "message": "Refonte visuelle de l'accueil : accent laiton, couleur par categorie"
+  },
+  {
+    "hash": "55a5292",
+    "date": "2026-09-05",
+    "message": "Ferme les candidatures LAPD/LASD/LAFD, ajoute Dispatch comme service"
+  },
+  {
+    "hash": "517a5b7",
+    "date": "2026-09-01",
+    "message": "Corrige la comparaison de casse pour le role personnel Drixize"
+  },
+  {
+    "hash": "aa2867d",
+    "date": "2026-09-01",
+    "message": "Ignore le role personnel Drixize pour le regroupement du staff"
+  },
+  {
+    "hash": "aede277",
+    "date": "2026-09-01",
+    "message": "Ajoute une API publique pour la hierarchie du staff"
+  },
+  {
+    "hash": "bd32482",
+    "date": "2026-08-30",
+    "message": "Refond des champs de la candidature Membre CLK"
+  },
+  {
+    "hash": "3347469",
+    "date": "2026-08-30",
+    "message": "Ameliore la hierarchie visuelle de l'accueil et du roster"
+  },
+  {
     "hash": "371eb90",
     "date": "2026-08-30",
     "message": "Uniformise l'affichage des durees en francais (uptime, prochain redemarrage)"
@@ -53,50 +98,5 @@
     "hash": "7fac739",
     "date": "2026-08-14",
     "message": "Ouvre le recrutement LAPD sur le site principal, comme la CHP"
-  },
-  {
-    "hash": "c1886be",
-    "date": "2026-08-13",
-    "message": "Renvoie vers le site LAPD dedie sur la page Candidater"
-  },
-  {
-    "hash": "7262743",
-    "date": "2026-08-13",
-    "message": "Ajoute un fondu visible a chaque changement de page"
-  },
-  {
-    "hash": "43a7cc2",
-    "date": "2026-08-13",
-    "message": "Ajoute des transitions fluides par defaut sur tous les elements interactifs"
-  },
-  {
-    "hash": "e95065b",
-    "date": "2026-08-13",
-    "message": "Remplace le fond du hero par le drapeau americain et ajoute un medaillon drapeau CA"
-  },
-  {
-    "hash": "86aa056",
-    "date": "2026-08-13",
-    "message": "Simplifie le texte d'intro de /candidater"
-  },
-  {
-    "hash": "74af685",
-    "date": "2026-08-12",
-    "message": "Generalise le recrutement en ligne par departement (prepare le remplacement des tickets Discord)"
-  },
-  {
-    "hash": "44f0d26",
-    "date": "2026-08-12",
-    "message": "Ajoute le changelog sur /staff et decore le site avec des photos de la galerie"
-  },
-  {
-    "hash": "5573aa2",
-    "date": "2026-08-12",
-    "message": "Ajoute un changelog public sous le carrousel de la galerie sur l'accueil"
-  },
-  {
-    "hash": "bcfb790",
-    "date": "2026-08-12",
-    "message": "Deplace les annonces dans leur propre page et ajoute des stats Discord sur la vue d'ensemble staff"
   }
 ]
