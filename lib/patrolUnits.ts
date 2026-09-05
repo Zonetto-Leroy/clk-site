@@ -8,19 +8,19 @@ export type PatrolStatus = "service" | "busy" | "intervention" | "offline";
 export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "LASD", "CHP"];
 export const PATROL_STATUSES: PatrolStatus[] = ["service", "busy", "intervention", "offline"];
 
-/** Libellé + code radio réel affiché à côté (10-8, Code 3...) — repris du jargon police US. */
-export const PATROL_STATUS_META: Record<PatrolStatus, { label: string; code: string }> = {
-  service: { label: "En service", code: "10-8" },
-  busy: { label: "Occupé", code: "10-6" },
-  intervention: { label: "Intervention", code: "Code 3" },
-  offline: { label: "Hors service", code: "10-42" },
+export const PATROL_STATUS_META: Record<PatrolStatus, { label: string }> = {
+  service: { label: "En service" },
+  busy: { label: "Occupé" },
+  intervention: { label: "Intervention" },
+  offline: { label: "Hors service" },
 };
 
 export type PatrolUnit = {
   id: string;
   callsign: string;
   department: PatrolDepartment;
-  members: string;
+  /** IDs Discord des membres affectés (résolus côté client via le roster LEO). */
+  members: string[];
   sector: string;
   status: PatrolStatus;
   updatedAt: string;

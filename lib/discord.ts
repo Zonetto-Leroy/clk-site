@@ -249,6 +249,46 @@ export async function fetchStaffMembers(): Promise<StaffMember[]> {
   return fetchMembersByRoleId(staffRoleId);
 }
 
+export type LeoRosterMember = {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  grade: string;
+};
+
+/** Grades LEO du plus haut au plus bas — un membre affiche son grade le plus haut parmi ceux-ci. */
+const LEO_GRADE_ROLES: Array<{ envVar: string; label: string }> = [
+  { envVar: "LEO_SUPERVISOR_ROLE_ID", label: "LEO Supervisor" },
+  { envVar: "FTO_ROLE_ID", label: "Field Training Officer" },
+  { envVar: "LEO_ROLE_ID", label: "Law Enforcement Officer" },
+  { envVar: "PROBATIONARY_LEO_ROLE_ID", label: "Probationary LEO" },
+];
+
+/** Membres tenant au moins un grade LEO (Probationary -> Supervisor), avec leur grade le plus haut. */
+export async function fetchLeoRoster(): Promise<LeoRosterMember[]> {
+  const roleIds = LEO_GRADE_ROLES.map((g) => process.env[g.envVar]).filter((v): v is string => Boolean(v));
+  if (roleIds.length === 0) return [];
+
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const members = await fetchRawMembers();
+
+  return members
+    .filter((m) => !m.user.bot && m.roles.some((r) => roleIds.includes(r)))
+    .map((m) => {
+      const grade = LEO_GRADE_ROLES.find((g) => {
+        const id = process.env[g.envVar];
+        return id && m.roles.includes(id);
+      });
+      return {
+        id: m.user.id,
+        displayName: m.nick || m.user.global_name || m.user.username,
+        avatarUrl: memberAvatarUrl(guildId, m),
+        grade: grade?.label ?? "Law Enforcement Officer",
+      };
+    })
+    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+}
+
 export type RosterMember = {
   id: string;
   displayName: string;

@@ -47,11 +47,12 @@ export async function POST(request: Request) {
   }
 
   const id = typeof body?.id === "string" && body.id ? body.id : randomUUID();
+  const members = Array.isArray(body?.members) ? body.members.filter((m: unknown) => typeof m === "string") : [];
   const unit = await setPatrolUnit({
     id,
     callsign,
     department,
-    members: typeof body?.members === "string" ? body.members.trim() : "",
+    members,
     sector: typeof body?.sector === "string" ? body.sector.trim() : "",
     status,
     updatedAt: new Date().toISOString(),

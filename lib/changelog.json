@@ -1,5 +1,10 @@
 [
   {
+    "hash": "78b7d03",
+    "date": "2026-09-05",
+    "message": "Ajoute le suivi en direct des unites de patrouille (LAPD/LASD/CHP)"
+  },
+  {
     "hash": "b385ba7",
     "date": "2026-09-05",
     "message": "Permet de changer de role RSVP sans se desinscrire d'abord"
@@ -93,10 +98,5 @@
     "hash": "d3bd5e4",
     "date": "2026-08-14",
     "message": "Ouvre le recrutement pour tous les services (LASD, LAFD inclus)"
-  },
-  {
-    "hash": "7fac739",
-    "date": "2026-08-14",
-    "message": "Ouvre le recrutement LAPD sur le site principal, comme la CHP"
   }
 ]

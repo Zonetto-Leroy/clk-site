@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X, Plus } from "lucide-react";
+import { X, Plus, ChevronDown } from "lucide-react";
+import type { LeoRosterMember } from "@/lib/discord";
 import {
   PATROL_DEPARTMENTS,
   PATROL_STATUSES,
@@ -51,13 +52,16 @@ async function apiRemove(id: string) {
 export default function PatrolBoard({
   initialUnits,
   canEdit,
+  leoRoster,
 }: {
   initialUnits: PatrolUnit[];
   canEdit: boolean;
+  leoRoster: LeoRosterMember[];
 }) {
   const [units, setUnits] = useState(initialUnits);
   const [, forceTick] = useState(0);
   const savingIds = useRef(new Set<string>());
+  const rosterById = new Map(leoRoster.map((m) => [m.id, m]));
 
   // Rafraîchit les horodatages relatives ("il y a X min") sans re-fetch.
   useEffect(() => {
@@ -99,7 +103,7 @@ export default function PatrolBoard({
     }
   }
 
-  async function addUnit(department: PatrolDepartment, callsign: string, members: string, sector: string) {
+  async function addUnit(department: PatrolDepartment, callsign: string, members: string[], sector: string) {
     const tempId = `tmp-${Date.now()}`;
     const optimistic: PatrolUnit = {
       id: tempId,
@@ -135,13 +139,10 @@ export default function PatrolBoard({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(["service", "intervention", "busy", "offline"] as PatrolStatus[]).map((s) => {
           const style = STATUS_STYLE[s];
-          const meta = PATROL_STATUS_META[s];
           return (
             <div key={s} className={`rounded-xl border border-border p-3 ${style.bg}`}>
               <div className={`font-display text-2xl font-semibold ${style.text}`}>{counts[s]}</div>
-              <div className="mt-1 text-xs text-foreground-muted">
-                {meta.label} · <span className="font-mono">{meta.code}</span>
-              </div>
+              <div className="mt-1 text-xs text-foreground-muted">{PATROL_STATUS_META[s].label}</div>
             </div>
           );
         })}
@@ -173,13 +174,15 @@ export default function PatrolBoard({
                     key={unit.id}
                     unit={unit}
                     canEdit={canEdit}
+                    roster={leoRoster}
+                    rosterById={rosterById}
                     onChange={(patch) => commitUnit(unit.id, patch)}
                     onRemove={() => removeUnit(unit.id)}
                   />
                 ))}
               </div>
 
-              {canEdit && <AddUnitForm department={dept} onAdd={addUnit} />}
+              {canEdit && <AddUnitForm department={dept} roster={leoRoster} onAdd={addUnit} />}
             </div>
           );
         })}
@@ -191,16 +194,19 @@ export default function PatrolBoard({
 function UnitRow({
   unit,
   canEdit,
+  roster,
+  rosterById,
   onChange,
   onRemove,
 }: {
   unit: PatrolUnit;
   canEdit: boolean;
+  roster: LeoRosterMember[];
+  rosterById: Map<string, LeoRosterMember>;
   onChange: (patch: Partial<PatrolUnit>) => void;
   onRemove: () => void;
 }) {
   const [callsign, setCallsign] = useState(unit.callsign);
-  const [members, setMembers] = useState(unit.members);
   const [sector, setSector] = useState(unit.sector);
   const statusStyle = STATUS_STYLE[unit.status];
 
@@ -222,7 +228,7 @@ function UnitRow({
         >
           {PATROL_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {PATROL_STATUS_META[s].code} {PATROL_STATUS_META[s].label}
+              {PATROL_STATUS_META[s].label}
             </option>
           ))}
         </select>
@@ -237,17 +243,18 @@ function UnitRow({
         )}
       </div>
 
-      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs">
-        <span className="flex items-baseline gap-1.5">
-          <span className="uppercase tracking-wide text-foreground-muted">Membres</span>
-          <input
-            value={members}
-            disabled={!canEdit}
-            placeholder="—"
-            onChange={(e) => setMembers(e.target.value)}
-            onBlur={() => members !== unit.members && onChange({ members })}
-            className="min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 outline-none hover:border-border focus:border-clk-primary/40 disabled:hover:border-transparent"
-          />
+      <div className="mt-2 flex flex-wrap items-start gap-x-4 gap-y-1.5 text-xs">
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="shrink-0 uppercase tracking-wide text-foreground-muted">Membres</span>
+          {canEdit ? (
+            <MemberPicker
+              selected={unit.members}
+              roster={roster}
+              onChange={(members) => onChange({ members })}
+            />
+          ) : (
+            <MemberSummary memberIds={unit.members} rosterById={rosterById} />
+          )}
         </span>
         <span className="flex items-baseline gap-1.5">
           <span className="uppercase tracking-wide text-foreground-muted">Secteur</span>
@@ -266,23 +273,102 @@ function UnitRow({
   );
 }
 
+function MemberSummary({ memberIds, rosterById }: { memberIds: string[]; rosterById: Map<string, LeoRosterMember> }) {
+  if (memberIds.length === 0) return <span className="text-foreground-muted">—</span>;
+  return (
+    <span>
+      {memberIds
+        .map((id) => rosterById.get(id)?.displayName ?? "Membre retiré")
+        .join(", ")}
+    </span>
+  );
+}
+
+function MemberPicker({
+  selected,
+  roster,
+  onChange,
+}: {
+  selected: string[];
+  roster: LeoRosterMember[];
+  onChange: (ids: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onClickOutside(e: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [open]);
+
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
+  }
+
+  const label = selected.length === 0
+    ? "—"
+    : selected.map((id) => roster.find((m) => m.id === id)?.displayName ?? "Membre retiré").join(", ");
+
+  return (
+    <div ref={wrapRef} className="relative min-w-0">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-w-0 max-w-[220px] items-center gap-1 rounded border border-transparent px-1 py-0.5 text-left outline-none hover:border-border focus:border-clk-primary/40"
+      >
+        <span className="min-w-0 truncate">{label}</span>
+        <ChevronDown className="h-3 w-3 shrink-0 text-foreground-muted" />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-10 mt-1 max-h-56 w-64 overflow-y-auto rounded-lg border border-border bg-background-elevated p-1.5 shadow-lg">
+          {roster.length === 0 && (
+            <p className="px-2 py-3 text-center text-foreground-muted">Aucun agent LEO trouvé.</p>
+          )}
+          {roster.map((m) => (
+            <label
+              key={m.id}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-background"
+            >
+              <input
+                type="checkbox"
+                checked={selected.includes(m.id)}
+                onChange={() => toggle(m.id)}
+                className="shrink-0 accent-clk-primary"
+              />
+              <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
+              <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-foreground-muted">{m.grade}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AddUnitForm({
   department,
+  roster,
   onAdd,
 }: {
   department: PatrolDepartment;
-  onAdd: (department: PatrolDepartment, callsign: string, members: string, sector: string) => void;
+  roster: LeoRosterMember[];
+  onAdd: (department: PatrolDepartment, callsign: string, members: string[], sector: string) => void;
 }) {
   const [callsign, setCallsign] = useState("");
-  const [members, setMembers] = useState("");
+  const [members, setMembers] = useState<string[]>([]);
   const [sector, setSector] = useState("");
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!callsign.trim()) return;
-    onAdd(department, callsign.trim(), members.trim(), sector.trim());
+    onAdd(department, callsign.trim(), members, sector.trim());
     setCallsign("");
-    setMembers("");
+    setMembers([]);
     setSector("");
   }
 
@@ -295,13 +381,9 @@ function AddUnitForm({
         maxLength={24}
         className="rounded-lg border border-border bg-background-elevated px-2.5 py-1.5 text-sm outline-none placeholder:text-foreground-muted focus:border-clk-primary/40"
       />
-      <input
-        value={members}
-        onChange={(e) => setMembers(e.target.value)}
-        placeholder="Membres"
-        maxLength={80}
-        className="rounded-lg border border-border bg-background-elevated px-2.5 py-1.5 text-sm outline-none placeholder:text-foreground-muted focus:border-clk-primary/40"
-      />
+      <div className="rounded-lg border border-border bg-background-elevated px-2.5 py-1.5 text-sm">
+        <MemberPicker selected={members} roster={roster} onChange={setMembers} />
+      </div>
       <input
         value={sector}
         onChange={(e) => setSector(e.target.value)}

@@ -1,9 +1,10 @@
 import { getSession, isStaff } from "@/lib/auth";
+import { fetchLeoRoster } from "@/lib/discord";
 import { getPatrolUnits } from "@/lib/patrolUnits";
 import PatrolBoard from "./PatrolBoard";
 
 export default async function PatrolPage() {
-  const [session, units] = await Promise.all([getSession(), getPatrolUnits()]);
+  const [session, units, leoRoster] = await Promise.all([getSession(), getPatrolUnits(), fetchLeoRoster()]);
 
   const leoRoleId = process.env.LEO_ROLE_ID;
   const probationaryLeoRoleId = process.env.PROBATIONARY_LEO_ROLE_ID;
@@ -21,7 +22,7 @@ export default async function PatrolPage() {
         </p>
       </div>
 
-      <PatrolBoard initialUnits={units} canEdit={canEdit} />
+      <PatrolBoard initialUnits={units} canEdit={canEdit} leoRoster={leoRoster} />
     </div>
   );
 }
