@@ -331,23 +331,31 @@ function MemberPicker({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-10 mt-1 max-h-56 w-64 overflow-y-auto rounded-lg border border-border bg-background-elevated p-1.5 shadow-lg">
+        <div className="absolute left-0 top-full z-20 mt-1 max-h-80 w-[min(340px,90vw)] overflow-y-auto rounded-lg border border-border bg-background-elevated p-1.5 shadow-lg">
           {roster.length === 0 && (
             <p className="px-2 py-3 text-center text-foreground-muted">Aucun agent LEO trouvé.</p>
           )}
           {roster.map((m) => (
             <label
               key={m.id}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-background"
+              className="flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-2 hover:bg-background"
             >
               <input
                 type="checkbox"
                 checked={selected.includes(m.id)}
                 onChange={() => toggle(m.id)}
-                className="shrink-0 accent-clk-primary"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-clk-primary"
               />
-              <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
-              <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-foreground-muted">{m.grade}</span>
+              {m.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={m.avatarUrl} alt="" className="mt-0.5 h-6 w-6 shrink-0 rounded-full" />
+              ) : (
+                <span className="mt-0.5 h-6 w-6 shrink-0 rounded-full bg-clk-primary" />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm leading-tight">{m.displayName}</span>
+                <span className="block text-[0.68rem] uppercase tracking-wide text-foreground-muted">{m.grade}</span>
+              </span>
             </label>
           ))}
         </div>
