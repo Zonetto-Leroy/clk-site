@@ -6,12 +6,11 @@ import PatrolBoard from "./PatrolBoard";
 export default async function PatrolPage() {
   const [session, units, leoRoster] = await Promise.all([getSession(), getPatrolUnits(), fetchLeoRoster()]);
 
-  const leoRoleId = process.env.LEO_ROLE_ID;
-  const probationaryLeoRoleId = process.env.PROBATIONARY_LEO_ROLE_ID;
-  const hasLeoRole = Boolean(
-    session && session.roles.some((r) => r.id === leoRoleId || r.id === probationaryLeoRoleId)
+  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
+  const hasDispatcherRole = Boolean(
+    session && dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId)
   );
-  const canEdit = hasLeoRole || isStaff(session);
+  const canEdit = hasDispatcherRole || isStaff(session);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">

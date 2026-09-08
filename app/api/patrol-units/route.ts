@@ -11,13 +11,12 @@ import {
   type PatrolStatus,
 } from "@/lib/patrolUnits";
 
-/** Gestion du tableau de patrouille réservée aux agents LEO (LAPD/LASD/CHP) et au staff. */
+/** Gestion du tableau de patrouille réservée au staff et aux dispatchers — les autres membres consultent en lecture seule. */
 function canEditPatrolUnits(session: Awaited<ReturnType<typeof getSession>>): boolean {
   if (!session) return false;
   if (isStaff(session)) return true;
-  const leoRoleId = process.env.LEO_ROLE_ID;
-  const probationaryLeoRoleId = process.env.PROBATIONARY_LEO_ROLE_ID;
-  return session.roles.some((r) => r.id === leoRoleId || r.id === probationaryLeoRoleId);
+  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
+  return Boolean(dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId));
 }
 
 export async function GET() {
@@ -28,7 +27,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await getSession();
   if (!canEditPatrolUnits(session)) {
-    return NextResponse.json({ error: "Réservé aux agents LEO et au staff." }, { status: 403 });
+    return NextResponse.json({ error: "Réservé au staff et aux dispatchers." }, { status: 403 });
   }
 
   const body = await request.json();
@@ -68,7 +67,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const session = await getSession();
   if (!canEditPatrolUnits(session)) {
-    return NextResponse.json({ error: "Réservé aux agents LEO et au staff." }, { status: 403 });
+    return NextResponse.json({ error: "Réservé au staff et aux dispatchers." }, { status: 403 });
   }
 
   const { searchParams } = new URL(request.url);
