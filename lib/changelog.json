@@ -1,5 +1,35 @@
 [
   {
+    "hash": "c5031dc",
+    "date": "2026-09-08",
+    "message": "Restreint l'edition du tableau de patrouille au staff et aux dispatchers"
+  },
+  {
+    "hash": "c79aac8",
+    "date": "2026-09-05",
+    "message": "Retire le statut Intervention, renomme Occupe en CODE 7"
+  },
+  {
+    "hash": "4697dfc",
+    "date": "2026-09-05",
+    "message": "Ameliore l'affichage des membres et remplace LASD par DISPATCH"
+  },
+  {
+    "hash": "b777a9a",
+    "date": "2026-09-05",
+    "message": "Ameliore la lisibilite du selecteur de membres (avatar, nom entier, grade en dessous)"
+  },
+  {
+    "hash": "e38fde5",
+    "date": "2026-09-05",
+    "message": "Corrige le crash 500 sur /patrouilles avec les anciennes unites (texte libre)"
+  },
+  {
+    "hash": "a44c87a",
+    "date": "2026-09-05",
+    "message": "Remplace le champ membres par un selecteur de grade LEO, retire les 10-codes"
+  },
+  {
     "hash": "78b7d03",
     "date": "2026-09-05",
     "message": "Ajoute le suivi en direct des unites de patrouille (LAPD/LASD/CHP)"
@@ -68,35 +98,5 @@
     "hash": "a95dddb",
     "date": "2026-08-30",
     "message": "Corrige le statut FiveM \"Non configure\" et enrichit l'embed"
-  },
-  {
-    "hash": "c80e46f",
-    "date": "2026-08-30",
-    "message": "Redesign complet de l'interface Sessions RP (public + staff)"
-  },
-  {
-    "hash": "3a5ae03",
-    "date": "2026-08-29",
-    "message": "Ajoute les secteurs/zones aux sessions RP et enrichit l'historique"
-  },
-  {
-    "hash": "4961c4d",
-    "date": "2026-08-14",
-    "message": "Masque la liste des services aux non-membres CLK"
-  },
-  {
-    "hash": "0dce767",
-    "date": "2026-08-14",
-    "message": "Ajoute la candidature Membre CLK sur le site (remplace le ticket recrutement)"
-  },
-  {
-    "hash": "dbc4380",
-    "date": "2026-08-14",
-    "message": "Reserve la candidature aux membres CLK verifies"
-  },
-  {
-    "hash": "d3bd5e4",
-    "date": "2026-08-14",
-    "message": "Ouvre le recrutement pour tous les services (LASD, LAFD inclus)"
   }
 ]
