@@ -1,5 +1,10 @@
 [
   {
+    "hash": "6cbf004",
+    "date": "2026-09-20",
+    "message": "Ajoute une API publique /api/gallery pour les images de #galerie"
+  },
+  {
     "hash": "c5031dc",
     "date": "2026-09-08",
     "message": "Restreint l'edition du tableau de patrouille au staff et aux dispatchers"
@@ -93,10 +98,5 @@
     "hash": "ab142ec",
     "date": "2026-08-30",
     "message": "RSVP session : role probationary LEO + quota CHP proportionnel"
-  },
-  {
-    "hash": "a95dddb",
-    "date": "2026-08-30",
-    "message": "Corrige le statut FiveM \"Non configure\" et enrichit l'embed"
   }
 ]
