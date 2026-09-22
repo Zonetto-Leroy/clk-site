@@ -1,5 +1,10 @@
 [
   {
+    "hash": "3639559",
+    "date": "2026-09-22",
+    "message": "Ajoute la connexion OAuth desktop + le bouton de telechargement de l'appli"
+  },
+  {
     "hash": "7d37170",
     "date": "2026-09-22",
     "message": "Ouvre la messagerie a tous les membres verifies + rend le site installable en PWA"
@@ -93,10 +98,5 @@
     "hash": "3347469",
     "date": "2026-08-30",
     "message": "Ameliore la hierarchie visuelle de l'accueil et du roster"
-  },
-  {
-    "hash": "371eb90",
-    "date": "2026-08-30",
-    "message": "Uniformise l'affichage des durees en francais (uptime, prochain redemarrage)"
   }
 ]
