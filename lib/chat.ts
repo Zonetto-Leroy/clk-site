@@ -1,7 +1,20 @@
 import { getRedis } from "./redis";
 
-const CHANNELS_KEY = "chat:channels";
-const MESSAGES_KEY_PREFIX = "chat:messages:";
+/**
+ * "staff" = messagerie interne existante (app/staff/messagerie), inchangee, cle Redis
+ * historique sans prefixe de namespace. "members" = nouvel espace ouvert a tout membre
+ * verifie (app/messagerie), namespace separe pour ne jamais melanger les deux historiques.
+ */
+export type ChatNamespace = "staff" | "members";
+
+function channelsKey(namespace: ChatNamespace): string {
+  return namespace === "staff" ? "chat:channels" : `chat:${namespace}:channels`;
+}
+
+function messagesKeyPrefix(namespace: ChatNamespace): string {
+  return namespace === "staff" ? "chat:messages:" : `chat:${namespace}:messages:`;
+}
+
 const MAX_MESSAGES_PER_CHANNEL = 200;
 const DEFAULT_CHANNEL = { id: "general", name: "Général" };
 
@@ -29,20 +42,21 @@ export type ChatMessage = {
 };
 
 /** Liste les salons ; crée automatiquement "Général" au tout premier accès. */
-export async function listChannels(): Promise<ChatChannel[]> {
+export async function listChannels(namespace: ChatNamespace = "staff"): Promise<ChatChannel[]> {
   const redis = getRedis();
   if (!redis) return [];
 
-  const all = (await redis.hgetall<Record<string, ChatChannel>>(CHANNELS_KEY)) || {};
+  const key = channelsKey(namespace);
+  const all = (await redis.hgetall<Record<string, ChatChannel>>(key)) || {};
   if (Object.keys(all).length === 0) {
     const seeded: ChatChannel = { ...DEFAULT_CHANNEL, createdAt: new Date().toISOString() };
-    await redis.hset(CHANNELS_KEY, { [seeded.id]: seeded });
+    await redis.hset(key, { [seeded.id]: seeded });
     return [seeded];
   }
   return Object.values(all).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-export async function createChannel(name: string): Promise<ChatChannel | null> {
+export async function createChannel(name: string, namespace: ChatNamespace = "staff"): Promise<ChatChannel | null> {
   const redis = getRedis();
   if (!redis) return null;
 
@@ -54,28 +68,33 @@ export async function createChannel(name: string): Promise<ChatChannel | null> {
     name: trimmed,
     createdAt: new Date().toISOString(),
   };
-  await redis.hset(CHANNELS_KEY, { [channel.id]: channel });
+  await redis.hset(channelsKey(namespace), { [channel.id]: channel });
   return channel;
 }
 
 /** Supprime un salon et tout son historique de messages. */
-export async function deleteChannel(channelId: string): Promise<void> {
+export async function deleteChannel(channelId: string, namespace: ChatNamespace = "staff"): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
-  await redis.hdel(CHANNELS_KEY, channelId);
-  await redis.del(`${MESSAGES_KEY_PREFIX}${channelId}`);
+  await redis.hdel(channelsKey(namespace), channelId);
+  await redis.del(`${messagesKeyPrefix(namespace)}${channelId}`);
 }
 
-export async function getMessages(channelId: string, limit = 100): Promise<ChatMessage[]> {
+export async function getMessages(
+  channelId: string,
+  namespace: ChatNamespace = "staff",
+  limit = 100
+): Promise<ChatMessage[]> {
   const redis = getRedis();
   if (!redis) return [];
-  const raw = await redis.lrange<ChatMessage>(`${MESSAGES_KEY_PREFIX}${channelId}`, -limit, -1);
+  const raw = await redis.lrange<ChatMessage>(`${messagesKeyPrefix(namespace)}${channelId}`, -limit, -1);
   return raw || [];
 }
 
 /** Poste un message (texte et/ou pièce jointe) et borne l'historique du salon (coût Redis maîtrisé). */
 export async function postMessage(input: {
   channelId: string;
+  namespace?: ChatNamespace;
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
@@ -99,7 +118,7 @@ export async function postMessage(input: {
     timestamp: new Date().toISOString(),
   };
 
-  const key = `${MESSAGES_KEY_PREFIX}${input.channelId}`;
+  const key = `${messagesKeyPrefix(input.namespace ?? "staff")}${input.channelId}`;
   await redis.rpush(key, message);
   await redis.ltrim(key, -MAX_MESSAGES_PER_CHANNEL, -1);
   return message;
