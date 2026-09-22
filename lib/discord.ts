@@ -16,12 +16,19 @@ export type DiscordTokenResponse = {
 
 /** Échange le "code" OAuth reçu du callback contre un access token utilisateur. */
 export async function exchangeCodeForToken(code: string): Promise<DiscordTokenResponse> {
+  return exchangeCodeForTokenWithRedirect(code, requireEnv("DISCORD_REDIRECT_URI"));
+}
+
+/** Comme exchangeCodeForToken, mais avec un redirect_uri explicite (doit être identique
+ * à celui utilisé pour générer le code — ex: le flux OAuth de l'appli desktop, qui a son
+ * propre redirect_uri enregistré côté Discord). */
+export async function exchangeCodeForTokenWithRedirect(code: string, redirectUri: string): Promise<DiscordTokenResponse> {
   const body = new URLSearchParams({
     client_id: requireEnv("DISCORD_CLIENT_ID"),
     client_secret: requireEnv("DISCORD_CLIENT_SECRET"),
     grant_type: "authorization_code",
     code,
-    redirect_uri: requireEnv("DISCORD_REDIRECT_URI"),
+    redirect_uri: redirectUri,
   });
 
   const res = await fetch(`${DISCORD_API}/oauth2/token`, {

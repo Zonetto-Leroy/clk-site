@@ -1,5 +1,10 @@
 [
   {
+    "hash": "7d37170",
+    "date": "2026-09-22",
+    "message": "Ouvre la messagerie a tous les membres verifies + rend le site installable en PWA"
+  },
+  {
     "hash": "b000e4c",
     "date": "2026-09-20",
     "message": "Ajoute une API publique /api/server-stats pour le nombre de membres Discord"
@@ -93,10 +98,5 @@
     "hash": "371eb90",
     "date": "2026-08-30",
     "message": "Uniformise l'affichage des durees en francais (uptime, prochain redemarrage)"
-  },
-  {
-    "hash": "2f91f35",
-    "date": "2026-08-30",
-    "message": "Enrichit l'embed de statut (prochain redemarrage, whitelist, joueurs) et nettoie le workflow de secours"
   }
 ]

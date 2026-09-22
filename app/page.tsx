@@ -10,6 +10,7 @@ import {
   Siren,
   Flame,
   Headset,
+  Download,
   type LucideIcon,
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
@@ -20,6 +21,7 @@ import ChangelogSection from "./components/ChangelogSection";
 import { fetchGalleryImages } from "@/lib/discord";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
+const DESKTOP_APP_URL = process.env.NEXT_PUBLIC_DESKTOP_APP_URL || "#";
 
 type Department = {
   name: string;
@@ -193,6 +195,37 @@ export default async function Home() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="relative overflow-hidden rounded-2xl border border-clk-primary/30 bg-clk-primary px-8 py-14 text-center sm:px-16">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-40"
+            style={{
+              background:
+                "radial-gradient(ellipse 500px 300px at 15% 20%, rgba(215,38,61,0.35), transparent 60%), radial-gradient(ellipse 400px 300px at 85% 90%, rgba(184,144,47,0.3), transparent 60%)",
+            }}
+          />
+          <div className="relative">
+            <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-white/80">
+              Nouveau
+            </span>
+            <h2 className="mt-4 font-display text-2xl font-semibold uppercase tracking-wide text-white sm:text-3xl">
+              Passer par l&apos;application ?
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm text-white/70">
+              La messagerie CLK dans une vraie application de bureau : salons, messages, mentions —
+              sans passer par le navigateur.
+            </p>
+            <a
+              href={DESKTOP_APP_URL}
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-clk-primary transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              <Download className="h-4 w-4" strokeWidth={2} />
+              Télécharger pour Windows
+            </a>
+          </div>
         </div>
       </section>
 
