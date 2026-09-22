@@ -1,5 +1,10 @@
 [
   {
+    "hash": "41501ac",
+    "date": "2026-09-22",
+    "message": "Ajoute /api/auth/me et la presence (/api/messagerie/presence)"
+  },
+  {
     "hash": "3639559",
     "date": "2026-09-22",
     "message": "Ajoute la connexion OAuth desktop + le bouton de telechargement de l'appli"
@@ -93,10 +98,5 @@
     "hash": "bd32482",
     "date": "2026-08-30",
     "message": "Refond des champs de la candidature Membre CLK"
-  },
-  {
-    "hash": "3347469",
-    "date": "2026-08-30",
-    "message": "Ameliore la hierarchie visuelle de l'accueil et du roster"
   }
 ]

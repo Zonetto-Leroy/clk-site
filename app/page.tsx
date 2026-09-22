@@ -19,9 +19,18 @@ import LiveWidget from "./components/LiveWidget";
 import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
 import ChangelogSection from "./components/ChangelogSection";
 import { fetchGalleryImages } from "@/lib/discord";
+import { getSession } from "@/lib/auth";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 const DESKTOP_APP_URL = process.env.NEXT_PUBLIC_DESKTOP_APP_URL || "#";
+
+// Appli desktop encore en beta fermee : visible uniquement pour ces comptes le temps des
+// tests, avant l'annonce publique. A retirer (et remettre la section visible a tous)
+// une fois prete a lancer — voir la demande du 22/09.
+const DESKTOP_APP_BETA_IDS = (process.env.DESKTOP_APP_BETA_DISCORD_IDS || "")
+  .split(",")
+  .map((id) => id.trim())
+  .filter(Boolean);
 
 type Department = {
   name: string;
@@ -157,9 +166,10 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export default async function Home() {
-  const galleryChannelId = process.env.GALLERY_CHANNEL_ID;
+  const [session, galleryChannelId] = [await getSession(), process.env.GALLERY_CHANNEL_ID];
   const galleryPool = galleryChannelId ? (await fetchGalleryImages(galleryChannelId, 40)) : [];
   const galleryImages = shuffle(galleryPool).slice(0, 10);
+  const canSeeDesktopApp = Boolean(session && DESKTOP_APP_BETA_IDS.includes(session.discordId));
 
   return (
     <div>
@@ -198,6 +208,7 @@ export default async function Home() {
         </div>
       </section>
 
+      {canSeeDesktopApp && (
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <div className="relative overflow-hidden rounded-2xl border border-clk-primary/30 bg-clk-primary px-8 py-14 text-center sm:px-16">
           <div
@@ -228,6 +239,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {galleryImages.length > 0 && (
         <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
