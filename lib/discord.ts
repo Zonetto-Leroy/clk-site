@@ -89,15 +89,31 @@ export async function fetchGuildMember(accessToken: string): Promise<DiscordGuil
  * (fiable), contrairement à l'endpoint "@me" côté utilisateur qui ne renvoie pas toujours "nick".
  */
 export async function fetchMemberNick(userId: string): Promise<string | null> {
+  const member = await fetchGuildMemberByBotToken(userId);
+  return member?.nick ?? null;
+}
+
+/**
+ * Pseudo + roles d'un membre precis via le token du bot (pas besoin de son access token
+ * OAuth) — sert a revalider ses permissions a chaque connexion par email/mot de passe
+ * (voir app/api/account/login), sans lui refaire refaire tout le flux Discord.
+ */
+export async function fetchGuildMemberByBotToken(
+  userId: string
+): Promise<{ nick: string | null; roleIds: string[]; user: DiscordUser } | null> {
   const guildId = requireEnv("DISCORD_GUILD_ID");
   const botToken = requireEnv("DISCORD_BOT_TOKEN");
   const res = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${userId}`, {
     headers: { Authorization: `Bot ${botToken}` },
   });
-  if (!res.ok) return null;
+  if (!res.ok) return null; // 404 = plus membre du serveur
 
   const data = await res.json();
-  return (data.nick as string | null) ?? null;
+  return {
+    nick: (data.nick as string | null) ?? null,
+    roleIds: (data.roles as string[]) || [],
+    user: data.user as DiscordUser,
+  };
 }
 
 /** Nom d'un salon (pour résoudre les mentions "#salon" dans le contenu brut des messages). */

@@ -1,5 +1,10 @@
 [
   {
+    "hash": "3784012",
+    "date": "2026-09-22",
+    "message": "Limite la section \"Passer par l'application ?\" a une beta fermee"
+  },
+  {
     "hash": "41501ac",
     "date": "2026-09-22",
     "message": "Ajoute /api/auth/me et la presence (/api/messagerie/presence)"
@@ -93,10 +98,5 @@
     "hash": "aede277",
     "date": "2026-09-01",
     "message": "Ajoute une API publique pour la hierarchie du staff"
-  },
-  {
-    "hash": "bd32482",
-    "date": "2026-08-30",
-    "message": "Refond des champs de la candidature Membre CLK"
   }
 ]
