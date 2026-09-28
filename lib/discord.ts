@@ -312,6 +312,62 @@ export async function fetchLeoRoster(): Promise<LeoRosterMember[]> {
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
 }
 
+export type HierarchyRank = { rank: string; members: LeoRosterMember[] };
+
+const DISPATCH_GRADE_ROLES: Array<{ envVar: string; label: string }> = [
+  { envVar: "DISPATCH_MANAGER_ROLE_ID", label: "Dispatch Manager" },
+  { envVar: "DISPATCHER_ROLE_ID", label: "Dispatcher" },
+  { envVar: "TRIAL_DISPATCHER_ROLE_ID", label: "Trial Dispatcher" },
+];
+
+function groupByGrade(
+  members: Array<{ id: string; displayName: string; avatarUrl: string | null; roles: string[] }>,
+  gradeRoles: Array<{ envVar: string; label: string }>
+): HierarchyRank[] {
+  return gradeRoles
+    .map((g) => {
+      const roleId = process.env[g.envVar];
+      if (!roleId) return { rank: g.label, members: [] };
+      return {
+        rank: g.label,
+        members: members
+          .filter((m) => m.roles.includes(roleId))
+          .map((m) => ({ id: m.id, displayName: m.displayName, avatarUrl: m.avatarUrl, grade: g.label }))
+          .sort((a, b) => a.displayName.localeCompare(b.displayName)),
+      };
+    })
+    .filter((g) => g.members.length > 0);
+}
+
+/**
+ * Hierarchie du serveur, construite a partir des VRAIS roles Discord — pas de role LAPD/LASD
+ * distinct sur ce serveur : les deux partagent la meme echelle de grades LEO generique
+ * (Probationary -> Supervisor). Le CHP est un role ajoute par-dessus ce meme grade, pas une
+ * echelle a part ; on filtre donc les memes membres LEO par ce role plutot que d'inventer
+ * une hierarchie CHP independante.
+ */
+export async function fetchHierarchy(): Promise<{ leo: HierarchyRank[]; chp: HierarchyRank[]; dispatch: HierarchyRank[] }> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const members = await fetchRawMembers();
+  const humanMembers = members
+    .filter((m) => !m.user.bot)
+    .map((m) => ({
+      id: m.user.id,
+      displayName: m.nick || m.user.global_name || m.user.username,
+      avatarUrl: memberAvatarUrl(guildId, m),
+      roles: m.roles,
+    }));
+
+  const chpRoleId = process.env.CHP_ROLE_ID;
+  const chpMembers = chpRoleId ? humanMembers.filter((m) => m.roles.includes(chpRoleId)) : [];
+
+  return {
+    leo: groupByGrade(humanMembers, LEO_GRADE_ROLES),
+    chp: groupByGrade(chpMembers, LEO_GRADE_ROLES),
+    dispatch: groupByGrade(humanMembers, DISPATCH_GRADE_ROLES),
+  };
+}
+
 export type RosterMember = {
   id: string;
   displayName: string;

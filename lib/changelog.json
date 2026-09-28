@@ -1,5 +1,10 @@
 [
   {
+    "hash": "e7ede7f",
+    "date": "2026-09-23",
+    "message": "Ajoute la connexion par email/mot de passe (liee a l'identite Discord)"
+  },
+  {
     "hash": "3784012",
     "date": "2026-09-22",
     "message": "Limite la section \"Passer par l'application ?\" a une beta fermee"
@@ -93,10 +98,5 @@
     "hash": "aa2867d",
     "date": "2026-09-01",
     "message": "Ignore le role personnel Drixize pour le regroupement du staff"
-  },
-  {
-    "hash": "aede277",
-    "date": "2026-09-01",
-    "message": "Ajoute une API publique pour la hierarchie du staff"
   }
 ]
