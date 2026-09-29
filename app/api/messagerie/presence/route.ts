@@ -16,6 +16,12 @@ export async function POST() {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
-  await heartbeat({ id: session.discordId, displayName: session.displayName, avatarUrl: session.avatarUrl });
+  await heartbeat({
+    id: session.discordId,
+    displayName: session.displayName,
+    avatarUrl: session.avatarUrl,
+    roleName: session.topRole?.name ?? null,
+    roleColor: session.topRole?.color ?? null,
+  });
   return NextResponse.json({ ok: true });
 }

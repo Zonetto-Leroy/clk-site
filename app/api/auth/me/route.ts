@@ -13,5 +13,6 @@ export async function GET() {
     avatarUrl: session.avatarUrl,
     isVerifiedMember: isVerifiedMember(session),
     isStaff: isStaff(session),
+    topRole: session.topRole,
   });
 }

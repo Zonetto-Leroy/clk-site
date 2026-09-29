@@ -7,11 +7,19 @@ export type PresenceMember = {
   id: string;
   displayName: string;
   avatarUrl: string | null;
+  roleName?: string | null;
+  roleColor?: string | null;
   lastSeen: string;
 };
 
 /** Marque un membre comme actif maintenant (à rappeler périodiquement côté client — voir l'appli desktop). */
-export async function heartbeat(member: { id: string; displayName: string; avatarUrl: string | null }): Promise<void> {
+export async function heartbeat(member: {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  roleName?: string | null;
+  roleColor?: string | null;
+}): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
 

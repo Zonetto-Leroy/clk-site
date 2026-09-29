@@ -21,6 +21,9 @@ export type BugReport = {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorRoleName: string | null;
+  authorRoleColor: string | null;
+  authorTopRolePosition: number | null;
   status: BugStatus;
   createdAt: string;
   updatedAt: string;
@@ -33,6 +36,12 @@ export async function listBugReports(): Promise<BugReport[]> {
   return Object.values(all).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+export async function getBugReport(id: string): Promise<BugReport | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await redis.hget<BugReport>(KEY, id)) || null;
+}
+
 export async function createBugReport(input: {
   title: string;
   description: string;
@@ -40,6 +49,9 @@ export async function createBugReport(input: {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorRoleName?: string | null;
+  authorRoleColor?: string | null;
+  authorTopRolePosition?: number | null;
 }): Promise<BugReport | null> {
   const redis = getRedis();
   if (!redis) return null;
@@ -56,6 +68,9 @@ export async function createBugReport(input: {
     authorId: input.authorId,
     authorName: input.authorName,
     authorAvatarUrl: input.authorAvatarUrl,
+    authorRoleName: input.authorRoleName ?? null,
+    authorRoleColor: input.authorRoleColor ?? null,
+    authorTopRolePosition: input.authorTopRolePosition ?? null,
     status: "nouveau",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

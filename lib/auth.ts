@@ -67,4 +67,17 @@ export function isVerifiedMember(session: Session | null): boolean {
   return session.roles.some((role) => role.id === memberRoleId);
 }
 
+/**
+ * Reprend la règle de modération de Discord lui-même : un membre du staff ne peut agir
+ * (changer un statut, supprimer) que sur du contenu dont l'auteur a un rôle strictement
+ * plus bas que le sien dans la hiérarchie du serveur — jamais un rôle égal ou supérieur.
+ * `targetTopRolePosition` vaut null si l'auteur n'a plus de rôle identifiable (parti du
+ * serveur, contenu ancien...) : dans ce cas l'action reste autorisée.
+ */
+export function canModerate(session: Session | null, targetTopRolePosition: number | null): boolean {
+  if (!isStaff(session)) return false;
+  if (targetTopRolePosition == null) return true;
+  return (session!.topRole?.position ?? -1) > targetTopRolePosition;
+}
+
 export { SESSION_DURATION_SECONDS };

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSession, isStaff } from "@/lib/auth";
-import { setBugStatus, BUG_STATUSES, type BugStatus } from "@/lib/bugReports";
+import { getSession, isStaff, canModerate } from "@/lib/auth";
+import { getBugReport, setBugStatus, BUG_STATUSES, type BugStatus } from "@/lib/bugReports";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
@@ -11,6 +11,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const status = body?.status as BugStatus;
   if (!BUG_STATUSES.includes(status)) {
     return NextResponse.json({ error: "Statut invalide." }, { status: 400 });
+  }
+
+  const existing = await getBugReport(id);
+  if (!existing) return NextResponse.json({ error: "Signalement introuvable." }, { status: 404 });
+  if (!canModerate(session, existing.authorTopRolePosition)) {
+    return NextResponse.json({ error: "Le rôle de l'auteur est égal ou supérieur au tien." }, { status: 403 });
   }
 
   const report = await setBugStatus(id, status);

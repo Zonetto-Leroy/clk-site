@@ -22,6 +22,8 @@ export type ChatChannel = {
   id: string;
   name: string;
   createdAt: string;
+  /** Si défini, ce salon "reprend" les permissions réelles de ce salon Discord (voir lib/discord.ts computeChannelAccess) au lieu d'être ouvert à tout membre vérifié. */
+  discordChannelId?: string | null;
 };
 
 export type ChatAttachment = {
@@ -36,6 +38,8 @@ export type ChatMessage = {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorRoleName?: string | null;
+  authorRoleColor?: string | null;
   content: string;
   attachment?: ChatAttachment | null;
   timestamp: string;
@@ -56,7 +60,11 @@ export async function listChannels(namespace: ChatNamespace = "staff"): Promise<
   return Object.values(all).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-export async function createChannel(name: string, namespace: ChatNamespace = "staff"): Promise<ChatChannel | null> {
+export async function createChannel(
+  name: string,
+  namespace: ChatNamespace = "staff",
+  discordChannelId?: string | null
+): Promise<ChatChannel | null> {
   const redis = getRedis();
   if (!redis) return null;
 
@@ -67,9 +75,16 @@ export async function createChannel(name: string, namespace: ChatNamespace = "st
     id: crypto.randomUUID(),
     name: trimmed,
     createdAt: new Date().toISOString(),
+    discordChannelId: discordChannelId || null,
   };
   await redis.hset(channelsKey(namespace), { [channel.id]: channel });
   return channel;
+}
+
+export async function getChannel(channelId: string, namespace: ChatNamespace = "staff"): Promise<ChatChannel | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await redis.hget<ChatChannel>(channelsKey(namespace), channelId)) || null;
 }
 
 /** Supprime un salon et tout son historique de messages. */
@@ -98,6 +113,8 @@ export async function postMessage(input: {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorRoleName?: string | null;
+  authorRoleColor?: string | null;
   content: string;
   attachment?: ChatAttachment | null;
 }): Promise<ChatMessage | null> {
@@ -113,6 +130,8 @@ export async function postMessage(input: {
     authorId: input.authorId,
     authorName: input.authorName,
     authorAvatarUrl: input.authorAvatarUrl,
+    authorRoleName: input.authorRoleName ?? null,
+    authorRoleColor: input.authorRoleColor ?? null,
     content,
     attachment: input.attachment ?? null,
     timestamp: new Date().toISOString(),

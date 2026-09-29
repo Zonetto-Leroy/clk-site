@@ -28,6 +28,9 @@ export async function POST(request: Request) {
     authorId: session.discordId,
     authorName: session.displayName,
     authorAvatarUrl: session.avatarUrl,
+    authorRoleName: session.topRole?.name ?? null,
+    authorRoleColor: session.topRole?.color ?? null,
+    authorTopRolePosition: session.topRole?.position ?? null,
   });
   if (!suggestion) return NextResponse.json({ error: "Impossible de créer la suggestion." }, { status: 503 });
   return NextResponse.json({ suggestion });

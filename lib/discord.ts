@@ -149,6 +149,7 @@ export type DiscordRoleDef = {
   color: number;
   position: number;
   managed: boolean; // rôle géré par une intégration (bot), à exclure de l'affichage "grade"
+  permissions: string; // bitfield (chaîne, car > Number.MAX_SAFE_INTEGER) — voir computeChannelAccess
 };
 
 /**
@@ -389,6 +390,103 @@ export async function fetchRosterMembers(): Promise<RosterMember[]> {
       topRole: computeTopRole(m.roles, guildRoles),
     }))
     .sort((a, b) => (b.topRole?.position ?? -1) - (a.topRole?.position ?? -1));
+}
+
+export type DiscordChannelDef = {
+  id: string;
+  name: string;
+  type: number;
+  parentId: string | null;
+  position: number;
+  permissionOverwrites: Array<{ id: string; type: number; allow: string; deny: string }>;
+};
+
+/** Salons texte (et annonces) du serveur, avec leurs permission overwrites — via le token du bot. */
+export async function fetchGuildTextChannels(): Promise<DiscordChannelDef[]> {
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const botToken = requireEnv("DISCORD_BOT_TOKEN");
+
+  const res = await fetch(`${DISCORD_API}/guilds/${guildId}/channels`, {
+    headers: { Authorization: `Bot ${botToken}` },
+    next: { revalidate: 60 },
+  });
+  if (!res.ok) return [];
+
+  const data: Array<{
+    id: string;
+    name: string;
+    type: number;
+    parent_id: string | null;
+    position: number;
+    permission_overwrites?: Array<{ id: string; type: number; allow: string; deny: string }>;
+  }> = await res.json();
+
+  return data
+    .filter((c) => c.type === 0 || c.type === 5) // GUILD_TEXT / GUILD_ANNOUNCEMENT
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      type: c.type,
+      parentId: c.parent_id,
+      position: c.position,
+      permissionOverwrites: c.permission_overwrites || [],
+    }))
+    .sort((a, b) => a.position - b.position);
+}
+
+const PERMISSION_ADMINISTRATOR = BigInt(1) << BigInt(3);
+const PERMISSION_VIEW_CHANNEL = BigInt(1) << BigInt(10);
+const PERMISSION_SEND_MESSAGES = BigInt(1) << BigInt(11);
+
+/**
+ * Reproduit l'algorithme officiel de résolution des permissions Discord (base des rôles,
+ * puis overwrite @everyone, puis overwrite des rôles du membre — Administrator court-circuite
+ * tout) pour qu'un salon de la messagerie de l'appli ait EXACTEMENT les mêmes droits de
+ * visibilité/écriture que son salon Discord équivalent, sans dupliquer la config des rôles.
+ */
+export function computeChannelAccess(
+  memberRoleIds: string[],
+  channel: DiscordChannelDef,
+  guildRoles: DiscordRoleDef[],
+  guildId: string
+): { canView: boolean; canSend: boolean } {
+  const roleById = new Map(guildRoles.map((r) => [r.id, r]));
+
+  let base = BigInt(roleById.get(guildId)?.permissions ?? "0"); // @everyone (id === guildId)
+  for (const roleId of memberRoleIds) {
+    const role = roleById.get(roleId);
+    if (role) base |= BigInt(role.permissions);
+  }
+
+  if ((base & PERMISSION_ADMINISTRATOR) === PERMISSION_ADMINISTRATOR) {
+    return { canView: true, canSend: true };
+  }
+
+  let permissions = base;
+  const overwrites = channel.permissionOverwrites;
+
+  const everyoneOverwrite = overwrites.find((o) => o.id === guildId && o.type === 0);
+  if (everyoneOverwrite) {
+    permissions &= ~BigInt(everyoneOverwrite.deny);
+    permissions |= BigInt(everyoneOverwrite.allow);
+  }
+
+  let allow = BigInt(0);
+  let deny = BigInt(0);
+  for (const roleId of memberRoleIds) {
+    const overwrite = overwrites.find((o) => o.id === roleId && o.type === 0);
+    if (overwrite) {
+      allow |= BigInt(overwrite.allow);
+      deny |= BigInt(overwrite.deny);
+    }
+  }
+  permissions &= ~deny;
+  permissions |= allow;
+
+  return {
+    canView: (permissions & PERMISSION_VIEW_CHANNEL) === PERMISSION_VIEW_CHANNEL,
+    canSend: (permissions & PERMISSION_SEND_MESSAGES) === PERMISSION_SEND_MESSAGES,
+  };
 }
 
 export type ChannelMessage = {

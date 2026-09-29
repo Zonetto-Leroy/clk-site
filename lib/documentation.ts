@@ -2,11 +2,18 @@ import { getRedis } from "./redis";
 
 const KEY = "documentation:all";
 
+export type DocAttachment = {
+  url: string;
+  name: string;
+  contentType: string;
+};
+
 export type DocArticle = {
   id: string;
   title: string;
   content: string;
   category: string;
+  attachment?: DocAttachment | null;
   updatedAt: string;
   updatedBy: string;
 };
@@ -30,6 +37,7 @@ export async function upsertArticle(input: {
   title: string;
   content: string;
   category: string;
+  attachment?: DocAttachment | null;
   updatedBy: string;
 }): Promise<DocArticle | null> {
   const redis = getRedis();
@@ -43,6 +51,7 @@ export async function upsertArticle(input: {
     title,
     content: input.content.slice(0, 20000),
     category: input.category.trim().slice(0, 40) || "Général",
+    attachment: input.attachment ?? null,
     updatedAt: new Date().toISOString(),
     updatedBy: input.updatedBy,
   };

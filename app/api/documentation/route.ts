@@ -23,6 +23,7 @@ export async function POST(request: Request) {
     title: body.title,
     content: body.content || "",
     category: body.category || "Général",
+    attachment: body.attachment ?? null,
     updatedBy: session!.displayName,
   });
   if (!article) return NextResponse.json({ error: "Impossible d'enregistrer l'article." }, { status: 503 });

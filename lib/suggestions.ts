@@ -20,6 +20,11 @@ export type Suggestion = {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  /** Rôle le plus haut de l'auteur au moment de la création — sert à appliquer la même règle
+   * de hiérarchie que Discord pour la modération (voir lib/auth.ts canModerate). */
+  authorRoleName: string | null;
+  authorRoleColor: string | null;
+  authorTopRolePosition: number | null;
   status: SuggestionStatus;
   upvotes: string[];
   downvotes: string[];
@@ -34,6 +39,12 @@ export async function listSuggestions(): Promise<Suggestion[]> {
   return Object.values(all).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+export async function getSuggestion(id: string): Promise<Suggestion | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await redis.hget<Suggestion>(KEY, id)) || null;
+}
+
 export async function createSuggestion(input: {
   title: string;
   description: string;
@@ -41,6 +52,9 @@ export async function createSuggestion(input: {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorRoleName?: string | null;
+  authorRoleColor?: string | null;
+  authorTopRolePosition?: number | null;
 }): Promise<Suggestion | null> {
   const redis = getRedis();
   if (!redis) return null;
@@ -57,6 +71,9 @@ export async function createSuggestion(input: {
     authorId: input.authorId,
     authorName: input.authorName,
     authorAvatarUrl: input.authorAvatarUrl,
+    authorRoleName: input.authorRoleName ?? null,
+    authorRoleColor: input.authorRoleColor ?? null,
+    authorTopRolePosition: input.authorTopRolePosition ?? null,
     status: "nouveau",
     upvotes: [],
     downvotes: [],
