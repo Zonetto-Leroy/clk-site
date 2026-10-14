@@ -67,6 +67,36 @@ export function isVerifiedMember(session: Session | null): boolean {
   return session.roles.some((role) => role.id === memberRoleId);
 }
 
+const LEO_ROLE_ENV_VARS = ["LEO_SUPERVISOR_ROLE_ID", "FTO_ROLE_ID", "LEO_ROLE_ID", "PROBATIONARY_LEO_ROLE_ID"];
+const DISPATCH_ROLE_ENV_VARS = ["DISPATCH_MANAGER_ROLE_ID", "DISPATCHER_ROLE_ID", "TRIAL_DISPATCHER_ROLE_ID"];
+
+function hasAnyRole(session: Session | null, envVars: string[]): boolean {
+  if (!session) return false;
+  const ids = envVars.map((v) => process.env[v]).filter((id): id is string => Boolean(id));
+  return ids.some((id) => session.roles.some((role) => role.id === id));
+}
+
+/** Un grade LEO (Probationary -> Supervisor), LAPD/LASD/CHP confondus (même échelle, voir lib/discord.ts). */
+export function isLeo(session: Session | null): boolean {
+  return hasAnyRole(session, LEO_ROLE_ENV_VARS);
+}
+
+/** Dispatcher (Trial -> Manager) : seul profil avec les pleins droits sur le tableau de patrouille. */
+export function isDispatcher(session: Session | null): boolean {
+  return hasAnyRole(session, DISPATCH_ROLE_ENV_VARS);
+}
+
+export type Department = "DISPATCH" | "LEO";
+
+/** Services que ce membre peut choisir dans l'appli — déduits de ses vrais rôles Discord,
+ * jamais d'un choix libre (voir /api/auth/me et le sélecteur de service côté appli). */
+export function getEligibleDepartments(session: Session | null): Department[] {
+  const departments: Department[] = [];
+  if (isDispatcher(session)) departments.push("DISPATCH");
+  if (isLeo(session)) departments.push("LEO");
+  return departments;
+}
+
 /**
  * Reprend la règle de modération de Discord lui-même : un membre du staff ne peut agir
  * (changer un statut, supprimer) que sur du contenu dont l'auteur a un rôle strictement

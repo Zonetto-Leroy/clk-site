@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { getSession, isStaff } from "@/lib/auth";
+import { getSession, isStaff, isDispatcher } from "@/lib/auth";
 import { fetchLeoRoster } from "@/lib/discord";
 import {
   getPatrolUnits,
@@ -12,12 +12,15 @@ import {
   type PatrolStatus,
 } from "@/lib/patrolUnits";
 
-/** Gestion du tableau de patrouille réservée au staff et aux dispatchers — les autres membres consultent en lecture seule. */
-function canEditPatrolUnits(session: Awaited<ReturnType<typeof getSession>>): boolean {
-  if (!session) return false;
-  if (isStaff(session)) return true;
-  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
-  return Boolean(dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId));
+/** Gestion complète (créer/renommer/réaffecter/supprimer) réservée au staff et aux dispatchers. */
+function canFullyEditPatrolUnits(session: Awaited<ReturnType<typeof getSession>>): boolean {
+  return isStaff(session) || isDispatcher(session);
+}
+
+/** Un LEO (LAPD/LASD/CHP) peut mettre à jour le statut/secteur de SA PROPRE unité, mais pas
+ * en créer, la renommer ou en changer les membres — seuls staff/dispatch gèrent le tableau. */
+function canUpdateOwnUnit(session: Awaited<ReturnType<typeof getSession>>, unit: { members: string[] } | null): boolean {
+  return Boolean(session && unit && unit.members.includes(session.discordId));
 }
 
 export async function GET() {
@@ -39,11 +42,27 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getSession();
-  if (!canEditPatrolUnits(session)) {
-    return NextResponse.json({ error: "Réservé au staff et aux dispatchers." }, { status: 403 });
+  const body = await request.json();
+  const existing = typeof body?.id === "string" && body.id ? (await getPatrolUnits()).find((u) => u.id === body.id) ?? null : null;
+
+  if (!canFullyEditPatrolUnits(session)) {
+    // Pas dispatch/staff : au mieux, mise à jour du statut/secteur de sa propre unité.
+    if (!existing || !canUpdateOwnUnit(session, existing)) {
+      return NextResponse.json({ error: "Réservé au staff, aux dispatchers, ou aux membres de l'unité." }, { status: 403 });
+    }
+
+    const status = body?.status as PatrolStatus;
+    const unit = await setPatrolUnit({
+      ...existing,
+      status: PATROL_STATUSES.includes(status) ? status : existing.status,
+      sector: typeof body?.sector === "string" ? body.sector.trim() : existing.sector,
+      updatedAt: new Date().toISOString(),
+      updatedBy: session!.displayName,
+    });
+    if (!unit) return NextResponse.json({ error: "Base indisponible (Redis manquant)" }, { status: 503 });
+    return NextResponse.json({ unit });
   }
 
-  const body = await request.json();
   const callsign = typeof body?.callsign === "string" ? body.callsign.trim() : "";
   const department = body?.department as PatrolDepartment;
   const status = (body?.status as PatrolStatus) || "service";
@@ -58,7 +77,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Statut invalide." }, { status: 400 });
   }
 
-  const id = typeof body?.id === "string" && body.id ? body.id : randomUUID();
+  const id = existing?.id || (typeof body?.id === "string" && body.id ? body.id : randomUUID());
   const members = Array.isArray(body?.members) ? body.members.filter((m: unknown) => typeof m === "string") : [];
   const unit = await setPatrolUnit({
     id,
@@ -79,7 +98,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   const session = await getSession();
-  if (!canEditPatrolUnits(session)) {
+  if (!canFullyEditPatrolUnits(session)) {
     return NextResponse.json({ error: "Réservé au staff et aux dispatchers." }, { status: 403 });
   }
 

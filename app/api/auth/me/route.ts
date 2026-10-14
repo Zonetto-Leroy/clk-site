@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
+import { getSession, isStaff, isVerifiedMember, getEligibleDepartments } from "@/lib/auth";
 import { getAccountByDiscordId } from "@/lib/accounts";
 
 /** Identité + permissions du membre connecté — utilisé par l'appli desktop, qui ne peut
@@ -9,8 +9,7 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Non connecté" }, { status: 403 });
 
   const account = await getAccountByDiscordId(session.discordId);
-  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
-  const isDispatcher = Boolean(dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId));
+  const eligibleDepartments = getEligibleDepartments(session);
 
   return NextResponse.json({
     discordId: session.discordId,
@@ -18,7 +17,7 @@ export async function GET() {
     avatarUrl: session.avatarUrl,
     isVerifiedMember: isVerifiedMember(session),
     isStaff: isStaff(session),
-    canEditPatrol: isStaff(session) || isDispatcher,
+    eligibleDepartments,
     topRole: session.topRole,
     hasAccount: Boolean(account),
   });
