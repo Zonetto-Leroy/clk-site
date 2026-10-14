@@ -1,0 +1,12 @@
+import { NextResponse } from "next/server";
+import { getSession, isStaff } from "@/lib/auth";
+import { deleteNews } from "@/lib/news";
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  if (!isStaff(session)) return NextResponse.json({ error: "Réservé au staff." }, { status: 403 });
+
+  const { id } = await params;
+  await deleteNews(id);
+  return NextResponse.json({ ok: true });
+}
