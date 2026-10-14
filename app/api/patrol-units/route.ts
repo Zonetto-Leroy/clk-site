@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { getSession, isStaff } from "@/lib/auth";
+import { fetchLeoRoster } from "@/lib/discord";
 import {
   getPatrolUnits,
   setPatrolUnit,
@@ -20,8 +21,20 @@ function canEditPatrolUnits(session: Awaited<ReturnType<typeof getSession>>): bo
 }
 
 export async function GET() {
-  const units = await getPatrolUnits();
-  return NextResponse.json({ units });
+  const [units, roster] = await Promise.all([getPatrolUnits(), fetchLeoRoster()]);
+  const rosterById = new Map(roster.map((m) => [m.id, m]));
+
+  // Resolution serveur des membres (IDs Discord -> nom/avatar) : evite de dupliquer la
+  // logique de resolution du roster LEO (PatrolBoard.tsx, cote site) dans l'appli desktop.
+  const enriched = units.map((unit) => ({
+    ...unit,
+    resolvedMembers: unit.members.map((id) => {
+      const member = rosterById.get(id);
+      return { id, displayName: member?.displayName || id, avatarUrl: member?.avatarUrl || null };
+    }),
+  }));
+
+  return NextResponse.json({ units: enriched, roster });
 }
 
 export async function POST(request: Request) {

@@ -1,5 +1,10 @@
 [
   {
+    "hash": "636e305",
+    "date": "2026-10-14",
+    "message": "Ajoute le backend pour la refonte \"joueurs\" de l'appli desktop"
+  },
+  {
     "hash": "0c51355",
     "date": "2026-09-29",
     "message": "Reprend les vraies permissions et la vraie hierarchie Discord dans l'appli"
@@ -93,10 +98,5 @@
     "hash": "76b9d99",
     "date": "2026-09-05",
     "message": "Refonte visuelle de l'accueil : accent laiton, couleur par categorie"
-  },
-  {
-    "hash": "55a5292",
-    "date": "2026-09-05",
-    "message": "Ferme les candidatures LAPD/LASD/LAFD, ajoute Dispatch comme service"
   }
 ]
