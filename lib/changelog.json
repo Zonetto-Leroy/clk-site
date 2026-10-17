@@ -1,5 +1,10 @@
 [
   {
+    "hash": "91ad91c",
+    "date": "2026-10-17",
+    "message": "Ajoute /staff/bot : redemarrer le bot Discord depuis le site"
+  },
+  {
     "hash": "df9319b",
     "date": "2026-10-14",
     "message": "Ajoute un choix de service (Dispatch/LEO) avec de vrais droits differents"
@@ -93,10 +98,5 @@
     "hash": "a44c87a",
     "date": "2026-09-05",
     "message": "Remplace le champ membres par un selecteur de grade LEO, retire les 10-codes"
-  },
-  {
-    "hash": "78b7d03",
-    "date": "2026-09-05",
-    "message": "Ajoute le suivi en direct des unites de patrouille (LAPD/LASD/CHP)"
   }
 ]
