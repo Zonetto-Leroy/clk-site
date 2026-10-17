@@ -1,5 +1,10 @@
 [
   {
+    "hash": "7254d87",
+    "date": "2026-10-18",
+    "message": "Ajoute Bot Discord au menu lateral staff"
+  },
+  {
     "hash": "91ad91c",
     "date": "2026-10-17",
     "message": "Ajoute /staff/bot : redemarrer le bot Discord depuis le site"
@@ -93,10 +98,5 @@
     "hash": "e38fde5",
     "date": "2026-09-05",
     "message": "Corrige le crash 500 sur /patrouilles avec les anciennes unites (texte libre)"
-  },
-  {
-    "hash": "a44c87a",
-    "date": "2026-09-05",
-    "message": "Remplace le champ membres par un selecteur de grade LEO, retire les 10-codes"
   }
 ]

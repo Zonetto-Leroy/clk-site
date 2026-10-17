@@ -1,12 +1,7 @@
-const REMOTE_PANEL_URL = process.env.REMOTE_PANEL_URL?.replace(/\/$/, "");
-const REMOTE_PANEL_USER = process.env.REMOTE_PANEL_USER;
-const REMOTE_PANEL_PASS = process.env.REMOTE_PANEL_PASS;
+import { getRedis } from "./redis";
 
-function authHeader(): Record<string, string> {
-  if (!REMOTE_PANEL_USER || !REMOTE_PANEL_PASS) return {};
-  const token = Buffer.from(`${REMOTE_PANEL_USER}:${REMOTE_PANEL_PASS}`).toString("base64");
-  return { Authorization: `Basic ${token}` };
-}
+const STATUS_KEY = "panel:bot-status";
+const ACTIONS_KEY = "panel:bot-actions";
 
 export type BotStatus = {
   online: boolean;
@@ -17,37 +12,25 @@ export type BotStatus = {
 
 /**
  * Pont vers le panel (control-panel/server.js) qui tourne sur la machine hebergeant le bot
- * CLK-Guardian en prod (YorkHost) — authentifie avec un secret partage (Basic Auth), voir
- * .env.local.example. Le site reste la seule facon "staff" d'y acceder : le panel lui-meme
- * n'a pas besoin d'etre ouvert au public au-dela de cet appel serveur a serveur.
+ * CLK-Guardian en prod (YorkHost) — via le meme Redis Upstash que le reste du site (meme
+ * principe que lib/reports.ts pour les reports FiveM). Cette machine n'a pas de port ouvert
+ * publiquement : le panel va lui-meme chercher les demandes dans Redis (connexion sortante,
+ * toujours autorisee), au lieu que le site l'appelle directement en HTTP entrant.
  */
 export async function getRemoteBotStatus(): Promise<BotStatus | null> {
-  if (!REMOTE_PANEL_URL) return null;
-  try {
-    const res = await fetch(`${REMOTE_PANEL_URL}/api/bot/status`, {
-      headers: authHeader(),
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return null;
-    return res.json();
-  } catch {
-    return null;
-  }
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await redis.get<BotStatus>(STATUS_KEY)) || null;
 }
 
+/** Ne fait qu'empiler la demande — le panel distant la depile et l'applique a son prochain passage (~8s). */
 export async function restartRemoteBot(): Promise<{ ok: boolean; message: string }> {
-  if (!REMOTE_PANEL_URL) return { ok: false, message: "REMOTE_PANEL_URL non configuré." };
+  const redis = getRedis();
+  if (!redis) return { ok: false, message: "Redis non configuré." };
   try {
-    const res = await fetch(`${REMOTE_PANEL_URL}/api/bot/restart`, {
-      method: "POST",
-      headers: authHeader(),
-      signal: AbortSignal.timeout(15000),
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok) return { ok: false, message: data?.error || `Erreur ${res.status}` };
-    return { ok: true, message: "Bot redémarré." };
+    await redis.rpush(ACTIONS_KEY, { type: "restart" });
+    return { ok: true, message: "Redémarrage demandé — le bot redémarre sous quelques secondes." };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "Erreur réseau." };
+    return { ok: false, message: err instanceof Error ? err.message : "Erreur Redis." };
   }
 }
