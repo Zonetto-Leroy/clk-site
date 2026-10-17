@@ -12,6 +12,7 @@ import {
   Rocket,
   TrendingUp,
   TrendingDown,
+  Bot,
   type LucideIcon,
 } from "lucide-react";
 import { getSession, isStaff } from "@/lib/auth";
@@ -39,6 +40,7 @@ const QUICK_LINKS: { title: string; href: string; icon: LucideIcon }[] = [
   { title: "Sessions RP", href: "/staff/sessions", icon: CalendarDays },
   { title: "Absences", href: "/staff/absences", icon: UserX },
   { title: "txAdmin", href: "/staff/txadmin", icon: ServerCog },
+  { title: "Bot Discord", href: "/staff/bot", icon: Bot },
 ];
 
 export default async function StaffPage() {
