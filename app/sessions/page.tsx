@@ -62,6 +62,8 @@ export default async function SessionsPage() {
   );
   const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
   const hasDispatcherRole = Boolean(session && dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId));
+  const amrRoleId = process.env.AMR_ROLE_ID;
+  const hasAmrRole = Boolean(session && amrRoleId && session.roles.some((r) => r.id === amrRoleId));
   const staff = isStaff(session);
 
   return (
@@ -161,6 +163,7 @@ export default async function SessionsPage() {
                       hasChpRole={hasChpRole}
                       hasLeoRole={hasLeoRole}
                       hasDispatcherRole={hasDispatcherRole}
+                      hasAmrRole={hasAmrRole}
                       sessionRegion={s.region}
                     />
                   </div>

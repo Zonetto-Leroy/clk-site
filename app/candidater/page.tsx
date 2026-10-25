@@ -12,6 +12,7 @@ const DEPARTMENT_DESCRIPTIONS: Record<DepartmentCode, string> = {
   LASD: "Sécurité à l'échelle du comté, unités spécialisées et gestion des zones hors juridiction LAPD.",
   LAFD: "Secours à personne et lutte contre les incendies à l'intérieur de la ville de Los Angeles.",
   DISPATCH: "Réception des appels d'urgence, coordination radio et répartition des unités sur le terrain.",
+  AMR: "Prise en charge médicale d'urgence, soins aux blessés et transport des patients vers l'hôpital.",
 };
 
 const DEPARTMENTS = (Object.keys(DEPARTMENT_NAMES) as DepartmentCode[]).map((code) => ({

@@ -12,7 +12,7 @@ import {
   type SessionDepartment,
 } from "@/lib/sessionRsvp";
 
-const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil", "Dispatch"];
+const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil", "Dispatch", "AMR"];
 const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
 const VALID_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
 
@@ -51,6 +51,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const hasDispatcherRole = dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId);
     if (!hasDispatcherRole) {
       return NextResponse.json({ error: "Le rôle Dispatcher est requis pour choisir Dispatch." }, { status: 403 });
+    }
+  }
+
+  if (body.status === "present" && body.role === "AMR") {
+    const amrRoleId = process.env.AMR_ROLE_ID;
+    const hasAmrRole = amrRoleId && session.roles.some((r) => r.id === amrRoleId);
+    if (!hasAmrRole) {
+      return NextResponse.json({ error: "Le rôle AMR est requis pour choisir AMR." }, { status: 403 });
     }
   }
 
