@@ -1,18 +1,14 @@
 import { getRedis } from "./redis";
+import { DISPATCH_STATUS_IDS, DISPATCH_STATUS_META, type DispatchStatusId } from "./dispatchStatus";
 
 const KEY = "patrol:units";
 
-export type PatrolDepartment = "LAPD" | "DISPATCH" | "CHP";
-export type PatrolStatus = "service" | "busy" | "offline";
+export type PatrolDepartment = "LAPD" | "LASD" | "CHP" | "DISPATCH" | "AMR";
+export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "LASD", "CHP", "DISPATCH", "AMR"];
 
-export const PATROL_DEPARTMENTS: PatrolDepartment[] = ["LAPD", "DISPATCH", "CHP"];
-export const PATROL_STATUSES: PatrolStatus[] = ["service", "busy", "offline"];
-
-export const PATROL_STATUS_META: Record<PatrolStatus, { label: string }> = {
-  service: { label: "En service" },
-  busy: { label: "CODE 7" },
-  offline: { label: "Hors service" },
-};
+export type PatrolStatus = DispatchStatusId;
+export const PATROL_STATUSES = DISPATCH_STATUS_IDS;
+export const PATROL_STATUS_META = DISPATCH_STATUS_META;
 
 export type PatrolUnit = {
   id: string;
@@ -27,6 +23,10 @@ export type PatrolUnit = {
   status: PatrolStatus;
   updatedAt: string;
   updatedBy: string;
+  /** Note libre du dispatcher (ex: contexte de l'intervention en cours) — éditée depuis /dispatcher. */
+  note?: string;
+  noteUpdatedAt?: string;
+  noteUpdatedBy?: string;
 };
 
 export async function getPatrolUnits(): Promise<PatrolUnit[]> {

@@ -56,6 +56,9 @@ export async function POST(request: Request) {
       ...existing,
       status: PATROL_STATUSES.includes(status) ? status : existing.status,
       sector: typeof body?.sector === "string" ? body.sector.trim() : existing.sector,
+      note: typeof body?.note === "string" ? body.note.slice(0, 500) : existing.note,
+      noteUpdatedAt: typeof body?.note === "string" ? new Date().toISOString() : existing.noteUpdatedAt,
+      noteUpdatedBy: typeof body?.note === "string" ? session!.displayName : existing.noteUpdatedBy,
       updatedAt: new Date().toISOString(),
       updatedBy: session!.displayName,
     });
@@ -86,6 +89,9 @@ export async function POST(request: Request) {
     members,
     sector: typeof body?.sector === "string" ? body.sector.trim() : "",
     status,
+    note: typeof body?.note === "string" ? body.note.slice(0, 500) : existing?.note,
+    noteUpdatedAt: typeof body?.note === "string" ? new Date().toISOString() : existing?.noteUpdatedAt,
+    noteUpdatedBy: typeof body?.note === "string" ? session!.displayName : existing?.noteUpdatedBy,
     updatedAt: new Date().toISOString(),
     updatedBy: session!.displayName,
   });
