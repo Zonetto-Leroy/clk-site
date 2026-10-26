@@ -273,6 +273,28 @@ export async function fetchStaffMembers(): Promise<StaffMember[]> {
   return fetchMembersByRoleId(staffRoleId);
 }
 
+/** Rôle Discord « STAFF CLK » (celui qui donne aussi l'accès au menu clk-admin en jeu). */
+export const STAFF_CLK_ROLE_ID = "1550835270738387084";
+
+/**
+ * Équipe affichée publiquement (écran de chargement FiveM) : membres ayant le rôle staff du site
+ * (STAFF_ROLE_ID) ou le rôle STAFF CLK. Les pages Staff du site gardent fetchStaffMembers.
+ */
+export async function fetchPublicStaffMembers(): Promise<StaffMember[]> {
+  const roleIds = [process.env.STAFF_ROLE_ID, STAFF_CLK_ROLE_ID].filter((id): id is string => Boolean(id));
+  const guildId = requireEnv("DISCORD_GUILD_ID");
+  const members = await fetchRawMembers();
+
+  return members
+    .filter((m) => !m.user.bot && m.roles.some((r) => roleIds.includes(r)))
+    .map((m) => ({
+      id: m.user.id,
+      displayName: m.nick || m.user.global_name || m.user.username,
+      avatarUrl: memberAvatarUrl(guildId, m),
+      roleIds: m.roles,
+    }));
+}
+
 export type LeoRosterMember = {
   id: string;
   displayName: string;

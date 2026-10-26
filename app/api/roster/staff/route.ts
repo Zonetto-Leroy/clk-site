@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { fetchGuildRoles, fetchStaffMembers, computeTopRole, roleColorToHex } from "@/lib/discord";
+import { fetchGuildRoles, fetchPublicStaffMembers, computeTopRole, roleColorToHex } from "@/lib/discord";
 
 export const revalidate = 300;
 
@@ -10,11 +10,11 @@ const PERSONAL_ROLE_NAMES = ["drixize"];
 
 /**
  * Endpoint public (sans authentification) : hierarchie de l'equipe CLK, groupee par
- * grade comme sur /roster, mais filtree aux membres possedant STAFF_ROLE_ID.
+ * grade comme sur /roster, mais filtree aux membres possedant STAFF_ROLE_ID ou le role STAFF CLK.
  * Consomme par l'ecran de chargement FiveM (qui ne peut pas embarquer le token du bot).
  */
 export async function GET() {
-  const [staffMembers, guildRoles] = await Promise.all([fetchStaffMembers(), fetchGuildRoles()]);
+  const [staffMembers, guildRoles] = await Promise.all([fetchPublicStaffMembers(), fetchGuildRoles()]);
   const groupingRoles = guildRoles.filter((r) => !PERSONAL_ROLE_NAMES.includes(r.name.toLowerCase()));
 
   const staff = staffMembers
