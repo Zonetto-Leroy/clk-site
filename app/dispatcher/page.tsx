@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession, isStaff, isDispatcher } from "@/lib/auth";
 import { getPatrolUnits } from "@/lib/patrolUnits";
 import { getAssignments } from "@/lib/dispatchAssignments";
+import { getCalls } from "@/lib/dispatchCalls";
 import { fetchLeoRoster } from "@/lib/discord";
 import DispatcherConsole from "./DispatcherConsole";
 
@@ -18,7 +19,12 @@ export default async function DispatcherPage() {
     );
   }
 
-  const [units, assignments, leoRoster] = await Promise.all([getPatrolUnits(), getAssignments(), fetchLeoRoster()]);
+  const [units, assignments, calls, leoRoster] = await Promise.all([
+    getPatrolUnits(),
+    getAssignments(),
+    getCalls(),
+    fetchLeoRoster(),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-6">
@@ -32,7 +38,7 @@ export default async function DispatcherPage() {
         </p>
       </div>
 
-      <DispatcherConsole initialUnits={units} initialAssignments={assignments} leoRoster={leoRoster} />
+      <DispatcherConsole initialUnits={units} initialAssignments={assignments} initialCalls={calls} leoRoster={leoRoster} />
     </div>
   );
 }

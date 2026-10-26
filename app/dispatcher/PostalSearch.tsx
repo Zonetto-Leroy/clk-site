@@ -10,13 +10,19 @@ export default function PostalSearch({
   units,
   livePlayers,
   onAssign,
+  initialPostal,
 }: {
   units: PatrolUnit[];
   livePlayers: LivePlayer[];
   onAssign: (unitId: string, postal: string) => void;
+  /** Postal pré-rempli (ex: depuis "Choisir une unité" sur un appel). Monter ce composant avec
+   * une `key` différente à chaque pré-remplissage pour qu'il soit repris en compte. */
+  initialPostal?: string;
 }) {
-  const [query, setQuery] = useState("");
-  const [activePostal, setActivePostal] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialPostal ?? "");
+  const [activePostal, setActivePostal] = useState<string | null>(
+    initialPostal && isValidPostalFormat(initialPostal) ? initialPostal : null
+  );
 
   const suggestions = query && !activePostal ? searchPostals(query) : [];
   const target = activePostal ? decodePostal(activePostal) : null;

@@ -4,9 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import type { LeoRosterMember } from "@/lib/discord";
 import type { PatrolUnit, PatrolStatus } from "@/lib/patrolUnits";
 import type { Assignment } from "@/lib/dispatchAssignments";
+import type { Call911 } from "@/lib/dispatchCalls";
+import { encodePostal } from "@/lib/postalGrid";
 import DispatcherMap from "./DispatcherMap";
 import UnitCardList from "./UnitCardList";
 import PostalSearch from "./PostalSearch";
+import CallsPanel from "./CallsPanel";
 
 export type LivePlayer = {
   discordId: string;
@@ -47,19 +50,23 @@ async function patchUnit(id: string, patch: { status?: PatrolStatus; note?: stri
 export default function DispatcherConsole({
   initialUnits,
   initialAssignments,
+  initialCalls,
   leoRoster,
 }: {
   initialUnits: PatrolUnit[];
   initialAssignments: Assignment[];
+  initialCalls: Call911[];
   leoRoster: LeoRosterMember[];
 }) {
   const [units, setUnits] = useState(initialUnits);
   const [assignments, setAssignments] = useState(initialAssignments);
+  const [calls, setCalls] = useState(initialCalls);
   const [livePlayers, setLivePlayers] = useState<LivePlayer[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [degraded, setDegraded] = useState(false);
   const [nowTick, setNowTick] = useState(0);
+  const [prefill, setPrefill] = useState<{ postal: string; nonce: number } | null>(null);
 
   const savingUnitIds = useRef(new Set<string>());
   const lastSeenRef = useRef(new Map<string, LivePlayer>());
@@ -130,7 +137,11 @@ export default function DispatcherConsole({
   useEffect(() => {
     const t = setInterval(async () => {
       try {
-        const [unitsRes, assignRes] = await Promise.all([fetch("/api/patrol-units"), fetch("/api/dispatcher/assign")]);
+        const [unitsRes, assignRes, callsRes] = await Promise.all([
+          fetch("/api/patrol-units"),
+          fetch("/api/dispatcher/assign"),
+          fetch("/api/dispatcher/calls"),
+        ]);
         if (unitsRes.ok) {
           const data = await unitsRes.json();
           setUnits((current) => {
@@ -141,6 +152,10 @@ export default function DispatcherConsole({
         if (assignRes.ok) {
           const data = await assignRes.json();
           setAssignments(data.assignments as Assignment[]);
+        }
+        if (callsRes.ok) {
+          const data = await callsRes.json();
+          setCalls(data.calls as Call911[]);
         }
       } catch {
         // réseau ponctuellement indisponible : on retente au prochain cycle
@@ -185,6 +200,29 @@ export default function DispatcherConsole({
     await fetch(`/api/dispatcher/assign?unitId=${encodeURIComponent(unitId)}`, { method: "DELETE" });
   }
 
+  async function patchCall(id: string, body: Record<string, unknown>) {
+    const res = await fetch("/api/dispatcher/calls", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...body }),
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    setCalls((list) => list.map((c) => (c.id === id ? (data.call as Call911) : c)));
+  }
+
+  function relayCallTo(callId: string, unitId: string | null) {
+    patchCall(callId, { action: "relay", unitId });
+  }
+
+  function closeCallById(callId: string) {
+    patchCall(callId, { action: "close" });
+  }
+
+  function chooseUnitForCall(call: Call911) {
+    setPrefill({ postal: encodePostal(call.x, call.y), nonce: Date.now() });
+  }
+
   const feedAgeMs = generatedAt && nowTick ? nowTick - new Date(generatedAt).getTime() : null;
   const feedDown = generatedAt === null || (feedAgeMs !== null && feedAgeMs > FEED_DOWN_AFTER_MS);
 
@@ -212,6 +250,15 @@ export default function DispatcherConsole({
         </div>
 
         <div className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto lg:col-span-1">
+          <CallsPanel
+            calls={calls}
+            units={units}
+            livePlayers={livePlayers}
+            onRelay={relayCallTo}
+            onClose={closeCallById}
+            onChooseUnit={chooseUnitForCall}
+          />
+
           <UnitCardList
             units={units}
             livePlayers={livePlayers}
@@ -224,7 +271,13 @@ export default function DispatcherConsole({
             onClearAssignment={clearUnitAssignment}
           />
 
-          <PostalSearch units={units} livePlayers={livePlayers} onAssign={assignUnit} />
+          <PostalSearch
+            key={prefill?.nonce ?? "default"}
+            units={units}
+            livePlayers={livePlayers}
+            onAssign={assignUnit}
+            initialPostal={prefill?.postal}
+          />
         </div>
       </div>
     </div>
