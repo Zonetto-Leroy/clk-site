@@ -8,6 +8,8 @@ const REGIONS: { value: SessionRegion; label: string; hint: string }[] = [
   { value: "Nord", label: "Nord", hint: "LASD + CHP" },
 ];
 
+const TYPE_PRESETS = ["Patrouille", "Académie", "Événement"];
+
 export type SessionFormValues = {
   title: string;
   /** Format ISO ("AAAA-MM-JJ"), tel qu'attendu par un <input type="date">. */
@@ -108,6 +110,26 @@ export default function SessionFormFields({
             placeholder="Ex: Patrouille, Formation, Événement…"
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-foreground-muted focus:border-clk-danger/60"
           />
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {TYPE_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => onChange({ type: preset })}
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                  values.type === preset
+                    ? "border-clk-danger/60 bg-clk-danger/10 text-clk-danger"
+                    : "border-border text-foreground-muted hover:text-foreground"
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-foreground-muted">
+            Choisir « Académie » fait apparaître la session dans l&apos;onglet Académie (vote
+            Formateur/Assistant/Participant) au lieu des Sessions RP.
+          </p>
         </label>
       </div>
 
