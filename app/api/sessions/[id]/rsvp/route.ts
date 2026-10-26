@@ -12,7 +12,16 @@ import {
   type SessionDepartment,
 } from "@/lib/sessionRsvp";
 
-const VALID_ROLES: SessionRole[] = ["LEO", "Pompier", "Civil", "Dispatch", "AMR"];
+const VALID_ROLES: SessionRole[] = [
+  "LEO",
+  "Pompier",
+  "Civil",
+  "Dispatch",
+  "AMR",
+  "Formateur",
+  "Assistant",
+  "Participant",
+];
 const VALID_REGIONS: SessionRegion[] = ["Nord", "Sud"];
 const VALID_DEPARTMENTS: SessionDepartment[] = ["LAPD", "LASD", "CHP"];
 
@@ -59,6 +68,29 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const hasAmrRole = amrRoleId && session.roles.some((r) => r.id === amrRoleId);
     if (!hasAmrRole) {
       return NextResponse.json({ error: "Le rôle AMR est requis pour choisir AMR." }, { status: 403 });
+    }
+  }
+
+  // Académie : Formateur requiert LEO Supervisor ou FTO ; Assistant élargit à tout LEO confirmé
+  // (Supervisor/FTO inclus) mais exclut les Probationary LEO. Participant reste ouvert à tout
+  // membre vérifié, comme Civil pour les sessions RP (déjà garanti par isVerifiedMember ci-dessus).
+  if (body.status === "present" && (body.role === "Formateur" || body.role === "Assistant")) {
+    const supervisorId = process.env.LEO_SUPERVISOR_ROLE_ID;
+    const ftoId = process.env.FTO_ROLE_ID;
+    const leoId = process.env.LEO_ROLE_ID;
+    const hasSupervisorOrFto = session.roles.some((r) => r.id === supervisorId || r.id === ftoId);
+    const hasConfirmedLeo = hasSupervisorOrFto || session.roles.some((r) => r.id === leoId);
+    const authorized = body.role === "Formateur" ? hasSupervisorOrFto : hasConfirmedLeo;
+    if (!authorized) {
+      return NextResponse.json(
+        {
+          error:
+            body.role === "Formateur"
+              ? "Le rôle LEO Supervisor ou FTO est requis pour choisir Formateur."
+              : "Le rôle LEO est requis pour choisir Assistant.",
+        },
+        { status: 403 }
+      );
     }
   }
 

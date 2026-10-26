@@ -1,5 +1,20 @@
 [
   {
+    "hash": "dd2b00b",
+    "date": "2026-10-26",
+    "message": "Ajoute le logo AMR sur le site"
+  },
+  {
+    "hash": "2957ecc",
+    "date": "2026-10-26",
+    "message": "Ajoute AMR comme département/rôle whitelist (sessions + candidature)"
+  },
+  {
+    "hash": "fbcc7d0",
+    "date": "2026-10-18",
+    "message": "Fait passer le redemarrage distant du bot par Redis, plus par HTTP direct"
+  },
+  {
     "hash": "7254d87",
     "date": "2026-10-18",
     "message": "Ajoute Bot Discord au menu lateral staff"
@@ -83,20 +98,5 @@
     "hash": "c79aac8",
     "date": "2026-09-05",
     "message": "Retire le statut Intervention, renomme Occupe en CODE 7"
-  },
-  {
-    "hash": "4697dfc",
-    "date": "2026-09-05",
-    "message": "Ameliore l'affichage des membres et remplace LASD par DISPATCH"
-  },
-  {
-    "hash": "b777a9a",
-    "date": "2026-09-05",
-    "message": "Ameliore la lisibilite du selecteur de membres (avatar, nom entier, grade en dessous)"
-  },
-  {
-    "hash": "e38fde5",
-    "date": "2026-09-05",
-    "message": "Corrige le crash 500 sur /patrouilles avec les anciennes unites (texte libre)"
   }
 ]

@@ -2,7 +2,7 @@ import { getRedis } from "./redis";
 
 const KEY_PREFIX = "session:rsvp:";
 
-export type SessionRole = "LEO" | "Pompier" | "Civil" | "Dispatch" | "AMR";
+export type SessionRole = "LEO" | "Pompier" | "Civil" | "Dispatch" | "AMR" | "Formateur" | "Assistant" | "Participant";
 export type SessionRegion = "Nord" | "Sud";
 export type SessionDepartment = "LAPD" | "LASD" | "CHP";
 export type RsvpStatus = "present" | "absent";

@@ -21,6 +21,12 @@ export type SiteSession = {
   createdBy: string;
 };
 
+/** Le type de session est un champ texte libre renseigné par le staff ; on tolère casse et accents. */
+export function isAcademySession(type: string): boolean {
+  const normalized = type.trim().toLowerCase().replace(/[eé]/g, "e");
+  return normalized === "academie";
+}
+
 /** Anciennes sessions en base sans `secteurs` (créées avant cette fonctionnalité). */
 function normalize(session: SiteSession): SiteSession {
   return { ...session, secteurs: Array.isArray(session.secteurs) ? session.secteurs : [] };

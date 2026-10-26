@@ -274,7 +274,7 @@ export default async function Home() {
               Départements
             </h2>
             <p className="mt-2 text-sm text-foreground-muted">
-              Cinq départements jouables, entre forces de l&apos;ordre, secours et coordination.
+              Six départements jouables, entre forces de l&apos;ordre, secours et coordination.
             </p>
           </div>
 
