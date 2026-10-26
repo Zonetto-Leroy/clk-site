@@ -20,11 +20,16 @@ export async function GET() {
   const staff = staffMembers
     .map((m) => ({
       displayName: m.displayName,
+      avatarUrl: m.avatarUrl,
       topRole: computeTopRole(m.roleIds, groupingRoles),
     }))
     .sort((a, b) => (b.topRole?.position ?? -1) - (a.topRole?.position ?? -1));
 
-  const groupsMap = new Map<string, { name: string; color: string; members: string[] }>();
+  // members : noms seuls (anciens ecrans de chargement) ; profiles : nom + photo Discord (carrousel)
+  const groupsMap = new Map<
+    string,
+    { name: string; color: string; members: string[]; profiles: { name: string; avatar: string | null }[] }
+  >();
   for (const member of staff) {
     const key = member.topRole?.id ?? "none";
     if (!groupsMap.has(key)) {
@@ -32,12 +37,20 @@ export async function GET() {
         name: member.topRole?.name ?? "Équipe CLK",
         color: member.topRole ? roleColorToHex(member.topRole.color) : "#99a1af",
         members: [],
+        profiles: [],
       });
     }
-    groupsMap.get(key)!.members.push(member.displayName);
+    const group = groupsMap.get(key)!;
+    group.members.push(member.displayName);
+    group.profiles.push({ name: member.displayName, avatar: largeAvatar(member.avatarUrl) });
   }
 
   return NextResponse.json({ groups: Array.from(groupsMap.values()) }, { headers: corsHeaders() });
+}
+
+// Photo affichee en grand sur l'ecran de chargement : 256 px au lieu des 64 px du site
+function largeAvatar(url: string | null): string | null {
+  return url ? url.replace(/([?&])size=\d+/, "$1size=256") : null;
 }
 
 function corsHeaders() {
