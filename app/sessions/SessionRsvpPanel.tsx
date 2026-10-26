@@ -23,7 +23,7 @@ const ROLES: { value: SessionRole; label: string; icon: typeof ShieldCheck; logo
   { value: "LEO", label: "LEO", icon: ShieldCheck },
   { value: "Pompier", label: "Pompier", icon: Flame, logo: "/logo-lafd.png" },
   { value: "Dispatch", label: "Dispatch", icon: Headset, logo: "/logo-dispatch.png" },
-  { value: "AMR", label: "AMR", icon: HeartPulse },
+  { value: "AMR", label: "AMR", icon: HeartPulse, logo: "/logo-amr.png" },
   { value: "Civil", label: "Civil", icon: User },
 ];
 
@@ -168,6 +168,7 @@ export default function SessionRsvpPanel({
       key: "AMR",
       label: "AMR",
       icon: HeartPulse,
+      logo: "/logo-amr.png",
       members: present.filter((r) => r.role === "AMR"),
     },
     { key: "Civil", label: "Civil", icon: User, members: present.filter((r) => r.role === "Civil") },

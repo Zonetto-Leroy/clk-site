@@ -10,6 +10,7 @@ import {
   Siren,
   Flame,
   Headset,
+  HeartPulse,
   Download,
   type LucideIcon,
 } from "lucide-react";
@@ -73,6 +74,14 @@ const DEPARTMENTS: Department[] = [
     category: "Secours",
     icon: Flame,
     logo: "/logo-lafd.png",
+  },
+  {
+    name: "AMR",
+    full: "American Medical Response",
+    desc: "Transport sanitaire et prise en charge médicale d'urgence sur l'ensemble du comté.",
+    category: "Secours",
+    icon: HeartPulse,
+    logo: "/logo-amr.png",
   },
   {
     name: "DISPATCH",
