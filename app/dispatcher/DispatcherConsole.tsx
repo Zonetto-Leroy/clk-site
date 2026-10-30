@@ -32,10 +32,15 @@ export type LivePlayer = {
 
 type ApiPlayer = Omit<LivePlayer, "lastSeenAt" | "stale">;
 
-const STALE_AFTER_MS = 6000;
-const FEED_DOWN_AFTER_MS = 8000;
-const POSITIONS_POLL_MS = 1000;
-const UNITS_POLL_MS = 4000;
+// Incident du 2026-10-30 : le quota gratuit Upstash (500 000 requêtes/mois, partagé par tout
+// le site) a été épuisé par un sondage trop fréquent côté serveur de jeu + navigateur. Les
+// intervalles ci-dessous sont volontairement plus prudents qu'au départ — gardés alignés sur
+// Config.PushIntervalMs/PollCallsIntervalMs de clk-dispatch (inutile de sonder plus vite que la
+// source ne se met à jour).
+const STALE_AFTER_MS = 9000;
+const FEED_DOWN_AFTER_MS = 12000;
+const POSITIONS_POLL_MS = 3000;
+const UNITS_POLL_MS = 6000;
 const FAILURE_SLOWDOWN_THRESHOLD = 5;
 const SLOW_POLL_MS = 5000;
 
