@@ -1,27 +1,47 @@
-import { getSession, isStaff } from "@/lib/auth";
+import type { Metadata } from "next";
 import { fetchLeoRoster } from "@/lib/discord";
+import { getAssignments } from "@/lib/dispatchAssignments";
+import { getCalls } from "@/lib/dispatchCalls";
+import { getMdtSession, isMdtSessionCurrent } from "@/lib/mdtAuth";
 import { getPatrolUnits } from "@/lib/patrolUnits";
-import PatrolBoard from "./PatrolBoard";
+import MdtTerminal from "./MdtTerminal";
+import TerminalLogin from "./TerminalLogin";
 
-export default async function PatrolPage() {
-  const [session, units, leoRoster] = await Promise.all([getSession(), getPatrolUnits(), fetchLeoRoster()]);
+export const metadata: Metadata = {
+  title: "Terminal MDT · California Law Keepers",
+};
 
-  const dispatcherRoleId = process.env.DISPATCHER_ROLE_ID;
-  const hasDispatcherRole = Boolean(
-    session && dispatcherRoleId && session.roles.some((r) => r.id === dispatcherRoleId)
-  );
-  const canEdit = hasDispatcherRole || isStaff(session);
+/**
+ * Terminal MDT/CAD du dispatch (remplace l'ancien tableau public des patrouilles et la console
+ * /dispatcher). Connexion par matricule + mot de passe, créés sur Discord avec /dispatch-account.
+ */
+export default async function PatrolTerminalPage() {
+  const session = await getMdtSession();
+  // Compte révoqué ou mot de passe réinitialisé depuis la connexion : retour à l'écran de connexion.
+  if (!session || !(await isMdtSessionCurrent(session))) {
+    return <TerminalLogin expired={Boolean(session)} />;
+  }
+
+  const [units, assignments, calls, leoRoster] = await Promise.all([
+    getPatrolUnits(),
+    getAssignments(),
+    getCalls(),
+    fetchLeoRoster(),
+  ]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <div className="mb-10 text-center">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Unités de patrouille</h1>
-        <p className="mx-auto mt-3 max-w-xl text-foreground-muted">
-          Suivi en direct des unités LAPD, Dispatch et CHP en service sur le serveur.
-        </p>
-      </div>
-
-      <PatrolBoard initialUnits={units} canEdit={canEdit} leoRoster={leoRoster} />
-    </div>
+    <MdtTerminal
+      operator={{
+        discordId: session.discordId,
+        matricule: session.matricule,
+        displayName: session.displayName,
+        rank: session.topRole?.name ?? null,
+        access: session.access,
+      }}
+      initialUnits={units}
+      initialAssignments={assignments}
+      initialCalls={calls}
+      leoRoster={leoRoster}
+    />
   );
 }

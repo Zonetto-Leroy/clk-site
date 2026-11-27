@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { PatrolUnit } from "@/lib/patrolUnits";
 import { PATROL_STATUS_META } from "@/lib/patrolUnits";
 import { decodePostal, distance, isValidPostalFormat, searchPostals } from "@/lib/postalGrid";
-import type { LivePlayer } from "./DispatcherConsole";
+import type { LivePlayer } from "@/lib/livePlayer";
 
 export default function PostalSearch({
   units,
@@ -70,7 +70,7 @@ export default function PostalSearch({
           }}
           placeholder="ex : B27"
           maxLength={3}
-          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-sm outline-none placeholder:text-foreground-muted focus:border-clk-primary/40"
+          className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-sm outline-none placeholder:text-foreground-muted focus:border-clk-accent/40"
         />
         {query && (
           <button type="button" onClick={clear} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-foreground-muted hover:text-foreground">

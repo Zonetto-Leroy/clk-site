@@ -1,6 +1,6 @@
 import { worldToSvg } from "@/lib/mapProjection";
 import { DISPATCH_STATUS_META, type DispatchStatusId } from "@/lib/dispatchStatus";
-import type { LivePlayer } from "./DispatcherConsole";
+import type { LivePlayer } from "@/lib/livePlayer";
 
 export default function UnitMarker({
   player,

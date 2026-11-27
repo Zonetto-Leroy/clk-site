@@ -86,6 +86,11 @@ export function isDispatcher(session: Session | null): boolean {
   return hasAnyRole(session, DISPATCH_ROLE_ENV_VARS);
 }
 
+/** Ambulancier AMR (rôle AMR_ROLE_ID) : agent de terrain au même titre qu'un LEO sur le terminal. */
+export function isAmr(session: Session | null): boolean {
+  return hasAnyRole(session, ["AMR_ROLE_ID"]);
+}
+
 export type Department = "DISPATCH" | "LEO";
 
 /** Services que ce membre peut choisir dans l'appli — déduits de ses vrais rôles Discord,

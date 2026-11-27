@@ -30,9 +30,10 @@ export const ZONE_RECTS: Record<string, ZoneRect> = {
   Compton: { x: 660, y: 1260, width: 300, height: 180 },
 };
 
+// Couleurs pensées pour le fond sombre du terminal MDT (seul endroit où la carte est affichée).
 export const ZONE_GROUP_COLOR: Record<SectorGroup, string> = {
-  Sud: "#0a1f44",
-  Nord: "#1f8a70",
+  Sud: "#5b8def",
+  Nord: "#3fcf8e",
 };
 
 export const ZONES = PATROL_SECTORS.map((s) => ({ ...s, rect: ZONE_RECTS[s.name] })).filter(

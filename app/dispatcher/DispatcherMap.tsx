@@ -5,7 +5,7 @@ import { MAP_VIEWBOX } from "@/lib/mapProjection";
 import type { PatrolUnit } from "@/lib/patrolUnits";
 import ZoneLayer from "./ZoneLayer";
 import UnitMarker from "./UnitMarker";
-import type { LivePlayer } from "./DispatcherConsole";
+import type { LivePlayer } from "@/lib/livePlayer";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
@@ -16,12 +16,15 @@ export default function DispatcherMap({
   selectedId,
   onSelect,
   feedDown,
+  heightClass = "h-[70vh]",
 }: {
   units: PatrolUnit[];
   livePlayers: LivePlayer[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   feedDown: boolean;
+  /** Hauteur de la carte (classe Tailwind), pour l'insérer dans un panneau du terminal. */
+  heightClass?: string;
 }) {
   const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -86,7 +89,7 @@ export default function DispatcherMap({
 
       <svg
         viewBox={`0 0 ${MAP_VIEWBOX.width} ${MAP_VIEWBOX.height}`}
-        className={`h-[70vh] w-full ${feedDown ? "grayscale" : ""}`}
+        className={`${heightClass} w-full ${feedDown ? "grayscale" : ""}`}
         onWheel={onWheel}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}

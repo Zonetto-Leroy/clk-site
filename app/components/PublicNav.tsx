@@ -32,7 +32,7 @@ function buildCategories(isStaffMember: boolean): NavCategory[] {
       label: "Jeu",
       items: [
         { href: "/sessions", label: "Sessions", icon: Calendar },
-        { href: "/patrouilles", label: "Patrouilles", icon: Car },
+        { href: "/patrouilles", label: "Terminal MDT", icon: Car },
         { href: "/status", label: "Status FiveM", icon: Radio },
       ],
     },

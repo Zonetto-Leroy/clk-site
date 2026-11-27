@@ -1,13 +1,7 @@
 import { NextResponse } from "next/server";
-import {
-  computeTopRole,
-  discordAvatarUrl,
-  fetchGuildMemberByBotToken,
-  fetchGuildRoles,
-  roleColorToHex,
-} from "@/lib/discord";
-import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS, type SessionRole } from "@/lib/auth";
+import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS } from "@/lib/auth";
 import { verifyPassword } from "@/lib/accounts";
+import { buildSessionFromGuild } from "@/lib/discordSession";
 
 /**
  * Connexion par email/mot de passe — alternative a l'OAuth Discord pour un compte deja
@@ -32,39 +26,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Vérifie ton adresse email avant de te connecter (lien envoyé à l'inscription)." }, { status: 403 });
   }
 
-  const member = await fetchGuildMemberByBotToken(account.discordId);
-  if (!member) {
+  const session = await buildSessionFromGuild(account.discordId);
+  if (!session) {
     return NextResponse.json({ error: "Tu ne fais plus partie du serveur Discord CLK." }, { status: 403 });
   }
 
-  let roles: SessionRole[] = [];
-  let topRole: SessionRole | null = null;
+  const token = await createSessionToken(session);
 
-  if (member.roleIds.length) {
-    const guildRoles = await fetchGuildRoles();
-    const roleById = new Map(guildRoles.map((r) => [r.id, r]));
-
-    roles = member.roleIds
-      .map((id) => roleById.get(id))
-      .filter((r): r is NonNullable<typeof r> => Boolean(r) && !r!.managed)
-      .sort((a, b) => b.position - a.position)
-      .map((r) => ({ id: r.id, name: r.name, color: roleColorToHex(r.color), position: r.position }));
-
-    const top = computeTopRole(member.roleIds, guildRoles);
-    topRole = top ? { id: top.id, name: top.name, color: roleColorToHex(top.color), position: top.position } : null;
-  }
-
-  const token = await createSessionToken({
-    discordId: account.discordId,
-    username: member.user.username,
-    displayName: member.nick || member.user.global_name || member.user.username,
-    avatarUrl: discordAvatarUrl(member.user),
-    isMember: true,
-    roles,
-    topRole,
-  });
-
-  const response = NextResponse.json({ token, displayName: member.nick || member.user.global_name || member.user.username });
+  const response = NextResponse.json({ token, displayName: session.displayName });
   response.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

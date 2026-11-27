@@ -15,9 +15,9 @@ export default function ZoneLayer() {
               height={zone.rect.height}
               rx={10}
               fill={color}
-              fillOpacity={0.07}
+              fillOpacity={0.08}
               stroke={color}
-              strokeOpacity={0.25}
+              strokeOpacity={0.45}
               strokeWidth={1.5}
             />
             <text
@@ -26,7 +26,7 @@ export default function ZoneLayer() {
               textAnchor="middle"
               dominantBaseline="middle"
               fill={color}
-              fillOpacity={0.55}
+              fillOpacity={0.75}
               fontSize={13}
               fontWeight={600}
               style={{ textTransform: "uppercase", letterSpacing: "0.04em", pointerEvents: "none" }}

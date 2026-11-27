@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { getSession, isStaff, isDispatcher } from "@/lib/auth";
+import { isAmr, isDispatcher, isLeo, isStaff } from "@/lib/auth";
+import { getActorSession } from "@/lib/mdtAuth";
 import { getPatrolUnits } from "@/lib/patrolUnits";
 import { getPositionsSnapshot } from "@/lib/dispatchPositions";
 import { encodePostal } from "@/lib/postalGrid";
 import { getRedis } from "@/lib/redis";
 
 export async function GET() {
-  const session = await getSession();
-  if (!(isDispatcher(session) || isStaff(session))) {
-    return NextResponse.json({ error: "Réservé aux dispatchers." }, { status: 403 });
+  const session = await getActorSession();
+  // Carte (AVL) visible par tout le terminal : dispatch, staff et agents.
+  if (!(isDispatcher(session) || isStaff(session) || isLeo(session) || isAmr(session))) {
+    return NextResponse.json({ error: "Réservé au terminal MDT." }, { status: 403 });
   }
   if (!getRedis()) {
     return NextResponse.json({ error: "Base indisponible (Redis manquant)" }, { status: 503 });
