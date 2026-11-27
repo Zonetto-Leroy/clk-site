@@ -150,7 +150,7 @@ export default function ReglementPage() {
       </div>
 
       <section className="mb-14">
-        <span className="inline-flex items-center rounded-full border border-clk-primary/40 bg-clk-primary/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-primary">
+        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
           Discord
         </span>
         <h2 className="mt-3 flex items-center gap-2 font-display text-xl font-semibold uppercase tracking-wide">

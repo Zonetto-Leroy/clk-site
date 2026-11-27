@@ -143,11 +143,11 @@ const QUICK_LINKS: QuickLink[] = [
 
 const CATEGORY_STYLES: Record<Department["category"], { badge: string; icon: string; iconBg: string; border: string; hoverBorder: string }> = {
   "Forces de l'ordre": {
-    badge: "bg-clk-primary/10 text-clk-primary",
-    icon: "text-clk-primary",
-    iconBg: "bg-clk-primary/10",
-    border: "border-t-clk-primary",
-    hoverBorder: "hover:border-clk-primary/60",
+    badge: "bg-clk-accent/10 text-clk-accent",
+    icon: "text-clk-accent",
+    iconBg: "bg-clk-accent/10",
+    border: "border-t-clk-accent",
+    hoverBorder: "hover:border-clk-accent/60",
   },
   Secours: {
     badge: "bg-clk-danger/10 text-clk-danger",
@@ -196,8 +196,8 @@ export default async function Home() {
               "group rounded-lg border border-border border-t-2 border-t-clk-gold bg-background-elevated p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-t-clk-gold hover:shadow-lg hover:shadow-clk-gold/5";
             const content = (
               <>
-                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-primary/10 transition-colors duration-200 group-hover:bg-clk-primary/15">
-                  <Icon className="h-7 w-7 text-clk-primary" strokeWidth={1.75} />
+                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-accent/10 transition-colors duration-200 group-hover:bg-clk-accent/15">
+                  <Icon className="h-7 w-7 text-clk-accent" strokeWidth={1.75} />
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-foreground-muted">{desc}</p>
@@ -219,7 +219,7 @@ export default async function Home() {
 
       {canSeeDesktopApp && (
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-clk-primary/30 bg-clk-primary px-8 py-14 text-center sm:px-16">
+        <div className="relative overflow-hidden rounded-2xl border border-clk-accent/30 bg-clk-primary px-8 py-14 text-center sm:px-16">
           <div
             className="pointer-events-none absolute inset-0 opacity-40"
             style={{

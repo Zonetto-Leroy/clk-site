@@ -161,7 +161,7 @@ export default function SessionsTabs({
                           {s.secteurs.map((secteur) => (
                             <span
                               key={secteur}
-                              className="rounded-full border border-clk-primary/30 bg-clk-primary/5 px-2.5 py-1 text-xs font-medium text-clk-primary"
+                              className="rounded-full border border-clk-accent/30 bg-clk-accent/5 px-2.5 py-1 text-xs font-medium text-clk-accent"
                             >
                               {secteur}
                             </span>

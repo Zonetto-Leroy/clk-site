@@ -35,7 +35,7 @@ function renderInline(text: string, ctx: MarkupContext, keyPrefix: string): Reac
       nodes.push(<strong key={`${keyPrefix}-${key++}`}>{boldText}</strong>);
     } else if (channelId !== undefined) {
       nodes.push(
-        <span key={`${keyPrefix}-${key++}`} className="font-medium text-clk-primary">
+        <span key={`${keyPrefix}-${key++}`} className="font-medium text-clk-accent">
           #{ctx.channelNameById.get(channelId) ?? "salon"}
         </span>
       );
@@ -52,7 +52,7 @@ function renderInline(text: string, ctx: MarkupContext, keyPrefix: string): Reac
       );
     } else if (userId !== undefined) {
       nodes.push(
-        <span key={`${keyPrefix}-${key++}`} className="font-medium text-clk-primary">
+        <span key={`${keyPrefix}-${key++}`} className="font-medium text-clk-accent">
           @{ctx.userNameById.get(userId) ?? "membre"}
         </span>
       );
@@ -68,7 +68,7 @@ function renderInline(text: string, ctx: MarkupContext, keyPrefix: string): Reac
       );
     } else if (everyone !== undefined) {
       nodes.push(
-        <span key={`${keyPrefix}-${key++}`} className="rounded bg-clk-primary/10 px-1 font-medium text-clk-primary">
+        <span key={`${keyPrefix}-${key++}`} className="rounded bg-clk-accent/10 px-1 font-medium text-clk-accent">
           {everyone}
         </span>
       );
@@ -92,7 +92,7 @@ export function renderDiscordContent(content: string, ctx: MarkupContext): React
         const body = isQuote ? line.replace(/^>\s?/, "") : line;
         const inline = renderInline(body, ctx, String(i));
         return isQuote ? (
-          <div key={i} className="border-l-2 border-clk-primary/30 pl-3 text-foreground-muted">
+          <div key={i} className="border-l-2 border-clk-accent/30 pl-3 text-foreground-muted">
             {inline}
           </div>
         ) : (

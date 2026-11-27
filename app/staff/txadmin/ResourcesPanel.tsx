@@ -118,7 +118,7 @@ export default function ResourcesPanel() {
                   <button
                     onClick={() => runAction("restart_res", res.name)}
                     disabled={pendingKey !== null}
-                    className="rounded-lg p-1.5 text-clk-primary hover:bg-clk-primary/10 disabled:opacity-40"
+                    className="rounded-lg p-1.5 text-clk-accent hover:bg-clk-accent/10 disabled:opacity-40"
                     aria-label={`Redémarrer ${res.name}`}
                     title="Redémarrer"
                   >

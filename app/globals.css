@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
+/* Thème sombre (nuit sur Los Angeles) : tout le site lit ces variables, aucune couleur de fond ou
+   de texte n'est écrite en dur dans les pages. Le terminal MDT (/patrouilles) a les siennes. */
 :root {
-  --background: #ffffff;
-  --background-elevated: #f3f4f6;
-  --foreground: #111827;
-  --foreground-muted: #5b6472;
-  --border: #e2e5ea;
+  color-scheme: dark; /* barres de défilement, champs et listes déroulantes natives en sombre */
 
-  /* Palette officielle CLK Guardian (reprise du bot Discord) */
-  --clk-primary: #0a1f44; /* bleu foncé — bandeau/nav, à l'image du bleu LA City */
-  --clk-danger: #d7263d; /* rouge — alertes/urgence, utilisé avec parcimonie */
-  --clk-success: #1f8a70; /* vert discret */
-  --clk-gold: #b8902f; /* laiton/insigne — nouvel accent, dividers et mise en avant */
+  --background: #0b1120;
+  --background-elevated: #131c2e;
+  --foreground: #e6ebf3;
+  --foreground-muted: #94a0b4;
+  --border: #243049;
+
+  /* Palette officielle CLK Guardian (reprise du bot Discord), éclaircie pour le fond sombre */
+  --clk-primary: #1d3b72; /* bleu LA City — fonds pleins : bandeau, boutons, avatars (texte blanc dessus) */
+  --clk-accent: #7aa2f7; /* bleu clair — le bleu CLK en texte, icônes et bordures sur fond sombre */
+  --clk-danger: #e5484d; /* rouge — alertes/urgence, utilisé avec parcimonie */
+  --clk-success: #2fb38a; /* vert discret */
+  --clk-gold: #c9a24a; /* laiton/insigne — dividers et mise en avant */
 }
 
 @theme inline {
@@ -21,6 +26,7 @@
   --color-foreground-muted: var(--foreground-muted);
   --color-border: var(--border);
   --color-clk-primary: var(--clk-primary);
+  --color-clk-accent: var(--clk-accent);
   --color-clk-danger: var(--clk-danger);
   --color-clk-success: var(--clk-success);
   --color-clk-gold: var(--clk-gold);

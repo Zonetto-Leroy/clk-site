@@ -23,7 +23,7 @@ export default async function StaffAnnoncesPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <div className="mb-10">
-        <span className="inline-flex items-center rounded-full border border-clk-primary/40 bg-clk-primary/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-primary">
+        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
           Équipe CLK
         </span>
         <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Annonces</h1>

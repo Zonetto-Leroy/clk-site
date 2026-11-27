@@ -99,7 +99,7 @@ export default async function StaffPage() {
             <div className="h-14 w-14 rounded-full bg-clk-primary" />
           )}
           <div>
-            <span className="inline-flex items-center rounded-full border border-clk-primary/40 bg-clk-primary/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-clk-primary">
+            <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-clk-accent">
               Équipe CLK
             </span>
             <h1 className="mt-2 font-display text-2xl font-semibold uppercase tracking-wide">

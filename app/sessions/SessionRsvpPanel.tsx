@@ -212,7 +212,7 @@ export default function SessionRsvpPanel({
                   onClick={() => submit("present", "LEO", value)}
                   disabled={submitting || full}
                   title={full ? `Places CHP limitées (${chpMax} max pour ${primaryCount} ${primary} inscrits)` : undefined}
-                  className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background-elevated py-3 text-sm font-medium transition-all duration-150 hover:border-clk-primary/60 hover:bg-clk-primary/5 disabled:opacity-50"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background-elevated py-3 text-sm font-medium transition-all duration-150 hover:border-clk-accent/60 hover:bg-clk-accent/5 disabled:opacity-50"
                 >
                   <ServiceIcon spec={meta} className="h-6 w-6" /> {meta.label}
                   {value === "CHP" && chpMax !== null && (

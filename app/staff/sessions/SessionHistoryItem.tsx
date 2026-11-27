@@ -66,7 +66,7 @@ export default function SessionHistoryItem({
 
   if (editing) {
     return (
-      <div className="clk-fade-in @container rounded-xl border border-clk-primary/40 bg-background-elevated p-4">
+      <div className="clk-fade-in @container rounded-xl border border-clk-accent/40 bg-background-elevated p-4">
         <SessionFormFields values={values} onChange={update} />
 
         {error && <p className="mt-2 text-xs text-clk-danger">{error}</p>}
@@ -95,7 +95,7 @@ export default function SessionHistoryItem({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background-elevated px-4 py-3.5 transition-colors duration-150 hover:border-clk-primary/40">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background-elevated px-4 py-3.5 transition-colors duration-150 hover:border-clk-accent/40">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span
@@ -128,7 +128,7 @@ export default function SessionHistoryItem({
               onClick={() => setEditing(true)}
               aria-label={`Modifier la session ${session.title}`}
               title="Modifier la session"
-              className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-foreground-muted transition-colors duration-150 hover:bg-clk-primary/10 hover:text-clk-primary"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-foreground-muted transition-colors duration-150 hover:bg-clk-accent/10 hover:text-clk-accent"
             >
               <Pencil className="h-4 w-4" />
             </button>
