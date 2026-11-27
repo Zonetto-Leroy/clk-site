@@ -13,7 +13,6 @@ const SITE_URL = "https://clk-site.vercel.app";
 
 const COLOR_ONLINE = 0x1f8a70; // vert — clk-success
 const COLOR_OFFLINE = 0xd7263d; // rouge — clk-danger
-const COLOR_UNKNOWN = 0x5b6472; // gris neutre — foreground-muted
 
 const WHITELIST_LABELS: Record<string, string> = {
   disabled: "Désactivée",
@@ -86,10 +85,9 @@ export async function GET(request: Request) {
     if (fxStatus.online && fxStatus.playerNames.length > 0) {
       fields.push({ name: "Joueurs en ligne", value: formatPlayerNames(fxStatus.playerNames) });
     }
-  } else {
-    fields.push({ name: "Serveur FiveM", value: "⚪ Non configuré", inline: true });
-    color = COLOR_UNKNOWN;
   }
+  // Sans txAdmin (TXADMIN_* absents), pas de ligne "Serveur FiveM" : le statut du serveur est déjà
+  // affiché juste au-dessus dans #status par le bot CER, inutile d'afficher "Non configuré".
 
   const embed: DiscordEmbed = {
     title: `🌐 ${EMBED_TITLE}`,
