@@ -55,7 +55,7 @@ async function checkPassword(password: string, stored: string): Promise<boolean>
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-/** Matricule bloqué 15 min après 5 échecs (anti force brute). */
+/** Identifiant bloqué 15 min après 5 échecs (anti force brute). */
 export async function isMatriculeLocked(matricule: string): Promise<boolean> {
   const redis = getRedis();
   if (!redis) return false;
@@ -73,8 +73,8 @@ async function recordFailure(matricule: string) {
 /** Compte si le mot de passe est bon, sinon null (et l'échec est compté). */
 export async function verifyMdtCredentials(matricule: string, password: string): Promise<MdtAccount | null> {
   const account = await getMdtAccount(matricule);
-  // Matricule inconnu : on calcule quand même une empreinte, pour que le temps de réponse ne
-  // révèle pas quels matricules existent.
+  // Identifiant inconnu : on calcule quand même une empreinte, pour que le temps de réponse ne
+  // révèle pas quels identifiants existent.
   const ok = account ? await checkPassword(password, account.passwordHash) : (await checkPassword(password, DUMMY_HASH), false);
   if (!ok) {
     await recordFailure(matricule);

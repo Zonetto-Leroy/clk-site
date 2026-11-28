@@ -5,7 +5,7 @@ import type { Call911 } from "@/lib/dispatchCalls";
 import type { LivePlayer } from "@/lib/livePlayer";
 import { PATROL_STATUS_META, type PatrolUnit } from "@/lib/patrolUnits";
 import { encodePostal } from "@/lib/postalGrid";
-import { clock, nearestAvailableUnit, shortCallId, sinceShort } from "./mdtUtils";
+import { clock, nearestAvailableUnit, radioCallLabel, shortCallId, sinceShort } from "./mdtUtils";
 import Panel from "./MdtPanel";
 
 const NATURE: Record<Call911["service"], string> = { police: "POLICE", ambulance: "MÉDICAL" };
@@ -38,6 +38,7 @@ function CallDetail({
   const nearest = nearestAvailableUnit(call, units, livePlayers, isAvailable);
   const assigned = units.find((u) => u.id === call.relayedToUnitId);
   const postal = encodePostal(call.x, call.y);
+  const radio = radioCallLabel(call);
 
   return (
     <div className="border-t border-border bg-background/60 p-3 text-xs">
@@ -45,7 +46,14 @@ function CallDetail({
         <span className="text-base font-bold">#{shortCallId(call)} · {NATURE[call.service]}</span>
         <span style={{ color: STATE[call.status].color }}>{STATE[call.status].label}</span>
       </div>
-      <p className="mt-2 whitespace-pre-wrap rounded border border-border bg-background px-2 py-1.5 leading-relaxed">{call.message}</p>
+      {radio && (
+        <p className="mt-2 rounded border px-2 py-1.5 font-mono text-[0.7rem] font-semibold" style={{ borderColor: radio.color, color: radio.color }}>
+          📻 Appel vocal tRadio · {radio.text}
+        </p>
+      )}
+      {call.message && (
+        <p className="mt-2 whitespace-pre-wrap rounded border border-border bg-background px-2 py-1.5 leading-relaxed">{call.message}</p>
+      )}
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt className="text-foreground-muted">Lieu</dt>
         <dd>
@@ -58,7 +66,10 @@ function CallDetail({
           )}
         </dd>
         <dt className="text-foreground-muted">Appelant</dt>
-        <dd>{call.callerName}</dd>
+        <dd>
+          {call.callerName}
+          {call.callerNumber && <span className="ml-2 font-mono text-foreground-muted">{call.callerNumber}</span>}
+        </dd>
         <dt className="text-foreground-muted">Reçu</dt>
         <dd className="font-mono">{clock(new Date(call.createdAt).getTime())}</dd>
         {call.status === "relayed" && (
@@ -169,6 +180,7 @@ export default function MdtCallsPanel({
         {active.length === 0 && <p className="px-3 py-6 text-center font-mono text-xs text-foreground-muted">Aucun appel en cours.</p>}
         {active.map((call) => {
           const state = STATE[call.status];
+          const radio = radioCallLabel(call);
           const isSelected = call.id === selectedId;
           return (
             <div
@@ -183,11 +195,12 @@ export default function MdtCallsPanel({
                 <span className="font-bold">#{shortCallId(call)}</span>
                 <span className="text-foreground-muted">{clock(new Date(call.createdAt).getTime(), false)}</span>
                 <span className="font-semibold">{NATURE[call.service]}</span>
+                {radio && <span title={radio.text} style={{ color: radio.color }}>📻</span>}
                 <span className="ml-auto text-[0.65rem] font-semibold" style={{ color: state.color }}>
                   {state.label}
                 </span>
               </div>
-              <p className="mt-0.5 truncate">{call.message}</p>
+              <p className="mt-0.5 truncate">{call.message || (radio ? `Appel vocal · ${radio.text}` : "")}</p>
               <p className="mt-0.5 truncate font-mono text-[0.68rem] text-foreground-muted">
                 Postal {encodePostal(call.x, call.y)} · {call.callerName} · il y a {sinceShort(call.createdAt, now)}
               </p>
@@ -206,7 +219,7 @@ export default function MdtCallsPanel({
                 onClick={() => onSelect(call.id)}
                 className="mt-1 cursor-pointer truncate font-mono text-[0.68rem] text-foreground-muted hover:text-foreground"
               >
-                #{shortCallId(call)} · {NATURE[call.service]} · {call.message}
+                #{shortCallId(call)} · {NATURE[call.service]} · {call.message || "appel vocal tRadio"}
               </p>
             ))}
           </details>

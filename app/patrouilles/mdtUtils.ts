@@ -66,6 +66,27 @@ export function sinceShort(iso: string | undefined, now: number): string {
   return h < 24 ? `${h}h` : `${Math.floor(h / 24)}j`;
 }
 
+const RADIO_END_REASONS: Record<string, string> = {
+  caller_ended: "raccroché par l'appelant",
+  hangup: "raccroché par l'appelant",
+  dispatcher_ended: "terminé par le dispatch",
+  caller_no_answer: "l'appelant n'a pas répondu",
+  caller_offline: "appelant déconnecté",
+  queue_timeout: "sans réponse (5 min)",
+};
+
+/** État de l'appel vocal tRadio en clair, ou null pour un appel texte. */
+export function radioCallLabel(call: Call911): { text: string; color: string } | null {
+  const radio = call.radio;
+  if (call.source !== "tradio" || !radio) return null;
+  if (radio.status === "queued") {
+    return { text: radio.noDispatcher ? "EN LIGNE · aucun dispatcher sur tRadio" : "EN LIGNE · à décrocher sur tRadio", color: "#ff4d5e" };
+  }
+  if (radio.status === "accepted") return { text: `DÉCROCHÉ par ${radio.acceptedBy ?? "le dispatch"}`, color: "#3fcf8e" };
+  const reason = radio.endReason ? RADIO_END_REASONS[radio.endReason] ?? radio.endReason : "terminé";
+  return { text: radio.acceptedBy ? `Fin d'appel · ${reason}` : `NON DÉCROCHÉ · ${reason}`, color: "#7d8aa3" };
+}
+
 /** Joueur en ligne de chaque unité (le premier membre suivi par le flux AVL). */
 export function firstPlayerByUnit(livePlayers: LivePlayer[]): Map<string, LivePlayer> {
   const map = new Map<string, LivePlayer>();

@@ -3,7 +3,7 @@ import { isAmr, isDispatcher, isLeo, isStaff } from "@/lib/auth";
 import { getActorSession } from "@/lib/mdtAuth";
 import { getPatrolUnits } from "@/lib/patrolUnits";
 import { getAssignments, setAssignment, clearAssignment, type Assignment } from "@/lib/dispatchAssignments";
-import { isValidPostalFormat } from "@/lib/postalGrid";
+import { normalizePostal } from "@/lib/postalGrid";
 
 function canAccess(session: Awaited<ReturnType<typeof getActorSession>>): boolean {
   return isStaff(session) || isDispatcher(session);
@@ -29,8 +29,8 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const postal = typeof body?.postal === "string" ? body.postal.trim().toUpperCase() : "";
-  if (!isValidPostalFormat(postal)) {
+  const postal = typeof body?.postal === "string" ? normalizePostal(body.postal) : null;
+  if (!postal) {
     return NextResponse.json({ error: "Postal invalide." }, { status: 400 });
   }
 

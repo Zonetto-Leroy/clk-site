@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Volume2, VolumeX } from "lucide-react";
+import { LogOut, Radio, Volume2, VolumeX } from "lucide-react";
 import type { LeoRosterMember } from "@/lib/discord";
 import type { Assignment } from "@/lib/dispatchAssignments";
 import type { Call911 } from "@/lib/dispatchCalls";
@@ -41,6 +41,12 @@ const SLOW_POLL_MS = 5000;
 const MUTE_KEY = "clk-mdt-muted";
 
 const NATURE: Record<Call911["service"], string> = { police: "POLICE", ambulance: "MÉDICAL" };
+
+/** Panneau dispatch de tRadio (serverAddress de tRadio/config/config.lua) : on y décroche les appels vocaux. */
+const TRADIO_PANEL_URL = "http://217.145.72.102:25056/";
+
+/** Ce que le journal compare d'un état à l'autre : statut CAD et, pour tRadio, état de l'appel vocal. */
+const callState = (c: Call911) => ({ status: c.status, radio: c.radio?.status });
 const LEVEL_COLOR: Record<JournalLevel, string> = { info: "text-foreground", alert: "text-[#ff4d5e]", ok: "text-[#3fcf8e]", error: "text-[#ff6b78]" };
 
 const HELP = [
@@ -101,7 +107,7 @@ export default function MdtTerminal({
   const lastSeenRef = useRef(new Map<string, LivePlayer>());
   const snapshotRef = useRef({
     units: new Map(initialUnits.map((u) => [u.id, u])),
-    calls: new Map(initialCalls.map((c) => [c.id, c.status])),
+    calls: new Map(initialCalls.map((c) => [c.id, callState(c)])),
   });
   const journalIdRef = useRef(0);
   const mutedRef = useRef(false);
@@ -177,10 +183,19 @@ export default function MdtTerminal({
       for (const c of nextCalls) {
         const before = prev.calls.get(c.id);
         const ref = `#${shortCallId(c)}`;
+        const radio = c.source === "tradio" ? c.radio?.status : undefined;
         if (!before && c.status === "pending") {
           newCall = true;
-          entries.push({ text: `NOUVEL APPEL ${ref} · ${NATURE[c.service]} · Postal ${encodePostal(c.x, c.y)}`, level: "alert" });
-        } else if (before && before !== c.status) {
+          entries.push({
+            text: `NOUVEL APPEL ${ref} · ${NATURE[c.service]}${radio ? " · VOCAL tRadio" : ""} · Postal ${encodePostal(c.x, c.y)}`,
+            level: "alert",
+          });
+        }
+        if (before && radio && before.radio !== radio) {
+          if (radio === "accepted") entries.push({ text: `Appel ${ref} décroché sur tRadio par ${c.radio?.acceptedBy ?? "le dispatch"}`, level: "ok" });
+          else if (radio === "ended") entries.push({ text: `Appel ${ref} : fin de l'appel vocal`, level: "info" });
+        }
+        if (before && before.status !== c.status) {
           if (c.status === "relayed") {
             const unit = nextUnits.find((u) => u.id === c.relayedToUnitId);
             entries.push({ text: `Appel ${ref} ${unit ? `affecté à ${unit.callsign}` : "diffusé au service"} par ${c.relayedBy}`, level: "info" });
@@ -188,7 +203,7 @@ export default function MdtTerminal({
         }
       }
 
-      snapshotRef.current = { units: new Map(nextUnits.map((u) => [u.id, u])), calls: new Map(nextCalls.map((c) => [c.id, c.status])) };
+      snapshotRef.current = { units: new Map(nextUnits.map((u) => [u.id, u])), calls: new Map(nextCalls.map((c) => [c.id, callState(c)])) };
       log(entries);
       if (newCall && !mutedRef.current) playAlertTone();
     },
@@ -372,7 +387,7 @@ export default function MdtTerminal({
     }
     if (op === "P") {
       const postal = (args[0] ?? "").toUpperCase();
-      if (!isValidPostalFormat(postal)) return { ok: false, text: "Postal invalide (ex. B27)." };
+      if (!isValidPostalFormat(postal)) return { ok: false, text: "Postal invalide (ex. 7D12)." };
       if (!canFull) return fullOnly();
       setPrefill({ postal, nonce: Date.now() });
       return { ok: true, text: `Unités proches de ${postal} affichées.` };
@@ -385,7 +400,7 @@ export default function MdtTerminal({
       const unit = findUnit(args[0] ?? "");
       const postal = (args[1] ?? "").toUpperCase();
       if (!unit) return { ok: false, text: `Unité inconnue : ${args[0] ?? "?"}` };
-      if (!isValidPostalFormat(postal)) return { ok: false, text: "Postal invalide (ex. B27)." };
+      if (!isValidPostalFormat(postal)) return { ok: false, text: "Postal invalide (ex. 7D12)." };
       await assignUnit(unit.id, postal);
       return { ok: true, text: `${unit.callsign} affectée au postal ${postal}.` };
     }
@@ -503,6 +518,17 @@ export default function MdtTerminal({
               {operator.rank ? ` · ${operator.rank}` : ""}
             </span>
           </span>
+          {canFull && (
+            <a
+              href={TRADIO_PANEL_URL}
+              target="_blank"
+              rel="noreferrer"
+              title="Ouvrir le panneau dispatch tRadio (décrocher les appels vocaux)"
+              className="flex items-center gap-1.5 rounded border border-border px-2 py-1 text-[0.68rem] uppercase text-foreground-muted hover:border-clk-gold/60 hover:text-clk-gold"
+            >
+              <Radio className="h-3.5 w-3.5" /> <span className="hidden sm:inline">tRadio</span>
+            </a>
+          )}
           <button
             type="button"
             onClick={toggleMute}

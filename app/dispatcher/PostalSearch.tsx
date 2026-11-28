@@ -68,8 +68,8 @@ export default function PostalSearch({
             setQuery(e.target.value.toUpperCase());
             setActivePostal(null);
           }}
-          placeholder="ex : B27"
-          maxLength={3}
+          placeholder="ex : 7D12"
+          maxLength={8}
           className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 font-mono text-sm outline-none placeholder:text-foreground-muted focus:border-clk-accent/40"
         />
         {query && (

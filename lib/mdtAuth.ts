@@ -5,7 +5,7 @@ import { getMdtAccount } from "./mdtAccounts";
 
 /**
  * Session du terminal MDT (/patrouilles), distincte de la session du site : on s'y connecte
- * avec matricule + mot de passe (/dispatch-account sur Discord), même déjà connecté au site.
+ * avec identifiant + mot de passe (/dispatch-account sur Discord), même déjà connecté au site.
  * Durée d'une prise de service. Le niveau d'accès est calculé à la connexion à partir des
  * rôles Discord du moment.
  */

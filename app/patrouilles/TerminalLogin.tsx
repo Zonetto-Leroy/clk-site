@@ -31,7 +31,7 @@ export default function TerminalLogin({ expired = false }: { expired?: boolean }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!matricule.trim() || !password) {
-      setError("Matricule et mot de passe requis.");
+      setError("Identifiant et mot de passe requis.");
       return;
     }
     setLoading(true);
@@ -88,7 +88,7 @@ export default function TerminalLogin({ expired = false }: { expired?: boolean }
 
             <form onSubmit={submit} className="mt-5 flex flex-col gap-3">
               <label className="flex flex-col gap-1">
-                <span className="font-mono text-[0.68rem] uppercase tracking-widest text-foreground-muted">Matricule</span>
+                <span className="font-mono text-[0.68rem] uppercase tracking-widest text-foreground-muted">Identifiant</span>
                 <input
                   value={matricule}
                   onChange={(e) => setMatricule(e.target.value.toUpperCase())}

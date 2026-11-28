@@ -1,52 +1,56 @@
-import { WORLD_BOUNDS } from "./worldBounds";
+import POSTALS from "./clkPostals.json";
 
 /**
- * Grille d'adressage interne CLK — PAS un vrai système postal officiel. Formule déterministe
- * et réversible sur les bornes jouables connues (lib/worldBounds.ts), format "{lettre}{2
- * chiffres}" (ex: "B27"). Chaque code pointe vers le CENTRE calculé d'une cellule d'environ
- * 308x300 unités de jeu : aucune correspondance postal/lieu n'est inventée, tout est dérivé
- * mathématiquement des coordonnées réelles du serveur (même convention que les systèmes
- * "postal" courants sur les serveurs FiveM RP).
+ * Postals CLK : les 744 points de la ressource postal du serveur (postalzip, `new-postals.json`),
+ * les mêmes que le HUD « Adresse » en jeu et que les lieux du bot (clk-playerdata). Chaque postal
+ * est un point [code, x, y] ; une position prend le code du point le plus proche, comme en jeu.
+ * Pour mettre à jour : régénérer `lib/clkPostals.json` depuis le `new-postals.json` du serveur.
  */
-
-const COLS = 26;
-const ROWS = 40;
-
-const { xMin, xMax, yMin, yMax } = WORLD_BOUNDS;
-const CELL_W = (xMax - xMin) / COLS;
-const CELL_H = (yMax - yMin) / ROWS;
 
 export type WorldPoint = { x: number; y: number };
 
+type PostalPoint = { code: string; x: number; y: number };
+
+const POINTS: PostalPoint[] = (POSTALS as [string, number, number][]).map(([code, x, y]) => ({ code, x, y }));
+
+// Saisie insensible à la casse ("7d12", "port-01") ; le code garde sa graphie officielle ("1A02a").
+const BY_CODE = new Map(POINTS.map((p) => [p.code.toUpperCase(), p]));
+
 export function encodePostal(x: number, y: number): string {
-  const col = Math.min(COLS - 1, Math.max(0, Math.floor((x - xMin) / CELL_W)));
-  const row = Math.min(ROWS - 1, Math.max(0, Math.floor((y - yMin) / CELL_H)));
-  return `${String.fromCharCode(65 + col)}${String(row).padStart(2, "0")}`;
+  let best = POINTS[0];
+  let bestD = Infinity;
+  for (const p of POINTS) {
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  return best.code;
+}
+
+/** Code officiel d'une saisie, ou null si ce postal n'existe pas. */
+export function normalizePostal(code: string): string | null {
+  return BY_CODE.get(code.trim().toUpperCase())?.code ?? null;
 }
 
 export function decodePostal(code: string): WorldPoint | null {
-  const match = /^([A-Z])(\d{2})$/.exec(code.trim().toUpperCase());
-  if (!match) return null;
-  const col = match[1].charCodeAt(0) - 65;
-  const row = Number(match[2]);
-  if (row >= ROWS) return null;
-  return { x: xMin + (col + 0.5) * CELL_W, y: yMin + (row + 0.5) * CELL_H };
+  const p = BY_CODE.get(code.trim().toUpperCase());
+  return p ? { x: p.x, y: p.y } : null;
 }
 
 export function isValidPostalFormat(code: string): boolean {
-  return decodePostal(code) !== null;
+  return BY_CODE.has(code.trim().toUpperCase());
 }
 
-/** Suggestions de codes postaux commençant par la saisie (recherche purement locale, pas d'appel réseau). */
+/** Suggestions de postals commençant par la saisie (recherche purement locale, pas d'appel réseau). */
 export function searchPostals(query: string, limit = 8): string[] {
   const q = query.trim().toUpperCase();
   if (!q) return [];
   const out: string[] = [];
-  for (let c = 0; c < COLS && out.length < limit; c++) {
-    for (let r = 0; r < ROWS && out.length < limit; r++) {
-      const code = `${String.fromCharCode(65 + c)}${String(r).padStart(2, "0")}`;
-      if (code.startsWith(q)) out.push(code);
-    }
+  for (const p of POINTS) {
+    if (p.code.toUpperCase().startsWith(q)) out.push(p.code);
+    if (out.length >= limit) break;
   }
   return out;
 }

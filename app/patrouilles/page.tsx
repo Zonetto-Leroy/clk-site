@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 /**
  * Terminal MDT/CAD du dispatch (remplace l'ancien tableau public des patrouilles et la console
- * /dispatcher). Connexion par matricule + mot de passe, créés sur Discord avec /dispatch-account.
+ * /dispatcher). Connexion par identifiant + mot de passe, créés sur Discord avec /dispatch-account.
  */
 export default async function PatrolTerminalPage() {
   const session = await getMdtSession();
