@@ -3,6 +3,7 @@ import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
 import { getRsvps } from "@/lib/sessionRsvp";
 import { parseFrenchDate, isSessionPast } from "@/lib/sessionDate";
 import SessionsTabs from "./SessionsTabs";
+import PageHeader from "@/app/components/PageHeader";
 
 export default async function SessionsPage() {
   const [allSessions, session] = await Promise.all([listSessions(), getSession()]);
@@ -60,12 +61,12 @@ export default async function SessionsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <div className="mb-12 text-center">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Sessions RP</h1>
-        <p className="mx-auto mt-3 max-w-xl text-foreground-muted">
-          Les prochaines sessions organisées par l&apos;équipe CLK.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="En jeu"
+        title="Sessions RP"
+        description="Les prochaines sessions organisées par l'équipe CLK."
+        accent="county"
+      />
 
       <SessionsTabs
         rpUpcoming={rpUpcoming}

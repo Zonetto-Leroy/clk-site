@@ -182,7 +182,7 @@ export default async function Home() {
 
   return (
     <div>
-      <section className="relative min-h-[75vh] overflow-hidden border-b border-border">
+      <section className="relative min-h-[75vh] overflow-hidden border-b border-border" data-no-reveal>
         <HeroVideo />
       </section>
 
@@ -193,10 +193,10 @@ export default async function Home() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {QUICK_LINKS.map(({ title, desc, href, icon: Icon, external }) => {
             const cardClass =
-              "group rounded-lg border border-border border-t-2 border-t-clk-gold bg-background-elevated p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-t-clk-gold hover:shadow-lg hover:shadow-clk-gold/5";
+              "group rounded-xl border border-border border-t-2 border-t-clk-gold bg-background-elevated p-6 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-clk-accent/40 hover:border-t-clk-gold hover:shadow-[0_18px_50px_-12px_rgb(122_162_247/0.35)]";
             const content = (
               <>
-                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-accent/10 transition-colors duration-200 group-hover:bg-clk-accent/15">
+                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-accent/10 transition-all duration-500 group-hover:scale-110 group-hover:bg-clk-accent/20">
                   <Icon className="h-7 w-7 text-clk-accent" strokeWidth={1.75} />
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
@@ -252,7 +252,7 @@ export default async function Home() {
 
       {galleryImages.length > 0 && (
         <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
-          <h2 className="mb-8 text-center font-display text-2xl font-semibold uppercase tracking-wide">
+          <h2 className="clk-title mb-8 text-center font-display text-3xl font-bold uppercase tracking-wide">
             Galerie
           </h2>
           <HomeGalleryCarousel images={galleryImages} />
@@ -270,7 +270,7 @@ export default async function Home() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto flex max-w-xl flex-col items-center text-center">
             <span className="h-px w-12 bg-clk-gold" />
-            <h2 className="mt-4 font-display text-2xl font-semibold uppercase tracking-wide">
+            <h2 className="clk-title mt-4 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">
               Départements
             </h2>
             <p className="mt-2 text-sm text-foreground-muted">
@@ -284,7 +284,7 @@ export default async function Home() {
               return (
                 <div
                   key={dept.name}
-                  className={`flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${style.hoverBorder}`}
+                  className={`flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background-elevated p-6 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_50px_-12px_rgb(0_0_0/0.6)] ${style.hoverBorder}`}
                 >
                   {dept.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element

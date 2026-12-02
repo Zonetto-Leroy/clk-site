@@ -21,6 +21,7 @@ import {
   Siren,
 } from "lucide-react";
 import GalleryBanner from "../components/GalleryBanner";
+import PageHeader from "@/app/components/PageHeader";
 
 type Rule = { icon: ComponentType<{ className?: string }>; title: string; desc: string };
 
@@ -140,14 +141,11 @@ export default function ReglementPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <GalleryBanner className="mb-8" />
-      <div className="mb-12 text-center">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Règlement</h1>
-        <p className="mx-auto mt-3 max-w-xl text-foreground-muted">
-          Le règlement officiel de California Law Keepers, identique à celui du serveur Discord.
-          Toute infraction peut entraîner un avertissement, un timeout, un kick ou un ban selon la
-          gravité.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Rejoindre"
+        title="Règlement"
+        description="Le règlement officiel de California Law Keepers, identique à celui du serveur Discord. Toute infraction peut entraîner un avertissement, un timeout, un kick ou un ban selon la gravité."
+      />
 
       <section className="mb-14">
         <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">

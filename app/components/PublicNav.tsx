@@ -62,7 +62,21 @@ function buildCategories(isStaffMember: boolean): NavCategory[] {
 
 export default function PublicNav({ isStaffMember }: { isStaffMember: boolean }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  // Fermeture animée : le tiroir glisse hors de l'écran avant d'être retiré.
+  const [closing, setClosing] = useState(false);
+  const setOpen = (next: boolean) => {
+    if (next) {
+      setClosing(false);
+      setOpenState(true);
+    } else if (open) {
+      setClosing(true);
+      window.setTimeout(() => {
+        setOpenState(false);
+        setClosing(false);
+      }, 260);
+    }
+  };
   // Le header a un backdrop-blur, qui crée un "containing block" pour les
   // descendants position:fixed dans certains navigateurs — le menu se
   // retrouvait coincé dans les dimensions du bandeau du header au lieu de
@@ -72,9 +86,11 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
   const categories = buildCategories(isStaffMember);
 
   const drawer = open && (
-    <div className="fixed inset-0 z-[60] flex" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-[60] flex" onClick={() => setOpen(false)} data-lenis-prevent>
           <div
-            className="h-full w-72 overflow-y-auto bg-background p-5"
+            className={`h-full w-72 overflow-y-auto border-r border-white/[0.06] bg-background/95 p-5 shadow-2xl backdrop-blur-xl ${
+              closing ? "clk-drawer-out" : "clk-drawer-in"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">
@@ -89,8 +105,8 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
             </div>
 
             <nav className="space-y-6">
-              {categories.map((category) => (
-                <div key={category.label}>
+              {categories.map((category, index) => (
+                <div key={category.label} className="clk-drawer-item" style={{ animationDelay: `${80 + index * 60}ms` }}>
                   <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
                     {category.label}
                   </h3>
@@ -100,7 +116,7 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
                       const className = `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                         active
                           ? "bg-clk-danger/10 font-medium text-clk-danger"
-                          : "text-foreground-muted hover:bg-background-elevated hover:text-foreground"
+                          : "text-foreground-muted hover:translate-x-1 hover:bg-white/[0.05] hover:text-foreground"
                       }`;
                       const Icon = item.icon;
 
@@ -130,7 +146,7 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
               ))}
             </nav>
           </div>
-      <div className="flex-1 bg-black/50" />
+      <div className={`flex-1 bg-black/50 backdrop-blur-[2px] ${closing ? "clk-overlay-out" : "clk-overlay-in"}`} />
     </div>
   );
 

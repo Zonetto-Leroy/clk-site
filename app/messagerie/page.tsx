@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession, isStaff, isVerifiedMember } from "@/lib/auth";
 import { fetchRosterMembers } from "@/lib/discord";
 import MemberChat from "./MemberChat";
+import AccessDenied from "@/app/components/AccessDenied";
 
 export default async function MessageriePage() {
   const session = await getSession();
@@ -9,12 +10,9 @@ export default async function MessageriePage() {
 
   if (!isVerifiedMember(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           La messagerie est réservée aux membres ayant passé leur WL sur le serveur CLK.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 

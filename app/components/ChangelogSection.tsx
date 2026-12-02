@@ -15,7 +15,7 @@ export default function ChangelogSection() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <h2 className="text-center font-display text-2xl font-semibold uppercase tracking-wide">
+      <h2 className="clk-title text-center font-display text-3xl font-bold uppercase tracking-wide">
         Dernières mises à jour du site
       </h2>
       <p className="mx-auto mt-2 max-w-xl text-center text-sm text-foreground-muted">

@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
 import { fetchStaffMembers } from "@/lib/discord";
 import AbsencesManager from "./AbsencesManager";
+import AccessDenied from "@/app/components/AccessDenied";
+import PageHeader from "@/app/components/PageHeader";
 
 export default async function StaffAbsencesPage() {
   const session = await getSession();
@@ -9,12 +11,9 @@ export default async function StaffAbsencesPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           Cette section est réservée à l&apos;équipe CLK.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 
@@ -22,15 +21,15 @@ export default async function StaffAbsencesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <div className="mb-10">
-        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
-          Équipe CLK
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Absences</h1>
-        <p className="mt-2 text-foreground-muted">
-          Déclare tes indisponibilités et vois celles du reste de l&apos;équipe.
-        </p>
-      </div>
+      <PageHeader
+        align="left"
+        eyebrow="Équipe CLK"
+        eyebrowTone="accent"
+        accent="county"
+        title={<>Absences</>}
+        description={<>Déclare tes indisponibilités et vois celles du reste de l&apos;équipe.</>}
+        className="mb-10"
+      />
 
       <AbsencesManager staffMembers={staffMembers} />
     </div>

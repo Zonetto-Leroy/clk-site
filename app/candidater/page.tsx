@@ -3,6 +3,7 @@ import { getSession, isVerifiedMember } from "@/lib/auth";
 import { DEPARTMENT_NAMES, OPEN_DEPARTMENTS, type DepartmentCode } from "@/lib/departments";
 import GalleryBanner from "../components/GalleryBanner";
 import CandidatureClkForm from "./CandidatureClkForm";
+import PageHeader from "@/app/components/PageHeader";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 
@@ -28,19 +29,16 @@ export default async function CandidaterPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <GalleryBanner className="mb-8" />
-      <div className="mb-12 text-center">
-        <span className="inline-flex items-center rounded-full border border-clk-danger/40 bg-clk-danger/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-danger">
-          Rejoindre l&apos;équipe
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">
-          Candidater à California Law Keepers
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-foreground-muted">
-          {verified
+      <PageHeader
+        eyebrow="Rejoindre l'équipe"
+        eyebrowTone="danger"
+        title="Candidater à California Law Keepers"
+        description={
+          verified
             ? "Voici les services qui sont disponibles :"
-            : "Cette candidature te permet de devenir Membre CLK, l'étape indispensable avant de pouvoir postuler à un service précis (police, secours, dispatch...)."}
-        </p>
-      </div>
+            : "Cette candidature te permet de devenir Membre CLK, l'étape indispensable avant de pouvoir postuler à un service précis (police, secours, dispatch...)."
+        }
+      />
 
       {!verified ? (
         <div className="mx-auto max-w-2xl">

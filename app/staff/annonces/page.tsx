@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
 import { fetchResolvedAnnouncements } from "@/lib/announcements";
 import { renderDiscordContent } from "@/lib/discordMarkup";
+import AccessDenied from "@/app/components/AccessDenied";
+import PageHeader from "@/app/components/PageHeader";
 
 export default async function StaffAnnoncesPage() {
   const session = await getSession();
@@ -9,12 +11,9 @@ export default async function StaffAnnoncesPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           Cette section est réservée à l&apos;équipe CLK.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 
@@ -22,15 +21,15 @@ export default async function StaffAnnoncesPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <div className="mb-10">
-        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
-          Équipe CLK
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Annonces</h1>
-        <p className="mt-2 text-foreground-muted">
-          Reprises automatiquement du salon #annonces — poste normalement là-bas pour publier ici.
-        </p>
-      </div>
+      <PageHeader
+        align="left"
+        eyebrow="Équipe CLK"
+        eyebrowTone="accent"
+        accent="county"
+        title={<>Annonces</>}
+        description={<>Reprises automatiquement du salon #annonces — poste normalement là-bas pour publier ici.</>}
+        className="mb-10"
+      />
 
       {announcements.length > 0 ? (
         <div className="space-y-3">

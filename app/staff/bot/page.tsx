@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getSession, isStaff } from "@/lib/auth";
 import BotPanel from "./BotPanel";
+import AccessDenied from "@/app/components/AccessDenied";
+import PageHeader from "@/app/components/PageHeader";
 
 export default async function StaffBotPage() {
   const session = await getSession();
@@ -8,24 +10,23 @@ export default async function StaffBotPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">Cette section est réservée à l&apos;équipe CLK.</p>
-      </div>
+      <AccessDenied>
+          Cette section est réservée à l&apos;équipe CLK.
+        </AccessDenied>
     );
   }
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-      <div className="mb-10">
-        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
-          Équipe CLK
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Bot Discord (CLK Guardian)</h1>
-        <p className="mt-2 text-foreground-muted">
-          Redémarre le bot hébergé en production — utile s&apos;il plante ou ne répond plus.
-        </p>
-      </div>
+      <PageHeader
+        align="left"
+        eyebrow="Équipe CLK"
+        eyebrowTone="accent"
+        accent="county"
+        title={<>Bot Discord (CLK Guardian)</>}
+        description={<>Redémarre le bot hébergé en production — utile s&apos;il plante ou ne répond plus.</>}
+        className="mb-10"
+      />
 
       <BotPanel />
     </div>

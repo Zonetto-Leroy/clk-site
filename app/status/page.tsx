@@ -3,6 +3,7 @@ import { fetchEmbedByTitle } from "@/lib/discord";
 import { parseStatusEmbed } from "@/lib/serverStatus";
 import { formatDurationMs, formatRelativeFuture } from "@/lib/duration";
 import ServerStatusCard from "@/app/components/ServerStatusCard";
+import PageHeader from "@/app/components/PageHeader";
 
 const TXADMIN_EMBED_TITLE = "Status du Serveur";
 const STATUS_BANNER = "/status-banner.png";
@@ -25,13 +26,14 @@ export default async function StatusPage() {
     directStatus?.nextRestartMs != null ? formatRelativeFuture(directStatus.nextRestartMs) : parsed.nextRestart;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-24 sm:px-6">
-      <div className="text-center">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Status FiveM</h1>
-        <p className="mt-2 text-foreground-muted">
-          L&apos;état en direct du serveur California Law Keepers.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+      <PageHeader
+        eyebrow="En jeu"
+        title="Status FiveM"
+        description="L'état en direct du serveur California Law Keepers."
+        accent="county"
+        className=""
+      />
 
       <div className="mt-10">
         {online === null ? (

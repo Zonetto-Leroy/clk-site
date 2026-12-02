@@ -19,6 +19,7 @@ import { getSession, isStaff } from "@/lib/auth";
 import { fetchGuildRoles, fetchGuildStats, fetchStaffMembers, roleColorToHex } from "@/lib/discord";
 import { recordMemberSnapshot, getMemberDelta } from "@/lib/guildStats";
 import changelogData from "@/lib/changelog.json";
+import AccessDenied from "@/app/components/AccessDenied";
 
 type ChangelogEntry = { hash: string; date: string; message: string };
 const changelog = changelogData as ChangelogEntry[];
@@ -49,13 +50,10 @@ export default async function StaffPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           Cette section est réservée à l&apos;équipe CLK. Si tu penses que c&apos;est une erreur,
           contacte un responsable sur le Discord.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 

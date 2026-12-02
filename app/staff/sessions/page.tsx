@@ -6,6 +6,8 @@ import { getRsvps } from "@/lib/sessionRsvp";
 import { isSessionPast, parseFrenchDate } from "@/lib/sessionDate";
 import SessionCreateForm from "./SessionCreateForm";
 import SessionHistoryItem from "./SessionHistoryItem";
+import AccessDenied from "@/app/components/AccessDenied";
+import PageHeader from "@/app/components/PageHeader";
 
 export default async function StaffSessionsPage() {
   const session = await getSession();
@@ -13,12 +15,9 @@ export default async function StaffSessionsPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           Cette section est réservée à l&apos;équipe CLK.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 
@@ -62,17 +61,17 @@ export default async function StaffSessionsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <div className="mb-8">
-        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
-          Équipe CLK
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">Sessions RP</h1>
-        <p className="mt-2 max-w-2xl text-foreground-muted">
-          Crée une nouvelle session (le site en garde le détail, Discord ne reçoit qu&apos;une annonce
+      <PageHeader
+        align="left"
+        eyebrow="Équipe CLK"
+        eyebrowTone="accent"
+        accent="county"
+        title={<>Sessions RP</>}
+        description={<>Crée une nouvelle session (le site en garde le détail, Discord ne reçoit qu&apos;une annonce
           avec un lien) et consulte l&apos;historique. Une session reste modifiable jusqu&apos;à sa date ;
-          passé ce délai, elle n&apos;est plus que consultable.
-        </p>
-      </div>
+          passé ce délai, elle n&apos;est plus que consultable.</>}
+        className="mb-8"
+      />
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         {stats.map((s) => (

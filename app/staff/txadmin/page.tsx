@@ -7,6 +7,8 @@ import { formatDurationMs, formatRelativeFuture } from "@/lib/duration";
 import ServerStatusCard from "@/app/components/ServerStatusCard";
 import RestartButton from "./RestartButton";
 import ResourcesPanel from "./ResourcesPanel";
+import AccessDenied from "@/app/components/AccessDenied";
+import PageHeader from "@/app/components/PageHeader";
 
 const TXADMIN_EMBED_TITLE = "Status du Serveur";
 const STATUS_BANNER = "/status-banner.png";
@@ -17,12 +19,9 @@ export default async function StaffTxAdminPage() {
 
   if (!isStaff(session)) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide">Accès réservé</h1>
-        <p className="mt-4 text-foreground-muted">
+      <AccessDenied>
           Cette section est réservée à l&apos;équipe CLK.
-        </p>
-      </div>
+        </AccessDenied>
     );
   }
 
@@ -43,14 +42,14 @@ export default async function StaffTxAdminPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <div className="mb-10">
-        <span className="inline-flex items-center rounded-full border border-clk-accent/40 bg-clk-accent/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-clk-accent">
-          Équipe CLK
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-semibold uppercase tracking-wide">
-          Serveur FiveM (txAdmin)
-        </h1>
-      </div>
+      <PageHeader
+        align="left"
+        eyebrow="Équipe CLK"
+        eyebrowTone="accent"
+        accent="county"
+        title={<>Serveur FiveM (txAdmin)</>}
+        className="mb-10"
+      />
 
       <section className="mb-10">
         {online === null ? (
