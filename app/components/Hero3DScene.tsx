@@ -2,7 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Billboard, Environment, Lightformer } from "@react-three/drei";
+import {
+  Billboard,
+  Bvh,
+  ContactShadows,
+  Environment,
+  Lightformer,
+  PerformanceMonitor,
+  PresentationControls,
+  Sparkles,
+} from "@react-three/drei";
 import * as THREE from "three";
 import COUNTIES from "@/lib/californiaCounties.json";
 
@@ -333,6 +342,9 @@ function Beacon({ calm }: { calm: boolean }) {
             />
           </mesh>
         ))}
+      {!calm && (
+        <Sparkles count={36} scale={[1.6, 1.4, 1.6]} position={[0, top + 0.7, 0]} size={2.6} speed={0.45} opacity={0.8} color="#ffd9a0" />
+      )}
       <Billboard position={[0, top + 1.42, 0]}>
         <mesh raycast={() => null}>
           <planeGeometry args={[1.2, 0.3]} />
@@ -383,6 +395,10 @@ export default function Hero3DScene({
   active: boolean;
 }) {
   const [hovered, setHovered] = useState<Hover>(null);
+  // Qualité adaptative : si l'ordinateur peine (images par seconde en baisse), on réduit la
+  // résolution de rendu pour garder une animation fluide ; on la remonte s'il a de la marge.
+  const maxDpr = mobile ? 1.5 : 2;
+  const [dpr, setDpr] = useState(mobile ? 1.25 : 1.75);
 
   return (
     <>
@@ -390,7 +406,7 @@ export default function Hero3DScene({
         onPointerMissed={() => setHovered(null)}
         onPointerLeave={() => setHovered(null)}
         frameloop={calm ? "demand" : active ? "always" : "never"}
-        dpr={mobile ? [1, 1.5] : [1, 2]}
+        dpr={dpr}
         shadows={!mobile}
         camera={{ position: [-1.6, 9.5, 8.5], fov: 32 }}
         gl={{
@@ -400,6 +416,7 @@ export default function Hero3DScene({
         }}
       >
         <CameraSetup mobile={mobile} />
+        <PerformanceMonitor onIncline={() => setDpr(maxDpr)} onDecline={() => setDpr(1)} flipflops={3} onFallback={() => setDpr(1)} />
 
         {/* Éclairage studio : reflets doux générés sur place (aucun fichier HDR à télécharger). */}
         <Environment resolution={256} frames={1}>
@@ -437,19 +454,33 @@ export default function Hero3DScene({
           shadow-bias={-0.0004}
         />
 
-        <CaliforniaMap calm={calm} mobile={mobile} onHover={setHovered} />
+        {/* Glisser pour faire pivoter la carte : elle revient en place toute seule (ressort). */}
+        <PresentationControls
+          enabled={!calm}
+          global={false}
+          cursor
+          snap
+          speed={1.1}
+          polar={[-0.12, 0.22]}
+          azimuth={[-0.6, 0.6]}
+        >
+          {/* Bvh : survol des comtés plus rapide (lancer de rayon accéléré). */}
+          <Bvh firstHitOnly>
+            <CaliforniaMap calm={calm} mobile={mobile} onHover={setHovered} />
+          </Bvh>
+        </PresentationControls>
 
-        {/* Sol invisible qui ne garde que l'ombre portée de la carte. */}
-        {!mobile && (
-          <mesh
-            rotation={[-Math.PI / 2, 0, 0]}
-            position={[0, -0.001, 0]}
-            receiveShadow
-          >
-            <planeGeometry args={[40, 40]} />
-            <shadowMaterial opacity={0.45} />
-          </mesh>
-        )}
+        {/* Ombre de contact douce sous la carte, comme posée sur une table. */}
+        <ContactShadows
+          position={[0, -0.01, 0]}
+          scale={26}
+          blur={2.4}
+          far={3.5}
+          opacity={0.7}
+          resolution={mobile ? 512 : 1024}
+          frames={calm ? 1 : Infinity}
+          color="#000610"
+        />
       </Canvas>
       {hovered && (
         <div

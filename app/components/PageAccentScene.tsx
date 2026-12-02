@@ -2,32 +2,21 @@
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float, Lightformer, useTexture } from "@react-three/drei";
+import { ContactShadows, PresentationControls, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import COUNTIES from "@/lib/californiaCounties.json";
+import Coin3D from "./Coin3D";
+import StudioLights from "./StudioLights";
 
 /**
  * Petit objet 3D des en-têtes de page (PageHeader) :
  * - "badge" : l'insigne CLK, pièce dorée avec le logo, qui tourne lentement et suit la souris ;
+ *   on peut le faire tourner à la main (glisser), il revient en place comme sur un ressort ;
  * - "county" : le comté de Los Angeles en relief, contour doré, gyrophare au-dessus du centre-ville.
  * Chargé uniquement côté navigateur (PageAccent), jamais rendu sur le serveur.
  */
 
 export type AccentVariant = "badge" | "county";
-
-function StudioLights() {
-  return (
-    <>
-      <Environment resolution={128} frames={1}>
-        <Lightformer intensity={2.4} position={[0, 4, 3]} scale={[8, 3, 1]} rotation={[-Math.PI / 4, 0, 0]} />
-        <Lightformer intensity={1.2} position={[-4, 1, 1]} scale={[3, 4, 1]} rotation={[0, Math.PI / 2, 0]} color="#7aa2f7" />
-        <Lightformer intensity={1} position={[4, 0, 1]} scale={[3, 3, 1]} rotation={[0, -Math.PI / 2, 0]} color="#c9a24a" />
-      </Environment>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[-2, 4, 3]} intensity={1.6} />
-    </>
-  );
-}
 
 /** Rotation lente + inclinaison vers la souris (désactivées en mode calme). */
 function useSpin(calm: boolean, speed: number, base: [number, number]) {
@@ -40,41 +29,6 @@ function useSpin(calm: boolean, speed: number, base: [number, number]) {
     ref.current.rotation.y = base[1] + clock.getElapsedTime() * speed + pointer.x * 0.4;
   });
   return ref;
-}
-
-function Badge({ calm }: { calm: boolean }) {
-  const logo = useTexture("/logo.png", (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    // Le dessus du cylindre plaque l'image tournée d'un quart de tour : on la remet droite.
-    texture.center.set(0.5, 0.5);
-    texture.rotation = Math.PI / 2;
-  });
-  // Tranche dorée + logo sur les deux faces (ordre des groupes du cylindre : tranche, dessus, dessous).
-  const materials = useMemo(() => {
-    const face = new THREE.MeshStandardMaterial({ map: logo, roughness: 0.45, metalness: 0.15 });
-    const rim = new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 1, roughness: 0.25 });
-    return [rim, face, face];
-  }, [logo]);
-  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
-  const ref = useSpin(calm, 0.45, [0.15, -0.5]);
-
-  return (
-    <Float speed={calm ? 0 : 1.4} rotationIntensity={0} floatIntensity={calm ? 0 : 0.5}>
-      <group ref={ref} rotation={[0.15, -0.5, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]} material={materials}>
-          <cylinderGeometry args={[1, 1, 0.16, 96]} />
-        </mesh>
-        {/* Liseré doré en relief autour de chaque face */}
-        {[0.081, -0.081].map((z) => (
-          <mesh key={z} position={[0, 0, z]}>
-            <torusGeometry args={[0.985, 0.03, 16, 96]} />
-            <meshStandardMaterial color="#d8b45a" metalness={1} roughness={0.2} />
-          </mesh>
-        ))}
-      </group>
-    </Float>
-  );
 }
 
 const LA_ID = "037";
@@ -152,21 +106,29 @@ function County({ calm }: { calm: boolean }) {
 }
 
 export default function PageAccentScene({ variant, calm, active }: { variant: AccentVariant; calm: boolean; active: boolean }) {
+  const badge = variant === "badge";
   return (
     <Canvas
       frameloop={calm ? "demand" : active ? "always" : "never"}
       dpr={[1, 2]}
-      camera={{ position: [0, 0, variant === "badge" ? 4.4 : 4.2], fov: 32 }}
+      camera={{ position: [0, 0, badge ? 4.4 : 4.2], fov: 32 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
     >
       <StudioLights />
-      {variant === "badge" ? (
-        <Suspense fallback={null}>
-          <Badge calm={calm} />
-        </Suspense>
-      ) : (
-        <County calm={calm} />
+      {/* Glisser pour faire tourner l'objet : il revient en place tout seul (ressort). */}
+      <PresentationControls enabled={!calm} snap global={false} cursor speed={1.4} polar={[-0.5, 0.5]} azimuth={[-1, 1]}>
+        {badge ? (
+          <Suspense fallback={null}>
+            <Coin3D url="/logo.png" calm={calm} />
+          </Suspense>
+        ) : (
+          <County calm={calm} />
+        )}
+      </PresentationControls>
+      {!calm && (
+        <Sparkles count={badge ? 22 : 16} scale={[3.2, 2.6, 1.5]} size={2.2} speed={0.35} opacity={0.7} color={badge ? "#e8c26a" : "#9fc0ff"} />
       )}
+      <ContactShadows position={[0, -1.35, 0]} opacity={0.55} scale={4} blur={2.6} far={2.4} resolution={256} frames={calm ? 1 : Infinity} color="#000814" />
     </Canvas>
   );
 }

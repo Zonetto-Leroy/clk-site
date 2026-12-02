@@ -19,6 +19,7 @@ import ServerStats from "./components/ServerStats";
 import LiveWidget from "./components/LiveWidget";
 import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
 import ChangelogSection from "./components/ChangelogSection";
+import { DepartmentCoin, DepartmentCoinsProvider } from "./components/DepartmentCoins";
 import { fetchGalleryImages } from "@/lib/discord";
 import { getSession } from "@/lib/auth";
 
@@ -278,17 +279,17 @@ export default async function Home() {
             </p>
           </div>
 
+          <DepartmentCoinsProvider>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {DEPARTMENTS.map((dept) => {
               const style = CATEGORY_STYLES[dept.category];
               return (
                 <div
                   key={dept.name}
-                  className={`flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background-elevated p-6 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_50px_-12px_rgb(0_0_0/0.6)] ${style.hoverBorder}`}
+                  className={`group flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background-elevated p-6 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_50px_-12px_rgb(0_0_0/0.6)] ${style.hoverBorder}`}
                 >
                   {dept.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={dept.logo} alt={`Logo ${dept.name}`} className="h-20 w-20 object-contain" />
+                    <DepartmentCoin logo={dept.logo} alt={`Logo ${dept.name}`} />
                   ) : (
                     <span className={`flex h-20 w-20 items-center justify-center rounded-md ${style.iconBg}`}>
                       <dept.icon className={`h-9 w-9 ${style.icon}`} strokeWidth={1.75} />
@@ -306,6 +307,7 @@ export default async function Home() {
               );
             })}
           </div>
+          </DepartmentCoinsProvider>
         </div>
       </section>
     </div>
