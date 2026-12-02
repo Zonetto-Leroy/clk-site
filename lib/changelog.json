@@ -1,5 +1,15 @@
 [
   {
+    "hash": "a49b96b",
+    "date": "2026-12-02",
+    "message": "Masque l'adresse du serveur et lance la vidéo sans pause"
+  },
+  {
+    "hash": "29366de",
+    "date": "2026-12-02",
+    "message": "Met à jour le journal des changements du site"
+  },
+  {
     "hash": "5d3635b",
     "date": "2026-12-02",
     "message": "Ajoute les Astuces et la vidéo des véhicules, retire la messagerie"
@@ -88,15 +98,5 @@
     "hash": "fbcc7d0",
     "date": "2026-10-18",
     "message": "Fait passer le redemarrage distant du bot par Redis, plus par HTTP direct"
-  },
-  {
-    "hash": "7254d87",
-    "date": "2026-10-18",
-    "message": "Ajoute Bot Discord au menu lateral staff"
-  },
-  {
-    "hash": "91ad91c",
-    "date": "2026-10-17",
-    "message": "Ajoute /staff/bot : redemarrer le bot Discord depuis le site"
   }
 ]
