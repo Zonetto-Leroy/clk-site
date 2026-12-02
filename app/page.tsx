@@ -134,6 +134,17 @@ export default async function Home() {
         <HeroVideo />
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6">
+        <div className="mx-auto mb-10 flex max-w-xl flex-col items-center text-center">
+          <span className="h-px w-12 bg-clk-gold" />
+          <h2 className="clk-title mt-4 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">Sur la route</h2>
+          <p className="mt-2 text-sm text-foreground-muted">
+            Patrouilles, SUV, hélicoptère, engins des secours : les véhicules de CLK, extraits du trailer officiel.
+          </p>
+        </div>
+        <VehicleReel />
+      </section>
+
       <LiveWidget />
       <ServerStats />
 
@@ -185,17 +196,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="mx-auto mb-10 flex max-w-xl flex-col items-center text-center">
-          <span className="h-px w-12 bg-clk-gold" />
-          <h2 className="clk-title mt-4 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">Sur la route</h2>
-          <p className="mt-2 text-sm text-foreground-muted">
-            Patrouilles, SUV, hélicoptère, engins des secours : les véhicules de CLK, extraits du trailer officiel.
-          </p>
-        </div>
-        <VehicleReel />
-      </section>
 
       <ChangelogSection />
 

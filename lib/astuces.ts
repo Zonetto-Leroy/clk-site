@@ -172,3 +172,27 @@ export const GUIDES: Guide[] = [
     ],
   },
 ];
+
+export type ServerPoint = { id: string; title: string; text: string; points: string[] };
+
+/** « Explication du serveur » (haut de la page Astuces) : ce qu'est CLK et comment il fonctionne. */
+export const SERVER_EXPLAINED: ServerPoint[] = [
+  {
+    id: "polsim",
+    title: "Un serveur POLSIM",
+    text: "CLK est axé sur la simulation policière (POLSIM) à Los Angeles : patrouilles, procédures et interventions jouées sérieusement.",
+    points: ["Ouvert au RP médical (AMR, LAFD)", "Ouvert aux civils et aux autres styles de RP", "Un dispatch pour coordonner le tout"],
+  },
+  {
+    id: "parcours",
+    title: "Avant d'être LEO",
+    text: "Personne n'entre directement dans la police : on commence civil, ou on passe par l'Académie (LPA) pour devenir policier.",
+    points: ["Police (LAPD, LASD, CHP) : par l'Académie", "Secours (LAFD, AMR) et Dispatch : candidature directe une fois Membre CLK", "Tout commence par la candidature Membre CLK"],
+  },
+  {
+    id: "entreprise",
+    title: "Organisé comme une entreprise",
+    text: "L'équipe de CLK fonctionne comme une entreprise, avec des pôles qui ont chacun leur mission.",
+    points: ["Le pôle HR (ressources humaines) s'occupe des membres et du recrutement", "Les autres pôles se partagent l'organisation du serveur", "Une hiérarchie claire, du staff aux départements"],
+  },
+];
