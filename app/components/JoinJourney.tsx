@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   GraduationCap,
   Images,
+  Lightbulb,
   MessageCircle,
   Radio,
   Siren,
@@ -61,6 +62,7 @@ const PATH_TONES = {
 const QUICK_ACCESS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Sessions RP", href: "/sessions", icon: CalendarDays },
   { label: "Status du serveur", href: "/status", icon: Radio },
+  { label: "Astuces", href: "/astuces", icon: Lightbulb },
   { label: "Roster", href: "/roster", icon: Users },
   { label: "Galerie", href: "/galerie", icon: Images },
   { label: "Mon profil", href: "/profil", icon: User },

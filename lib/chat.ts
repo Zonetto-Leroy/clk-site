@@ -3,7 +3,9 @@ import { getRedis } from "./redis";
 /**
  * "staff" = messagerie interne existante (app/staff/messagerie), inchangee, cle Redis
  * historique sans prefixe de namespace. "members" = nouvel espace ouvert a tout membre
- * verifie (app/messagerie), namespace separe pour ne jamais melanger les deux historiques.
+ * verifie, namespace separe pour ne jamais melanger les deux historiques. Sa page web
+ * (app/messagerie) a ete retiree du site le 02/12/2026 ; les routes /api/messagerie restent
+ * pour la messagerie staff et l'appli desktop.
  */
 export type ChatNamespace = "staff" | "members";
 
