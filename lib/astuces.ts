@@ -29,7 +29,7 @@ export const CATEGORIES: { id: AstuceCategory; label: string; hint?: string }[] 
 
 export const ASTUCES: Astuce[] = [
   // Essentiels
-  { command: "connect 217.145.72.102:30101", key: "F8", text: "Se connecter au serveur depuis la console FiveM.", category: "essentiels" },
+  { command: "connect <adresse>", key: "F8", text: "Se connecter au serveur depuis la console FiveM. L'adresse est donnée aux membres sur le Discord.", category: "essentiels" },
   { command: "/911 [message]", text: "Appeler les secours, ou composer le 911 sur le téléphone : le dispatch décroche à la radio.", category: "essentiels" },
   { command: "/postal <code>", text: "Tracer l'itinéraire GPS jusqu'à un postal (ex. /postal 7D12). Sans code : efface l'itinéraire.", category: "essentiels" },
   { text: "Le postal le plus proche est affiché en bas de l'écran (« Adresse »). Donne-le toujours dans tes appels.", key: "—", category: "essentiels" },

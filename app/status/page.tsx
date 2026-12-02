@@ -49,7 +49,6 @@ export default async function StatusPage() {
             players={players}
             uptime={uptime}
             nextRestart={nextRestart}
-            connectCommand={parsed.connectCommand}
             imageUrl={STATUS_BANNER}
           />
         )}

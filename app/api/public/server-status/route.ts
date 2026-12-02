@@ -24,5 +24,6 @@ export async function GET() {
   const nextRestart =
     directStatus?.nextRestartMs != null ? formatRelativeFuture(directStatus.nextRestartMs) : parsed.nextRestart;
 
-  return NextResponse.json({ online, players, uptime, nextRestart, connectCommand: parsed.connectCommand });
+  // connectCommand toujours null : l'adresse du serveur reste réservée aux membres (Discord) et au staff.
+  return NextResponse.json({ online, players, uptime, nextRestart, connectCommand: null });
 }

@@ -15,10 +15,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { OPEN_DEPARTMENTS, type DepartmentCode } from "@/lib/departments";
-import CopyButton from "./CopyButton";
 
 const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
-const CONNECT_COMMAND = "connect 217.145.72.102:30101";
 
 type Path = {
   title: string;
@@ -194,12 +192,9 @@ export default function JoinJourney() {
         </Step>
 
         <Step n={5} title="Connecte-toi en jeu" icon={Radio}>
-          Lance FiveM, appuie sur <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs">F8</kbd> et
-          colle la commande :
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-clk-gold/30 bg-black/30 py-1.5 pl-4 pr-1.5 font-mono text-sm text-clk-gold">
-            <span className="min-w-0 flex-1 truncate">{CONNECT_COMMAND}</span>
-            <CopyButton value={CONNECT_COMMAND} />
-          </div>
+          L&apos;adresse du serveur est réservée aux membres : tu la trouves sur le Discord une fois Membre CLK. Lance
+          FiveM, appuie sur <kbd className="rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs">F8</kbd>,
+          colle la commande de connexion, et bienvenue à Los Angeles.
         </Step>
       </ol>
 

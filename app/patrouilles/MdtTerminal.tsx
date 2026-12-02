@@ -42,8 +42,6 @@ const MUTE_KEY = "clk-mdt-muted";
 
 const NATURE: Record<Call911["service"], string> = { police: "POLICE", ambulance: "MÉDICAL" };
 
-/** Panneau dispatch de tRadio (serverAddress de tRadio/config/config.lua) : on y décroche les appels vocaux. */
-const TRADIO_PANEL_URL = "http://217.145.72.102:25056/";
 
 /** Ce que le journal compare d'un état à l'autre : statut CAD et, pour tRadio, état de l'appel vocal. */
 const callState = (c: Call911) => ({ status: c.status, radio: c.radio?.status });
@@ -77,12 +75,15 @@ export default function MdtTerminal({
   initialAssignments,
   initialCalls,
   leoRoster,
+  tradioPanelUrl,
 }: {
   operator: MdtOperator;
   initialUnits: PatrolUnit[];
   initialAssignments: Assignment[];
   initialCalls: Call911[];
   leoRoster: LeoRosterMember[];
+  /** Panneau dispatch de tRadio, transmis par le serveur aux seuls opérateurs à accès complet. */
+  tradioPanelUrl: string | null;
 }) {
   const router = useRouter();
   const canFull = operator.access === "full";
@@ -518,9 +519,9 @@ export default function MdtTerminal({
               {operator.rank ? ` · ${operator.rank}` : ""}
             </span>
           </span>
-          {canFull && (
+          {canFull && tradioPanelUrl && (
             <a
-              href={TRADIO_PANEL_URL}
+              href={tradioPanelUrl}
               target="_blank"
               rel="noreferrer"
               title="Ouvrir le panneau dispatch tRadio (décrocher les appels vocaux)"
