@@ -1,5 +1,80 @@
 [
   {
+    "hash": "5d3635b",
+    "date": "2026-12-02",
+    "message": "Ajoute les Astuces et la vidéo des véhicules, retire la messagerie"
+  },
+  {
+    "hash": "803d10e",
+    "date": "2026-12-02",
+    "message": "Remplace les raccourcis de l'accueil par le parcours du joueur"
+  },
+  {
+    "hash": "7c27c30",
+    "date": "2026-12-02",
+    "message": "Peaufine la 3D avec drei"
+  },
+  {
+    "hash": "857f0ce",
+    "date": "2026-12-02",
+    "message": "Refonte visuelle du site : 3D, verre et transitions"
+  },
+  {
+    "hash": "3d43218",
+    "date": "2026-11-29",
+    "message": "MDT : identifiant, postals CLK du serveur et appels vocaux tRadio"
+  },
+  {
+    "hash": "779121f",
+    "date": "2026-11-27",
+    "message": "Passe le site en thème sombre"
+  },
+  {
+    "hash": "2a9861b",
+    "date": "2026-11-27",
+    "message": "Remplace /patrouilles par un terminal MDT de dispatch"
+  },
+  {
+    "hash": "9eebf89",
+    "date": "2026-11-27",
+    "message": "Remove COLOR_UNKNOWN and offline status message"
+  },
+  {
+    "hash": "847c6d3",
+    "date": "2026-10-30",
+    "message": "Allège le sondage de /dispatcher pour ne pas rejouer l'incident Upstash"
+  },
+  {
+    "hash": "4a9cd0c",
+    "date": "2026-10-26",
+    "message": "Centralise les appels 911 sur /dispatcher (remplace clk-case)"
+  },
+  {
+    "hash": "907a35f",
+    "date": "2026-10-26",
+    "message": "Ajoute la console /dispatcher (carte temps réel, statuts, postal, affectation)"
+  },
+  {
+    "hash": "19f7f12",
+    "date": "2026-10-26",
+    "message": "Liste publique du staff : inclut aussi le role STAFF CLK"
+  },
+  {
+    "hash": "5de9cc0",
+    "date": "2026-10-26",
+    "message": "Ajoute les photos Discord a l'API de l'equipe (carrousel de l'ecran de chargement)"
+  },
+  {
+    "hash": "6dbdf0d",
+    "date": "2026-10-26",
+    "message": "Ajoute des presets de type dans le formulaire de session (Patrouille/Académie/Événement)"
+  },
+  {
+    "hash": "06c81ec",
+    "date": "2026-10-26",
+    "message": "Ajoute un onglet Académie sur /sessions avec vote Formateur/Assistant/Participant"
+  },
+  {
     "hash": "dd2b00b",
     "date": "2026-10-26",
     "message": "Ajoute le logo AMR sur le site"
@@ -23,80 +98,5 @@
     "hash": "91ad91c",
     "date": "2026-10-17",
     "message": "Ajoute /staff/bot : redemarrer le bot Discord depuis le site"
-  },
-  {
-    "hash": "df9319b",
-    "date": "2026-10-14",
-    "message": "Ajoute un choix de service (Dispatch/LEO) avec de vrais droits differents"
-  },
-  {
-    "hash": "e99d05d",
-    "date": "2026-10-14",
-    "message": "Expose les reports FiveM (en jeu) a l'appli, via un miroir Redis"
-  },
-  {
-    "hash": "140017b",
-    "date": "2026-10-14",
-    "message": "Prepare le pont site <-> appli pour le compte et les patrouilles"
-  },
-  {
-    "hash": "636e305",
-    "date": "2026-10-14",
-    "message": "Ajoute le backend pour la refonte \"joueurs\" de l'appli desktop"
-  },
-  {
-    "hash": "0c51355",
-    "date": "2026-09-29",
-    "message": "Reprend les vraies permissions et la vraie hierarchie Discord dans l'appli"
-  },
-  {
-    "hash": "7c446f8",
-    "date": "2026-09-28",
-    "message": "Ajoute suggestions, bug reports, documentation et hierarchie (backend)"
-  },
-  {
-    "hash": "e7ede7f",
-    "date": "2026-09-23",
-    "message": "Ajoute la connexion par email/mot de passe (liee a l'identite Discord)"
-  },
-  {
-    "hash": "3784012",
-    "date": "2026-09-22",
-    "message": "Limite la section \"Passer par l'application ?\" a une beta fermee"
-  },
-  {
-    "hash": "41501ac",
-    "date": "2026-09-22",
-    "message": "Ajoute /api/auth/me et la presence (/api/messagerie/presence)"
-  },
-  {
-    "hash": "3639559",
-    "date": "2026-09-22",
-    "message": "Ajoute la connexion OAuth desktop + le bouton de telechargement de l'appli"
-  },
-  {
-    "hash": "7d37170",
-    "date": "2026-09-22",
-    "message": "Ouvre la messagerie a tous les membres verifies + rend le site installable en PWA"
-  },
-  {
-    "hash": "b000e4c",
-    "date": "2026-09-20",
-    "message": "Ajoute une API publique /api/server-stats pour le nombre de membres Discord"
-  },
-  {
-    "hash": "6cbf004",
-    "date": "2026-09-20",
-    "message": "Ajoute une API publique /api/gallery pour les images de #galerie"
-  },
-  {
-    "hash": "c5031dc",
-    "date": "2026-09-08",
-    "message": "Restreint l'edition du tableau de patrouille au staff et aux dispatchers"
-  },
-  {
-    "hash": "c79aac8",
-    "date": "2026-09-05",
-    "message": "Retire le statut Intervention, renomme Occupe en CODE 7"
   }
 ]
