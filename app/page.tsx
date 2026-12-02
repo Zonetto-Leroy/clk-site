@@ -1,11 +1,5 @@
 import Link from "next/link";
 import {
-  UserPlus,
-  ScrollText,
-  Users,
-  MessageCircle,
-  ShieldCheck,
-  CalendarDays,
   Shield,
   Siren,
   Flame,
@@ -19,11 +13,11 @@ import ServerStats from "./components/ServerStats";
 import LiveWidget from "./components/LiveWidget";
 import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
 import ChangelogSection from "./components/ChangelogSection";
+import JoinJourney from "./components/JoinJourney";
 import { DepartmentCoin, DepartmentCoinsProvider } from "./components/DepartmentCoins";
 import { fetchGalleryImages } from "@/lib/discord";
 import { getSession } from "@/lib/auth";
 
-const DISCORD_INVITE_URL = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL || "#";
 const DESKTOP_APP_URL = process.env.NEXT_PUBLIC_DESKTOP_APP_URL || "#";
 
 // Appli desktop encore en beta fermee : visible uniquement pour ces comptes le temps des
@@ -94,54 +88,6 @@ const DEPARTMENTS: Department[] = [
   },
 ];
 
-type QuickLink = {
-  title: string;
-  desc: string;
-  href: string;
-  icon: LucideIcon;
-  external?: boolean;
-};
-
-const QUICK_LINKS: QuickLink[] = [
-  {
-    title: "Candidater",
-    desc: "Rejoins la communauté et postule à l'un de nos départements.",
-    href: "/candidater",
-    icon: UserPlus,
-  },
-  {
-    title: "Règlement",
-    desc: "Les règles du serveur à connaître avant de rôleplay.",
-    href: "/reglement",
-    icon: ScrollText,
-  },
-  {
-    title: "Roster",
-    desc: "L'annuaire des membres et de leurs grades.",
-    href: "/roster",
-    icon: Users,
-  },
-  {
-    title: "Mon grade",
-    desc: "Connecte-toi avec Discord pour voir ton rôle actuel.",
-    href: "/profil",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Sessions RP",
-    desc: "Les prochains événements et sessions organisées.",
-    href: "/sessions",
-    icon: CalendarDays,
-  },
-  {
-    title: "Discord",
-    desc: "Rejoins le serveur officiel California Law Keepers.",
-    href: DISCORD_INVITE_URL,
-    icon: MessageCircle,
-    external: true,
-  },
-];
-
 const CATEGORY_STYLES: Record<Department["category"], { badge: string; icon: string; iconBg: string; border: string; hoverBorder: string }> = {
   "Forces de l'ordre": {
     badge: "bg-clk-accent/10 text-clk-accent",
@@ -190,33 +136,7 @@ export default async function Home() {
       <LiveWidget />
       <ServerStats />
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {QUICK_LINKS.map(({ title, desc, href, icon: Icon, external }) => {
-            const cardClass =
-              "group rounded-xl border border-border border-t-2 border-t-clk-gold bg-background-elevated p-6 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-clk-accent/40 hover:border-t-clk-gold hover:shadow-[0_18px_50px_-12px_rgb(122_162_247/0.35)]";
-            const content = (
-              <>
-                <span className="flex h-14 w-14 items-center justify-center rounded-md bg-clk-accent/10 transition-all duration-500 group-hover:scale-110 group-hover:bg-clk-accent/20">
-                  <Icon className="h-7 w-7 text-clk-accent" strokeWidth={1.75} />
-                </span>
-                <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm text-foreground-muted">{desc}</p>
-              </>
-            );
-
-            return external ? (
-              <a key={title} href={href} target="_blank" rel="noreferrer" className={cardClass}>
-                {content}
-              </a>
-            ) : (
-              <Link key={title} href={href} className={cardClass}>
-                {content}
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      <JoinJourney />
 
       {canSeeDesktopApp && (
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
