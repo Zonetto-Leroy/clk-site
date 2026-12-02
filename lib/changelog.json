@@ -1,5 +1,15 @@
 [
   {
+    "hash": "42e80ee",
+    "date": "2026-12-02",
+    "message": "Monte la vidéo des véhicules sous le hero et explique le serveur"
+  },
+  {
+    "hash": "6943849",
+    "date": "2026-12-02",
+    "message": "Met à jour le journal des changements du site"
+  },
+  {
     "hash": "a49b96b",
     "date": "2026-12-02",
     "message": "Masque l'adresse du serveur et lance la vidéo sans pause"
@@ -88,15 +98,5 @@
     "hash": "dd2b00b",
     "date": "2026-10-26",
     "message": "Ajoute le logo AMR sur le site"
-  },
-  {
-    "hash": "2957ecc",
-    "date": "2026-10-26",
-    "message": "Ajoute AMR comme département/rôle whitelist (sessions + candidature)"
-  },
-  {
-    "hash": "fbcc7d0",
-    "date": "2026-10-18",
-    "message": "Fait passer le redemarrage distant du bot par Redis, plus par HTTP direct"
   }
 ]
