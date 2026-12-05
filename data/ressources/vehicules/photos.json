@@ -1,0 +1,821 @@
+{
+  "488": {
+    "fichier": "488.jpg",
+    "titre": "Ferrari 488 spider- Exterior.jpg",
+    "auteur": "Ferrari",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_488_spider-_Exterior.jpg"
+  },
+  "09tahoe": {
+    "fichier": "09tahoe.jpg",
+    "titre": "2009 Chevrolet Tahoe Hybrid 4x4, front left, 12-01-2022.jpg",
+    "auteur": "MercurySable99",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2009_Chevrolet_Tahoe_Hybrid_4x4,_front_left,_12-01-2022.jpg"
+  },
+  "15tahoe": {
+    "fichier": "15tahoe.jpg",
+    "titre": "2015 Chevrolet Tahoe LT 5.3L front 3.24.19.jpg",
+    "auteur": "Kevauto",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2015_Chevrolet_Tahoe_LT_5.3L_front_3.24.19.jpg"
+  },
+  "16challenger": {
+    "fichier": "16challenger.jpg",
+    "titre": "Dodge Challenger Eté2016.jpg",
+    "auteur": "Pierre André Leclercq",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dodge_Challenger_Et%C3%A92016.jpg"
+  },
+  "16charger": {
+    "fichier": "16charger.jpg",
+    "titre": "Dodge Charger Eté2016.jpg",
+    "auteur": "PIERRE ANDRE LECLERCQ",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dodge_Charger_Et%C3%A92016.jpg"
+  },
+  "17civict": {
+    "fichier": "17civict.jpg",
+    "titre": "Brazilian Honda Civic touring 2017.jpg",
+    "auteur": "JasonVogel",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Brazilian_Honda_Civic_touring_2017.jpg"
+  },
+  "180sx": {
+    "fichier": "180sx.jpg",
+    "titre": "Nissan 180SX TYPE X (E-RPS13) rear.jpg",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_180SX_TYPE_X_(E-RPS13)_rear.jpg"
+  },
+  "2020ss": {
+    "fichier": "2020ss.jpg",
+    "titre": "White '16-18 Chevrolet Camaro SS in Vegas Neighborhood.jpg",
+    "auteur": "Noah Wulf",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:White_%2716-18_Chevrolet_Camaro_SS_in_Vegas_Neighborhood.jpg"
+  },
+  "650s": {
+    "fichier": "650s.jpg",
+    "titre": "The frontview of McLaren 650S COUPE (1).JPG",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_frontview_of_McLaren_650S_COUPE_(1).JPG"
+  },
+  "675lt": {
+    "fichier": "675lt.jpg",
+    "titre": "2016 McLaren 675LT Coupe LC22.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_McLaren_675LT_Coupe_LC22.jpg"
+  },
+  "718caymans": {
+    "fichier": "718caymans.jpg",
+    "titre": "2018 Porsche 718 Cayman.jpg",
+    "auteur": "多多123",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2018_Porsche_718_Cayman.jpg"
+  },
+  "720s": {
+    "fichier": "720s.jpg",
+    "titre": "McLaren 720S, IAA 2017, (1Y7A3406).jpg",
+    "auteur": "Matti Blume",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:McLaren_720S,_IAA_2017,_(1Y7A3406).jpg"
+  },
+  "agerars": {
+    "fichier": "agerars.jpg",
+    "titre": "2017 Koenigsegg Agera RS T SCD24.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2017_Koenigsegg_Agera_RS_T_SCD24.jpg"
+  },
+  "ap2": {
+    "fichier": "ap2.jpg",
+    "titre": "Honda S2000 AP2 (Bahrain).jpg",
+    "auteur": "Mohammed Hamad",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Honda_S2000_AP2_(Bahrain).jpg"
+  },
+  "ast": {
+    "fichier": "ast.jpg",
+    "titre": "An 2013 Aston Martin Vanquish V12.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:An_2013_Aston_Martin_Vanquish_V12.jpg"
+  },
+  "bbentayga": {
+    "fichier": "bbentayga.jpg",
+    "titre": "Bentley Bentayga 2015 - front.jpg",
+    "auteur": "DeFacto",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bentley_Bentayga_2015_-_front.jpg"
+  },
+  "bolide": {
+    "fichier": "bolide.jpg",
+    "titre": "Bugatti Bolide in Tarbfarben.jpg",
+    "auteur": "Santaclaus93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bugatti_Bolide_in_Tarbfarben.jpg"
+  },
+  "C7": {
+    "fichier": "C7.jpg",
+    "titre": "2014 Chevrolet Corvette C7 Stingray Convertible.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2014_Chevrolet_Corvette_C7_Stingray_Convertible.jpg"
+  },
+  "camrs17": {
+    "fichier": "camrs17.jpg",
+    "titre": "2017 Chevrolet Camaro 2LT coupe with RS package, front left, 05-24-2025.jpg",
+    "auteur": "MercurySable99",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2017_Chevrolet_Camaro_2LT_coupe_with_RS_package,_front_left,_05-24-2025.jpg"
+  },
+  "cats": {
+    "fichier": "cats.jpg",
+    "titre": "Cadillac ATS -V coupe avant (23855921054).jpg",
+    "auteur": "Zytonits",
+    "licence": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cadillac_ATS_-V_coupe_avant_(23855921054).jpg"
+  },
+  "cesc21": {
+    "fichier": "cesc21.jpg",
+    "titre": "2021 Cadillac Escalade rear.jpg",
+    "auteur": "Baron Maddock",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2021_Cadillac_Escalade_rear.jpg"
+  },
+  "CGT": {
+    "fichier": "CGT.jpg",
+    "titre": "Porsche Carrera GT 980 GT Silver Metallic (25).jpg",
+    "auteur": "Damian B Oh",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Porsche_Carrera_GT_980_GT_Silver_Metallic_(25).jpg"
+  },
+  "cgts": {
+    "fichier": "cgts.jpg",
+    "titre": "2020 Bentley Continental GT V8 Convertible in Dark Sapphire, front left.jpg",
+    "auteur": "Mr.choppers",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020_Bentley_Continental_GT_V8_Convertible_in_Dark_Sapphire,_front_left.jpg"
+  },
+  "corvettec5z06": {
+    "fichier": "corvettec5z06.jpg",
+    "titre": "2004 Chevrolet Corvette C5 Z06 Le Mans Edition.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2004_Chevrolet_Corvette_C5_Z06_Le_Mans_Edition.jpg"
+  },
+  "czr1": {
+    "fichier": "czr1.jpg",
+    "titre": "2009 gray Chevrolet Corvette C6 ZR1 front.JPG",
+    "auteur": "BrokenSphere",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2009_gray_Chevrolet_Corvette_C6_ZR1_front.JPG"
+  },
+  "demon": {
+    "fichier": "demon.jpg",
+    "titre": "Geiger Dodge Demon, TWB 2018, Friedrichshafen (OW1A0632).jpg",
+    "auteur": "Matti Blume",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Geiger_Dodge_Demon,_TWB_2018,_Friedrichshafen_(OW1A0632).jpg"
+  },
+  "e34": {
+    "fichier": "e34.jpg",
+    "titre": "BMW M5 (1993) (53686112505).jpg",
+    "auteur": "Charles from Port Chester, New York",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW_M5_(1993)_(53686112505).jpg"
+  },
+  "esprit02": {
+    "fichier": "esprit02.jpg",
+    "titre": "2002 Lotus Esprit V8 Turbo.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2002_Lotus_Esprit_V8_Turbo.jpg"
+  },
+  "f150": {
+    "fichier": "f150.jpg",
+    "titre": "2012 Ford F150 SVT Raptor Supercab pickup (8452020579).jpg",
+    "auteur": "sv1ambo",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2012_Ford_F150_SVT_Raptor_Supercab_pickup_(8452020579).jpg"
+  },
+  "f15078": {
+    "fichier": "f15078.jpg",
+    "titre": "1977 Ford F-100 Ranger XLT Pickup (28517814952).jpg",
+    "auteur": "Sicnag",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1977_Ford_F-100_Ranger_XLT_Pickup_(28517814952).jpg"
+  },
+  "f430s": {
+    "fichier": "f430s.jpg",
+    "titre": "Ferrari F430 Scuderia 1X7A7332.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_F430_Scuderia_1X7A7332.jpg"
+  },
+  "fc3s": {
+    "fichier": "fc3s.jpg",
+    "titre": "1990 Mazda RX7 FC3S Modified.jpg",
+    "auteur": "Chwkrx7",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:1990_Mazda_RX7_FC3S_Modified.jpg"
+  },
+  "FGT": {
+    "fichier": "FGT.jpg",
+    "titre": "2005 Ford GT 7.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2005_Ford_GT_7.jpg"
+  },
+  "FK8": {
+    "fichier": "FK8.jpg",
+    "titre": "Honda CIVIC TYPE R (FK8).jpg",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Honda_CIVIC_TYPE_R_(FK8).jpg"
+  },
+  "fto": {
+    "fichier": "fto.jpg",
+    "titre": "Mitsubishi GF-DE3A FTO GP Version R (22081612352).jpg",
+    "auteur": "先従隗始",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mitsubishi_GF-DE3A_FTO_GP_Version_R_(22081612352).jpg"
+  },
+  "fxxk": {
+    "fichier": "fxxk.jpg",
+    "titre": "2015 Ferrari FXX-K in Shanghai.jpg",
+    "auteur": "emperornie",
+    "licence": "CC BY-SA 2.0 it",
+    "source": "https://commons.wikimedia.org/wiki/File:2015_Ferrari_FXX-K_in_Shanghai.jpg"
+  },
+  "g65": {
+    "fichier": "g65.jpg",
+    "titre": "Mercedes-Benz G65 V12 Brabus (10157490963).jpg",
+    "auteur": "nakhon100",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_G65_V12_Brabus_(10157490963).jpg"
+  },
+  "gl63": {
+    "fichier": "gl63.jpg",
+    "titre": "Mercedes-Benz GL63 AMG (X166) front.jpg",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_GL63_AMG_(X166)_front.jpg"
+  },
+  "gs350": {
+    "fichier": "gs350.jpg",
+    "titre": "LEXUS GS 350 F SPORT (L10) China.jpg",
+    "auteur": "Dinkun Chen",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:LEXUS_GS_350_F_SPORT_(L10)_China.jpg"
+  },
+  "gsxr19": {
+    "fichier": "gsxr19.jpg",
+    "titre": "Suzuki GSX-R1000R 40th.jpg",
+    "auteur": "MotorideSA",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuki_GSX-R1000R_40th.jpg"
+  },
+  "gt17": {
+    "fichier": "gt17.jpg",
+    "titre": "Ford GT (2nd generation) coupes IMG 0224.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ford_GT_(2nd_generation)_coupes_IMG_0224.jpg"
+  },
+  "gtr": {
+    "fichier": "gtr.jpg",
+    "titre": "Nissan GTR in Manufaktura - Łódź.jpg",
+    "auteur": "FranciszekWl",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_GTR_in_Manufaktura_-_%C5%81%C3%B3d%C5%BA.jpg"
+  },
+  "gtr96": {
+    "fichier": "gtr96.jpg",
+    "titre": "1996 McLaren F1 GTR 16R.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1996_McLaren_F1_GTR_16R.jpg"
+  },
+  "honcrx91": {
+    "fichier": "honcrx91.jpg",
+    "titre": "Honda CRX Si (1991) (53627286346).jpg",
+    "auteur": "Charles from Port Chester, New York",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Honda_CRX_Si_(1991)_(53627286346).jpg"
+  },
+  "huracanst": {
+    "fichier": "huracanst.jpg",
+    "titre": "Lamborghini Huracan Super Trofeo Evo (IMG 9867).jpg",
+    "auteur": "Terragio67",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Huracan_Super_Trofeo_Evo_(IMG_9867).jpg"
+  },
+  "I8": {
+    "fichier": "I8.jpg",
+    "titre": "NY15.BMWi8.jpg",
+    "auteur": "Ekem",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:NY15.BMWi8.jpg"
+  },
+  "is350mod": {
+    "fichier": "is350mod.jpg",
+    "titre": "'14 Lexus IS 350 (MIAS '14).jpg",
+    "auteur": "Bull-Doser",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:%2714_Lexus_IS_350_(MIAS_%2714).jpg"
+  },
+  "jeep2012": {
+    "fichier": "jeep2012.jpg",
+    "titre": "2012 Jeep Wrangler Sport (32820991853).jpg",
+    "auteur": "GPS 56 from New Zealand",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2012_Jeep_Wrangler_Sport_(32820991853).jpg"
+  },
+  "jeepreneg": {
+    "fichier": "jeepreneg.jpg",
+    "titre": "Jeep Renegade, GIMS 2019, Le Grand-Saconnex (GIMS0538).jpg",
+    "auteur": "Matti Blume",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeep_Renegade,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0538).jpg"
+  },
+  "katana": {
+    "fichier": "katana.jpg",
+    "titre": "Suzuki Katana 1000.jpg",
+    "auteur": "AlbertoSossella",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Suzuki_Katana_1000.jpg"
+  },
+  "lambose": {
+    "fichier": "lambose.jpg",
+    "titre": "Lamborghini Sesto Elemento.jpg",
+    "auteur": "Sébastien Rondet",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Sesto_Elemento.jpg"
+  },
+  "levante": {
+    "fichier": "levante.jpg",
+    "titre": "Maserati Levante Trofeo 1X7A7437.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Maserati_Levante_Trofeo_1X7A7437.jpg"
+  },
+  "logan": {
+    "fichier": "logan.jpg",
+    "titre": "2023 Dacia Logan III IMG 9678.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2023_Dacia_Logan_III_IMG_9678.jpg"
+  },
+  "lp700r": {
+    "fichier": "lp700r.jpg",
+    "titre": "Lamborghini Aventador Lp700 4 Roadster Grigio Titans Mexico City (70036277).jpeg",
+    "auteur": "Aarón Rueda Bracamontes",
+    "licence": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_Lp700_4_Roadster_Grigio_Titans_Mexico_City_(70036277).jpeg"
+  },
+  "lrrr": {
+    "fichier": "lrrr.jpg",
+    "titre": "1973 Land Rover Range Rover 3.5.jpg",
+    "auteur": "Vauxford",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1973_Land_Rover_Range_Rover_3.5.jpg"
+  },
+  "m2": {
+    "fichier": "m2.jpg",
+    "titre": "2016 BMW M2 Auto 2.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_BMW_M2_Auto_2.jpg"
+  },
+  "m3e36": {
+    "fichier": "m3e36.jpg",
+    "titre": "1997 BMW M3.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1997_BMW_M3.jpg"
+  },
+  "m3e92": {
+    "fichier": "m3e92.jpg",
+    "titre": "2008 BMW M3 E92 Silver SP23.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2008_BMW_M3_E92_Silver_SP23.jpg"
+  },
+  "m3f80": {
+    "fichier": "m3f80.jpg",
+    "titre": "BMW M3 F80 (15608871227).jpg",
+    "auteur": "nakhon100",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW_M3_F80_(15608871227).jpg"
+  },
+  "m4f82": {
+    "fichier": "m4f82.jpg",
+    "titre": "BMW M4 F82, Tour Auto 2015, Toulouse.jpg",
+    "auteur": "Handelsgeselschaft",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW_M4_F82,_Tour_Auto_2015,_Toulouse.jpg"
+  },
+  "maj350": {
+    "fichier": "maj350.jpg",
+    "titre": "Nissan CBA-Z33 Fairlady Z - Nissan XXA-Z33 Fairlady Z (23100111185).jpg",
+    "auteur": "先従隗始",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_CBA-Z33_Fairlady_Z_-_Nissan_XXA-Z33_Fairlady_Z_(23100111185).jpg"
+  },
+  "maj935": {
+    "fichier": "maj935.jpg",
+    "titre": "PORSCHE 935 Moby Dick 1978 - Le Mans Classic 2012 - (7528913470).jpg",
+    "auteur": "Nicolas Serre",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:PORSCHE_935_Moby_Dick_1978_-_Le_Mans_Classic_2012_-_(7528913470).jpg"
+  },
+  "majfd": {
+    "fichier": "majfd.jpg",
+    "titre": "Mazda RX-7 of Mike Whiddett at the 2026 Adelaide Motorsport Festival (DSCF2622).jpg",
+    "auteur": "Yu Chu Chin",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mazda_RX-7_of_Mike_Whiddett_at_the_2026_Adelaide_Motorsport_Festival_(DSCF2622).jpg"
+  },
+  "mbc63": {
+    "fichier": "mbc63.jpg",
+    "titre": "2012 Mercedes-Benz C63 AMG Black Series.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2012_Mercedes-Benz_C63_AMG_Black_Series.jpg"
+  },
+  "mcst": {
+    "fichier": "mcst.jpg",
+    "titre": "2020 McLaren Speedtail 4.0 Rear.jpg",
+    "auteur": "Liam Walker",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020_McLaren_Speedtail_4.0_Rear.jpg"
+  },
+  "miata3": {
+    "fichier": "miata3.jpg",
+    "titre": "1989–1997 Mazda MX-5 Miata.jpg",
+    "auteur": "LouieRBLX",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1989%E2%80%931997_Mazda_MX-5_Miata.jpg"
+  },
+  "models": {
+    "fichier": "models.jpg",
+    "titre": "2016 Tesla Model S P90D hatchback (25516833161).jpg",
+    "auteur": "Jeremy from Sydney, Australia",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_Tesla_Model_S_P90D_hatchback_(25516833161).jpg"
+  },
+  "mp412c": {
+    "fichier": "mp412c.jpg",
+    "titre": "McLaren MP4-12C, Kingsville, Ontario, 2025-06-29.jpg",
+    "auteur": "Crisco 1492",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:McLaren_MP4-12C,_Kingsville,_Ontario,_2025-06-29.jpg"
+  },
+  "na1": {
+    "fichier": "na1.jpg",
+    "titre": "Honda NSX Type R (NA1) front.JPG",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Honda_NSX_Type_R_(NA1)_front.JPG"
+  },
+  "nis15": {
+    "fichier": "nis15.jpg",
+    "titre": "Nissan Silvia S15 Spec R in Europe.png",
+    "auteur": "Razorback 69",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_Silvia_S15_Spec_R_in_Europe.png"
+  },
+  "nzp": {
+    "fichier": "nzp.jpg",
+    "titre": "Nissan 370Z Roadster 1X7A7274.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_370Z_Roadster_1X7A7274.jpg"
+  },
+  "passat": {
+    "fichier": "passat.jpg",
+    "titre": "Volkswagen Passat Variant B9 IAA 2023 1X7A0654.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_Passat_Variant_B9_IAA_2023_1X7A0654.jpg"
+  },
+  "pm19": {
+    "fichier": "pm19.jpg",
+    "titre": "Porsche Macan Turbo at IAA 2019 IMG 0259.jpg",
+    "auteur": "Alexander Migl",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Porsche_Macan_Turbo_at_IAA_2019_IMG_0259.jpg"
+  },
+  "r820": {
+    "fichier": "r820.jpg",
+    "titre": "Audi-R8-V10-Front.jpg",
+    "auteur": "1994McLarenF1",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi-R8-V10-Front.jpg"
+  },
+  "r8ppi": {
+    "fichier": "r8ppi.jpg",
+    "titre": "2013 Audi R8 Quattro V10.jpg",
+    "auteur": "Ddoherty958",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2013_Audi_R8_Quattro_V10.jpg"
+  },
+  "ram2500": {
+    "fichier": "ram2500.jpg",
+    "titre": "1999 Dodge Ram Cab 2500 4x4 stakebed.jpg",
+    "auteur": "Mr.choppers",
+    "licence": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1999_Dodge_Ram_Cab_2500_4x4_stakebed.jpg"
+  },
+  "raptor2017": {
+    "fichier": "raptor2017.jpg",
+    "titre": "2017 Ford F150 Raptor.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2017_Ford_F150_Raptor.jpg"
+  },
+  "rcf": {
+    "fichier": "rcf.jpg",
+    "titre": "2014 Lexus RCF (16326196736).jpg",
+    "auteur": "GPS 56 from New Zealand",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2014_Lexus_RCF_(16326196736).jpg"
+  },
+  "rculi": {
+    "fichier": "rculi.jpg",
+    "titre": "Rolls-Royce Cullinan 007.jpg",
+    "auteur": "Jengtingchen",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rolls-Royce_Cullinan_007.jpg"
+  },
+  "regera": {
+    "fichier": "regera.jpg",
+    "titre": "Koenigsegg Regera White.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Koenigsegg_Regera_White.jpg"
+  },
+  "rrevoque": {
+    "fichier": "rrevoque.jpg",
+    "titre": "Land Rover Range Rover Evoque Convertible 2016 - side.jpg",
+    "auteur": "DeFacto",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Land_Rover_Range_Rover_Evoque_Convertible_2016_-_side.jpg"
+  },
+  "rrphantom": {
+    "fichier": "rrphantom.jpg",
+    "titre": "Rolls-Royce Phantom, Geneva International Motor Show 2018, Le Grand-Saconnex (1X7A1220).jpg",
+    "auteur": "Matti Blume",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Rolls-Royce_Phantom,_Geneva_International_Motor_Show_2018,_Le_Grand-Saconnex_(1X7A1220).jpg"
+  },
+  "rs6": {
+    "fichier": "rs6.jpg",
+    "titre": "Audi rs6 performance 2016 c7 4g.jpg",
+    "auteur": "Sestmedia",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi_rs6_performance_2016_c7_4g.jpg"
+  },
+  "RS72020": {
+    "fichier": "RS72020.jpg",
+    "titre": "2020 Audi RS7 Vorsprung TFSi MHEV Quattro Auto.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020_Audi_RS7_Vorsprung_TFSi_MHEV_Quattro_Auto.jpg"
+  },
+  "rsvr16": {
+    "fichier": "rsvr16.jpg",
+    "titre": "2016 Range Rover Sport SVR Auto Overfinch Un-Limited Edition.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2016_Range_Rover_Sport_SVR_Auto_Overfinch_Un-Limited_Edition.jpg"
+  },
+  "s14": {
+    "fichier": "s14.jpg",
+    "titre": "Nissan Silvia K’s.jpg",
+    "auteur": "PH Car Spotter",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_Silvia_K%E2%80%99s.jpg"
+  },
+  "sandero": {
+    "fichier": "sandero.jpg",
+    "titre": "Dacia Sandero III 1X7A0329.jpg",
+    "auteur": "Alexander Migl",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Dacia_Sandero_III_1X7A0329.jpg"
+  },
+  "senna": {
+    "fichier": "senna.jpg",
+    "titre": "2019 McLaren Senna SCD23.jpg",
+    "auteur": "MrWalkr",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2019_McLaren_Senna_SCD23.jpg"
+  },
+  "Skyline": {
+    "fichier": "Skyline.jpg",
+    "titre": "The rearview of Nissan SKYLINE GT-R (BNR34).jpg",
+    "auteur": "Tokumeigakarinoaoshima",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_rearview_of_Nissan_SKYLINE_GT-R_(BNR34).jpg"
+  },
+  "sl500": {
+    "fichier": "sl500.jpg",
+    "titre": "1995 Mercedes-Benz SL500 (R129) Brabus Hardtop Roadster.jpg",
+    "auteur": "Coolalabright",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1995_Mercedes-Benz_SL500_(R129)_Brabus_Hardtop_Roadster.jpg"
+  },
+  "sq72016": {
+    "fichier": "sq72016.jpg",
+    "titre": "Audi SQ7 (29838807950crop).jpg",
+    "auteur": "Alexandre Prévot from Nancy, France",
+    "licence": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi_SQ7_(29838807950crop).jpg"
+  },
+  "SRT4": {
+    "fichier": "SRT4.jpg",
+    "titre": "2004 Dodge Neon SRT-4.jpg",
+    "auteur": "Greg Gjerdingen",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2004_Dodge_Neon_SRT-4.jpg"
+  },
+  "srt8": {
+    "fichier": "srt8.jpg",
+    "titre": "2015 Jeep Grand Cherokee (WK2 MY15) SRT wagon (23194975310).jpg",
+    "auteur": "Jeremy from Sydney, Australia",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2015_Jeep_Grand_Cherokee_(WK2_MY15)_SRT_wagon_(23194975310).jpg"
+  },
+  "stepway": {
+    "fichier": "stepway.jpg",
+    "titre": "2019 Dacia Sandero Stepway Techroad Front.jpg",
+    "auteur": "Vauxford",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2019_Dacia_Sandero_Stepway_Techroad_Front.jpg"
+  },
+  "stingray": {
+    "fichier": "stingray.jpg",
+    "titre": "Chevrolet Corvette C8 IAA 2021 1X7A0156.jpg",
+    "auteur": "Alexander Migl",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_C8_IAA_2021_1X7A0156.jpg"
+  },
+  "subisti08": {
+    "fichier": "subisti08.jpg",
+    "titre": "2008 Subaru WRX STI rear.jpg",
+    "auteur": "IFCAR",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:2008_Subaru_WRX_STI_rear.jpg"
+  },
+  "subwrx": {
+    "fichier": "subwrx.jpg",
+    "titre": "2004 Subaru Impreza WRX STi Type UK.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2004_Subaru_Impreza_WRX_STi_Type_UK.jpg"
+  },
+  "svj63": {
+    "fichier": "svj63.jpg",
+    "titre": "Lamborghini Aventador SVJ Roadster IMG 9580.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_SVJ_Roadster_IMG_9580.jpg"
+  },
+  "svx": {
+    "fichier": "svx.jpg",
+    "titre": "Subaru Alcyone SVX 1.jpg",
+    "auteur": "Auteur inconnu",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Subaru_Alcyone_SVX_1.jpg"
+  },
+  "taycan": {
+    "fichier": "taycan.jpg",
+    "titre": "2020 Porsche Taycan Turbo S (21742).jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020_Porsche_Taycan_Turbo_S_(21742).jpg"
+  },
+  "tltypes": {
+    "fichier": "tltypes.jpg",
+    "titre": "Acura TL Type S -- 08-21-2009.jpg",
+    "auteur": "IFCAR",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Acura_TL_Type_S_--_08-21-2009.jpg"
+  },
+  "tmodel": {
+    "fichier": "tmodel.jpg",
+    "titre": "Tesla Model 3 (2023) Autofrühling Ulm IMG 9282.jpg",
+    "auteur": "Alexander-93",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg"
+  },
+  "tr22": {
+    "fichier": "tr22.jpg",
+    "titre": "Tesla roadster 2020 prototype.jpg",
+    "auteur": "Smnt",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tesla_roadster_2020_prototype.jpg"
+  },
+  "ttrs": {
+    "fichier": "ttrs.jpg",
+    "titre": "Audi TT RS (4372802263).jpg",
+    "auteur": "nakhon100",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Audi_TT_RS_(4372802263).jpg"
+  },
+  "twingo": {
+    "fichier": "twingo.jpg",
+    "titre": "Renault Twingo Liberty, Generation 1 (2017-07-28 Sp).JPG",
+    "auteur": "Lothar Spurzem",
+    "licence": "CC BY-SA 2.0 de",
+    "source": "https://commons.wikimedia.org/wiki/File:Renault_Twingo_Liberty,_Generation_1_(2017-07-28_Sp).JPG"
+  },
+  "wildtrak": {
+    "fichier": "wildtrak.jpg",
+    "titre": "2021 Ford Bronco Wildtrak 4-door soft-top front close-up.jpg",
+    "auteur": "Nathan Dimartino",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2021_Ford_Bronco_Wildtrak_4-door_soft-top_front_close-up.jpg"
+  },
+  "wmfenyr": {
+    "fichier": "wmfenyr.jpg",
+    "titre": "W Motors Fenyr Supersport III Genf 2018.jpg",
+    "auteur": "Alexander Migl",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:W_Motors_Fenyr_Supersport_III_Genf_2018.jpg"
+  },
+  "x6m": {
+    "fichier": "x6m.jpg",
+    "titre": "BMW X6M F86 (28004084531).jpg",
+    "auteur": "Danny Galvez from Pinoso, España",
+    "licence": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW_X6M_F86_(28004084531).jpg"
+  },
+  "xc90": {
+    "fichier": "xc90.jpg",
+    "titre": "VOLVO XC90 T8 II China.jpg",
+    "auteur": "Dinkun Chen",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:VOLVO_XC90_T8_II_China.jpg"
+  },
+  "yFe458i1": {
+    "fichier": "yFe458i1.jpg",
+    "titre": "Ferrari 458 Italia, Toulouse.jpg",
+    "auteur": "Handelsgeselschaft",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Italia,_Toulouse.jpg"
+  },
+  "yFe458i2": {
+    "fichier": "yFe458i2.jpg",
+    "titre": "Ferrari 458 Speciale -.jpg",
+    "auteur": "MotorBlog",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Speciale_-.jpg"
+  },
+  "yFe458s1X": {
+    "fichier": "yFe458s1X.jpg",
+    "titre": "Ferrari 458 Spider.jpg",
+    "auteur": "Autoviva",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Spider.jpg"
+  },
+  "yFe458s2X": {
+    "fichier": "yFe458s2X.jpg",
+    "titre": "Ferrari 458 Speciale Aperta monaco.jpg",
+    "auteur": "Calreyn88",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Speciale_Aperta_monaco.jpg"
+  },
+  "yFeF12A": {
+    "fichier": "yFeF12A.jpg",
+    "titre": "Ferrari F60 America - Museo Ferrari (17514670344).jpg",
+    "auteur": "Rahil Rupawala",
+    "licence": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrari_F60_America_-_Museo_Ferrari_(17514670344).jpg"
+  },
+  "yPG205t16A": {
+    "fichier": "yPG205t16A.jpg",
+    "titre": "Peugeot 205 Turbo 16 Rallye Evo1 03.jpg",
+    "auteur": "Arnaud 25",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Peugeot_205_Turbo_16_Rallye_Evo1_03.jpg"
+  },
+  "z32": {
+    "fichier": "z32.jpg",
+    "titre": "Nissan 300ZX (Z32) Washington DC Metro Area, USA (1).jpg",
+    "auteur": "OWS Photography",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nissan_300ZX_(Z32)_Washington_DC_Metro_Area,_USA_(1).jpg"
+  },
+  "z419": {
+    "fichier": "z419.jpg",
+    "titre": "2019 BMW Z4 sDrive M40i Sport.jpg",
+    "auteur": "Chanokchon",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2019_BMW_Z4_sDrive_M40i_Sport.jpg"
+  }
+}

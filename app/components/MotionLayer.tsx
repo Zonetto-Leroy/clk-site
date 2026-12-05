@@ -35,12 +35,22 @@ function useSmoothScroll(pathname: string) {
   }, [pathname]);
 }
 
-/** Apparition au défilement : marque les éléments hors écran, les dévoile en cascade à leur arrivée. */
+/**
+ * Apparition au défilement : les éléments encore sous l'écran montent et se dévoilent en cascade
+ * quand ils arrivent. Animation faite en JavaScript (Web Animations), sans jamais toucher aux
+ * attributs ni aux classes des éléments : la page rendue par le serveur et celle que React
+ * reprend restent identiques (aucune erreur d'hydratation, même sur les pages chargées en
+ * plusieurs morceaux).
+ */
 function useReveal(pathname: string) {
   useEffect(() => {
     if (FULLSCREEN_ROUTES.includes(pathname)) return;
-    const root = document.documentElement;
-    root.classList.add("clk-reveal-ready");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const seen = new WeakSet<Element>();
+    const hidden = calm
+      ? { opacity: 0 }
+      : { opacity: 0, transform: "translateY(32px)", filter: "blur(6px)" };
+    const shown = calm ? { opacity: 1 } : { opacity: 1, transform: "none", filter: "none" };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -48,32 +58,26 @@ function useReveal(pathname: string) {
         entries
           .filter((e) => e.isIntersecting)
           .forEach((entry, i) => {
-            const el = entry.target as HTMLElement;
-            el.style.setProperty("--reveal-delay", `${Math.min(i, MAX_STAGGER) * STAGGER_MS}ms`);
-            el.classList.add("is-revealed");
-            observer.unobserve(el);
-            // Une fois arrivé, l'élément redevient normal (ses propres transitions au survol reprennent).
-            window.setTimeout(() => {
-              el.removeAttribute("data-reveal");
-              el.classList.remove("is-revealed");
-              el.style.removeProperty("--reveal-delay");
-            }, 1100 + Math.min(i, MAX_STAGGER) * STAGGER_MS);
+            observer.unobserve(entry.target);
+            entry.target.animate([hidden, shown], {
+              duration: calm ? 400 : 900,
+              delay: Math.min(i, MAX_STAGGER) * STAGGER_MS,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "backwards",
+            });
           });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      // Déclenché un peu avant l'entrée à l'écran : l'élément est déjà masqué quand il apparaît.
+      { rootMargin: "0px 0px 15% 0px", threshold: 0 }
     );
 
     const mark = () => {
-      const viewportBottom = window.innerHeight;
+      const limit = window.innerHeight;
       document.querySelectorAll<HTMLElement>(`${AUTO_REVEAL}, main [data-reveal]`).forEach((el) => {
-        if (el.dataset.revealSeen) return;
-        el.dataset.revealSeen = "1";
-        // Déjà visible au chargement : on le laisse tel quel (la transition de page l'a déjà animé).
-        if (el.getBoundingClientRect().top < viewportBottom * 0.92) {
-          el.removeAttribute("data-reveal");
-          return;
-        }
-        el.setAttribute("data-reveal", "");
+        if (seen.has(el)) return;
+        seen.add(el);
+        // Déjà à l'écran au chargement : rien à faire (la transition de page l'a animé).
+        if (el.getBoundingClientRect().top < limit) return;
         observer.observe(el);
       });
     };

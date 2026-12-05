@@ -110,21 +110,6 @@ body::before {
     transform: scale(0.96);
     transition-duration: 90ms;
   }
-
-  /* Apparition au défilement (RevealObserver) : l'élément monte et se dévoile en entrant à l'écran. */
-  html.clk-reveal-ready [data-reveal] {
-    transition:
-      opacity 900ms var(--clk-ease),
-      transform 900ms var(--clk-ease),
-      filter 900ms var(--clk-ease);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  html.clk-reveal-ready [data-reveal]:not(.is-revealed) {
-    opacity: 0;
-    transform: translateY(32px);
-    filter: blur(6px);
-  }
 }
 
 /* Lenis (défilement doux, SmoothScroll) */
@@ -228,15 +213,6 @@ html.lenis body {
     scroll-behavior: auto;
   }
 
-  html.clk-reveal-ready [data-reveal]:not(.is-revealed) {
-    transform: none;
-    filter: none;
-  }
-
-  html.clk-reveal-ready [data-reveal] {
-    transition-duration: 400ms;
-  }
-
   ::view-transition-old(.page-exit) {
     animation: clk-fade-only 180ms ease both reverse;
   }
@@ -337,5 +313,20 @@ html.lenis body {
       animation-timeline: view();
       animation-range: entry 10% cover 60%;
     }
+  }
+}
+
+/* Panneau de détail qui glisse depuis la droite (ressources staff). */
+@keyframes clk-drawer-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+.clk-drawer-right {
+  animation: clk-drawer-right 380ms var(--clk-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clk-drawer-right {
+    animation-name: clk-fade-only;
   }
 }

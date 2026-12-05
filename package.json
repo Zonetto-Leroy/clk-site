@@ -7,7 +7,8 @@
     "prebuild": "node scripts/generate-changelog.js",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "photos:vehicules": "node scripts/photos-vehicules.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

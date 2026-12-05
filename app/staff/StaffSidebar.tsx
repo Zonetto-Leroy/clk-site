@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
-import { Home, MessageSquare, ServerCog, ScrollText, UserX, CalendarDays, Megaphone, Menu, X, Bot } from "lucide-react";
+import { Home, MessageSquare, ServerCog, ScrollText, UserX, CalendarDays, Megaphone, Menu, X, Bot, Car, LibraryBig } from "lucide-react";
 import DiscordIcon from "@/app/components/icons/DiscordIcon";
+import { RESSOURCES } from "./ressources/pages";
+
+const RESSOURCE_ICONS = { car: Car };
 
 type NavItem = {
   href: string;
@@ -36,7 +39,12 @@ const NAV_CATEGORIES: NavCategory[] = [
   },
   {
     label: "Ressources",
-    items: [{ href: "/reglement", label: "Règlement public", icon: ScrollText }],
+    items: [
+      { href: "/staff/ressources", label: "Toutes les ressources", icon: LibraryBig },
+      // Une entrée par page déclarée dans app/staff/ressources/pages.ts
+      ...RESSOURCES.map((page) => ({ href: page.href, label: page.label, icon: RESSOURCE_ICONS[page.icon] })),
+      { href: "/reglement", label: "Règlement public", icon: ScrollText },
+    ],
   },
   {
     label: "Externe",
