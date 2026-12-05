@@ -1,5 +1,15 @@
 [
   {
+    "hash": "8b63be6",
+    "date": "2026-12-05",
+    "message": "Ajoute la catégorie Ressources du staff et la liste des véhicules"
+  },
+  {
+    "hash": "0be67bf",
+    "date": "2026-12-02",
+    "message": "Met à jour le journal des changements du site"
+  },
+  {
     "hash": "42e80ee",
     "date": "2026-12-02",
     "message": "Monte la vidéo des véhicules sous le hero et explique le serveur"
@@ -88,15 +98,5 @@
     "hash": "6dbdf0d",
     "date": "2026-10-26",
     "message": "Ajoute des presets de type dans le formulaire de session (Patrouille/Académie/Événement)"
-  },
-  {
-    "hash": "06c81ec",
-    "date": "2026-10-26",
-    "message": "Ajoute un onglet Académie sur /sessions avec vote Formateur/Assistant/Participant"
-  },
-  {
-    "hash": "dd2b00b",
-    "date": "2026-10-26",
-    "message": "Ajoute le logo AMR sur le site"
   }
 ]
