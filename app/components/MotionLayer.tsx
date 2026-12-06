@@ -10,8 +10,8 @@ const FULLSCREEN_ROUTES = ["/patrouilles"];
 // Ce qui apparaît au défilement, en plus de tout élément marqué data-reveal : les sections et les
 // cartes des grilles. Les éléments déjà à l'écran au chargement ne sont pas touchés (pas de clignement).
 const AUTO_REVEAL = "main section:not([data-no-reveal]), main .grid > *, main article";
-const STAGGER_MS = 80;
-const MAX_STAGGER = 6;
+const STAGGER_MS = 60;
+const MAX_STAGGER = 5;
 
 /** Défilement doux (Lenis) : molette et pavé tactile glissent au lieu de sauter. */
 function useSmoothScroll(pathname: string) {
@@ -36,7 +36,7 @@ function useSmoothScroll(pathname: string) {
 }
 
 /**
- * Apparition au défilement : les éléments encore sous l'écran montent et se dévoilent en cascade
+ * Apparition au défilement : les éléments encore sous l'écran apparaissent en cascade, en montant de 12 px,
  * quand ils arrivent. Animation faite en JavaScript (Web Animations), sans jamais toucher aux
  * attributs ni aux classes des éléments : la page rendue par le serveur et celle que React
  * reprend restent identiques (aucune erreur d'hydratation, même sur les pages chargées en
@@ -49,8 +49,8 @@ function useReveal(pathname: string) {
     const seen = new WeakSet<Element>();
     const hidden = calm
       ? { opacity: 0 }
-      : { opacity: 0, transform: "translateY(32px)", filter: "blur(6px)" };
-    const shown = calm ? { opacity: 1 } : { opacity: 1, transform: "none", filter: "none" };
+      : { opacity: 0, transform: "translateY(12px)" };
+    const shown = calm ? { opacity: 1 } : { opacity: 1, transform: "none" };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -60,7 +60,7 @@ function useReveal(pathname: string) {
           .forEach((entry, i) => {
             observer.unobserve(entry.target);
             entry.target.animate([hidden, shown], {
-              duration: calm ? 400 : 900,
+              duration: calm ? 300 : 500,
               delay: Math.min(i, MAX_STAGGER) * STAGGER_MS,
               easing: "cubic-bezier(0.22, 1, 0.36, 1)",
               fill: "backwards",

@@ -132,7 +132,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Sur Discord, /dispatch-account creer : ton identifiant et ton mot de passe s'affichent pour toi seul.",
       "Sur le site, ouvre le Terminal MDT et connecte-toi (session de 12 h).",
-      "Appels 911, unités en service et carte en direct sont sur le même écran ; les appels radio sont marqués 📻.",
+      "Appels 911, unités en service et carte en direct sont sur le même écran ; les appels vocaux tRadio ont une icône radio.",
       "Ligne de commande (F2) : ST 7A12 C6 change un statut, AS 7A12 7D12 affecte au postal, AIDE liste tout.",
     ],
     href: { label: "Ouvrir le terminal", url: "/patrouilles" },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Radio } from "lucide-react";
 import type { Call911 } from "@/lib/dispatchCalls";
 import type { LivePlayer } from "@/lib/livePlayer";
 import { PATROL_STATUS_META, type PatrolUnit } from "@/lib/patrolUnits";
@@ -48,7 +49,7 @@ function CallDetail({
       </div>
       {radio && (
         <p className="mt-2 rounded border px-2 py-1.5 font-mono text-[0.7rem] font-semibold" style={{ borderColor: radio.color, color: radio.color }}>
-          📻 Appel vocal tRadio · {radio.text}
+          <Radio className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" strokeWidth={1.5} />Appel vocal tRadio · {radio.text}
         </p>
       )}
       {call.message && (
@@ -195,7 +196,7 @@ export default function MdtCallsPanel({
                 <span className="font-bold">#{shortCallId(call)}</span>
                 <span className="text-foreground-muted">{clock(new Date(call.createdAt).getTime(), false)}</span>
                 <span className="font-semibold">{NATURE[call.service]}</span>
-                {radio && <span title={radio.text} style={{ color: radio.color }}>📻</span>}
+                {radio && <Radio className="h-3.5 w-3.5" strokeWidth={1.5} style={{ color: radio.color }} aria-label={radio.text} />}
                 <span className="ml-auto text-[0.65rem] font-semibold" style={{ color: state.color }}>
                   {state.label}
                 </span>

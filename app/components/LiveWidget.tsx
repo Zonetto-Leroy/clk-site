@@ -18,8 +18,8 @@ export default async function LiveWidget() {
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-clk-danger px-2 py-0.5 text-xs font-semibold uppercase text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-clk-danger">
+              <span className="h-1.5 w-1.5 rounded-full bg-clk-danger" />
               En direct
             </span>
             <span className="text-sm font-medium">{status.channelLogin}</span>

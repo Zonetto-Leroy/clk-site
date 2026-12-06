@@ -2,15 +2,16 @@ import type { ReactNode } from "react";
 import PageAccent from "./PageAccent";
 import type { AccentVariant } from "./PageAccentScene";
 
+// Étiquette au-dessus du titre : texte mono discret. Seul « danger » garde une couleur (accès refusé).
 const EYEBROW_TONES = {
-  gold: "border-clk-gold/40 bg-clk-gold/10 text-clk-gold",
-  accent: "border-clk-accent/40 bg-clk-accent/10 text-clk-accent",
-  danger: "border-clk-danger/40 bg-clk-danger/10 text-clk-danger",
+  gold: "text-foreground-muted",
+  accent: "text-foreground-muted",
+  danger: "text-clk-danger",
 };
 
 /**
  * En-tête commun à toutes les pages : petit objet 3D (insigne CLK ou comté de LA), étiquette,
- * grand titre en dégradé, texte d'introduction. Centré par défaut ; "left" pour les pages staff,
+ * grand titre, texte d'introduction. Centré par défaut ; "left" pour les pages staff,
  * l'objet 3D passe alors à droite.
  */
 export default function PageHeader({
@@ -36,19 +37,13 @@ export default function PageHeader({
   const text = (
     <div className={centered ? "text-center" : "min-w-0 flex-1"}>
       {eyebrow && (
-        <span
-          className={`inline-flex items-center rounded-full border px-4 py-1 text-xs font-semibold uppercase tracking-widest ${EYEBROW_TONES[eyebrowTone]}`}
-        >
-          {eyebrow}
-        </span>
+        <p className={`font-mono text-xs ${EYEBROW_TONES[eyebrowTone]}`}>{eyebrow}</p>
       )}
       <h1
-        className={`font-display text-4xl font-bold uppercase leading-[1.05] tracking-wide sm:text-5xl ${eyebrow ? "mt-4" : ""}`}
+        className={`font-display text-4xl font-medium uppercase leading-[1.05] tracking-wide sm:text-5xl ${eyebrow ? "mt-3" : ""}`}
       >
-        {/* Dégradé porté par un span : sur un titre de deux lignes, chaque ligne a son propre dégradé. */}
-        <span className="clk-title">{title}</span>
+        {title}
       </h1>
-      <div className={`clk-title-rule mt-4 ${centered ? "mx-auto" : ""}`} />
       {description && (
         <div className={`mt-4 text-foreground-muted ${centered ? "mx-auto max-w-2xl" : "max-w-2xl"}`}>{description}</div>
       )}

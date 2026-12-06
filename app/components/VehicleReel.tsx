@@ -125,7 +125,7 @@ export default function VehicleReel() {
 
   return (
     <div
-      className="group relative aspect-video overflow-hidden rounded-2xl border border-border bg-black shadow-[0_30px_80px_-30px_rgb(122_162_247/0.35)]"
+      className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black"
     >
       {/* Image d'attente tant que la boucle ne joue pas : image de la vidéo à 75 % (SUV de police, gyrophares). */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -147,10 +147,8 @@ export default function VehicleReel() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 sm:p-7">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-white/80 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-clk-danger" /> En service
-          </span>
-          <p className="mt-2 font-display text-2xl font-bold uppercase tracking-wide text-white drop-shadow sm:text-3xl">
+          <p className="font-mono text-xs text-white/70">Extraits du trailer officiel</p>
+          <p className="mt-1 font-display text-2xl font-medium uppercase tracking-wide text-white sm:text-3xl">
             Le parc CLK sur la route
           </p>
         </div>
@@ -158,7 +156,7 @@ export default function VehicleReel() {
           href={`https://youtu.be/${VIDEO_ID}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-black hover:bg-white"
+          className="inline-flex items-center gap-2 rounded-lg bg-white/90 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white"
         >
           <SquarePlay className="h-4 w-4 text-clk-danger" /> Trailer complet
         </a>

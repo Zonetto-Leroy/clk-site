@@ -17,7 +17,7 @@ import JoinJourney from "./components/JoinJourney";
 import VehicleReel from "./components/VehicleReel";
 import { DepartmentCoin, DepartmentCoinsProvider } from "./components/DepartmentCoins";
 import { fetchGalleryImages } from "@/lib/discord";
-import { getSession } from "@/lib/auth";
+import { getSession, isStaff } from "@/lib/auth";
 
 const DESKTOP_APP_URL = process.env.NEXT_PUBLIC_DESKTOP_APP_URL || "#";
 
@@ -89,28 +89,11 @@ const DEPARTMENTS: Department[] = [
   },
 ];
 
-const CATEGORY_STYLES: Record<Department["category"], { badge: string; icon: string; iconBg: string; border: string; hoverBorder: string }> = {
-  "Forces de l'ordre": {
-    badge: "bg-clk-accent/10 text-clk-accent",
-    icon: "text-clk-accent",
-    iconBg: "bg-clk-accent/10",
-    border: "border-t-clk-accent",
-    hoverBorder: "hover:border-clk-accent/60",
-  },
-  Secours: {
-    badge: "bg-clk-danger/10 text-clk-danger",
-    icon: "text-clk-danger",
-    iconBg: "bg-clk-danger/10",
-    border: "border-t-clk-danger",
-    hoverBorder: "hover:border-clk-danger/60",
-  },
-  Support: {
-    badge: "bg-clk-gold/10 text-clk-gold",
-    icon: "text-clk-gold",
-    iconBg: "bg-clk-gold/10",
-    border: "border-t-clk-gold",
-    hoverBorder: "hover:border-clk-gold/60",
-  },
+// La catégorie d'un département n'est plus qu'un point de couleur à côté de son nom.
+const CATEGORY_DOTS: Record<Department["category"], string> = {
+  "Forces de l'ordre": "bg-clk-accent",
+  Secours: "bg-clk-danger",
+  Support: "bg-clk-gold",
 };
 
 function shuffle<T>(items: T[]): T[] {
@@ -136,8 +119,7 @@ export default async function Home() {
 
       <section className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6">
         <div className="mx-auto mb-10 flex max-w-xl flex-col items-center text-center">
-          <span className="h-px w-12 bg-clk-gold" />
-          <h2 className="clk-title mt-4 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">Sur la route</h2>
+          <h2 className="font-display text-3xl font-medium uppercase tracking-wide sm:text-4xl">Sur la route</h2>
           <p className="mt-2 text-sm text-foreground-muted">
             Patrouilles, SUV, hélicoptère, engins des secours : les véhicules de CLK, extraits du trailer officiel.
           </p>
@@ -152,28 +134,19 @@ export default async function Home() {
 
       {canSeeDesktopApp && (
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-clk-accent/30 bg-clk-primary px-8 py-14 text-center sm:px-16">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{
-              background:
-                "radial-gradient(ellipse 500px 300px at 15% 20%, rgba(215,38,61,0.35), transparent 60%), radial-gradient(ellipse 400px 300px at 85% 90%, rgba(184,144,47,0.3), transparent 60%)",
-            }}
-          />
-          <div className="relative">
-            <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-white/80">
-              Nouveau
-            </span>
-            <h2 className="mt-4 font-display text-2xl font-semibold uppercase tracking-wide text-white sm:text-3xl">
+        <div className="rounded-2xl border border-border bg-clk-primary px-8 py-14 text-center sm:px-16">
+          <div>
+            <p className="font-mono text-xs text-white/70">Nouveau</p>
+            <h2 className="mt-3 font-display text-2xl font-medium uppercase tracking-wide text-white sm:text-3xl">
               Passer par l&apos;application ?
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm text-white/70">
-              La messagerie CLK dans une vraie application de bureau : salons, messages, mentions —
-              sans passer par le navigateur.
+              La messagerie CLK dans une vraie application de bureau : salons, messages, mentions, sans passer par
+              le navigateur.
             </p>
             <a
               href={DESKTOP_APP_URL}
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-clk-primary transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-medium text-clk-primary transition-colors hover:bg-white/90"
             >
               <Download className="h-4 w-4" strokeWidth={2} />
               Télécharger pour Windows
@@ -185,25 +158,23 @@ export default async function Home() {
 
       {galleryImages.length > 0 && (
         <section className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
-          <h2 className="clk-title mb-8 text-center font-display text-3xl font-bold uppercase tracking-wide">
-            Galerie
-          </h2>
+          <h2 className="mb-8 text-center font-display text-3xl font-medium uppercase tracking-wide">Galerie</h2>
           <HomeGalleryCarousel images={galleryImages} />
           <div className="mt-6 text-center">
-            <Link href="/galerie" className="text-sm font-semibold text-clk-danger hover:underline">
-              Voir toute la galerie →
+            <Link href="/galerie" className="text-sm font-medium text-foreground-muted transition-colors hover:text-foreground">
+              Voir toute la galerie
             </Link>
           </div>
         </section>
       )}
 
-      <ChangelogSection />
+      {/* Journal technique des mises à jour : utile à l'équipe, sans intérêt pour un visiteur. */}
+      {isStaff(session) && <ChangelogSection />}
 
-      <section className="border-t border-border bg-clk-primary/[0.03] py-20">
+      <section className="border-t border-border py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto flex max-w-xl flex-col items-center text-center">
-            <span className="h-px w-12 bg-clk-gold" />
-            <h2 className="clk-title mt-4 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">
+            <h2 className="font-display text-3xl font-medium uppercase tracking-wide sm:text-4xl">
               Départements
             </h2>
             <p className="mt-2 text-sm text-foreground-muted">
@@ -212,27 +183,26 @@ export default async function Home() {
           </div>
 
           <DepartmentCoinsProvider>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {DEPARTMENTS.map((dept) => {
-              const style = CATEGORY_STYLES[dept.category];
               return (
+                // .group : le survol de la carte fait tourner la pièce 3D (DepartmentCoin).
                 <div
                   key={dept.name}
-                  className={`group flex flex-col items-center rounded-lg border border-border border-t-2 ${style.border} bg-background-elevated p-6 text-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_18px_50px_-12px_rgb(0_0_0/0.6)] ${style.hoverBorder}`}
+                  className="group flex flex-col items-center rounded-xl border border-border bg-background-elevated p-6 text-center transition-colors hover:border-white/15"
                 >
                   {dept.logo ? (
                     <DepartmentCoin logo={dept.logo} alt={`Logo ${dept.name}`} />
                   ) : (
-                    <span className={`flex h-20 w-20 items-center justify-center rounded-md ${style.iconBg}`}>
-                      <dept.icon className={`h-9 w-9 ${style.icon}`} strokeWidth={1.75} />
+                    <span className="flex h-20 w-20 items-center justify-center rounded-lg bg-white/[0.04]">
+                      <dept.icon className="h-[18px] w-[18px] text-foreground-muted" strokeWidth={1.5} />
                     </span>
                   )}
-                  <span
-                    className={`mt-4 inline-flex items-center rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest ${style.badge}`}
-                  >
+                  <p className="mt-4 flex items-center gap-1.5 text-xs text-foreground-muted">
+                    <span className={`h-1.5 w-1.5 rounded-full ${CATEGORY_DOTS[dept.category]}`} />
                     {dept.category}
-                  </span>
-                  <h3 className="mt-3 font-display text-lg font-semibold">{dept.name}</h3>
+                  </p>
+                  <h3 className="mt-2 font-display text-lg font-medium uppercase tracking-wide">{dept.name}</h3>
                   <p className="text-xs text-foreground-muted">{dept.full}</p>
                   <p className="mt-2 text-sm text-foreground-muted">{dept.desc}</p>
                 </div>

@@ -101,7 +101,7 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between">
-              <span className="font-display text-sm font-semibold uppercase tracking-wide">Menu</span>
+              <span className="font-display text-sm font-medium uppercase tracking-wide">Menu</span>
               <button
                 onClick={() => setOpen(false)}
                 className="text-foreground-muted hover:text-foreground"
@@ -114,7 +114,7 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
             <nav className="space-y-6">
               {categories.map((category, index) => (
                 <div key={category.label} className="clk-drawer-item" style={{ animationDelay: `${80 + index * 60}ms` }}>
-                  <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                  <h3 className="px-3 text-xs text-foreground-muted">
                     {category.label}
                   </h3>
                   <div className="mt-2 space-y-0.5">
@@ -122,8 +122,8 @@ export default function PublicNav({ isStaffMember }: { isStaffMember: boolean })
                       const active = !item.external && pathname === item.href;
                       const className = `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                         active
-                          ? "bg-clk-danger/10 font-medium text-clk-danger"
-                          : "text-foreground-muted hover:translate-x-1 hover:bg-white/[0.05] hover:text-foreground"
+                          ? "bg-white/[0.07] font-medium text-foreground"
+                          : "text-foreground-muted hover:bg-white/[0.05] hover:text-foreground"
                       }`;
                       const Icon = item.icon;
 

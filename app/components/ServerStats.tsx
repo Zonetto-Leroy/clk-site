@@ -1,4 +1,4 @@
-import { Users, Radio, Sparkles } from "lucide-react";
+import { Users, Radio, Gem } from "lucide-react";
 import { fetchGuildStats } from "@/lib/discord";
 
 export default async function ServerStats() {
@@ -8,7 +8,7 @@ export default async function ServerStats() {
   const items = [
     { label: "Membres", value: stats.memberCount, icon: Users },
     { label: "En ligne", value: stats.onlineCount, icon: Radio },
-    { label: "Boosts", value: stats.boostCount, icon: Sparkles },
+    { label: "Boosts", value: stats.boostCount, icon: Gem },
   ];
 
   return (
@@ -16,10 +16,10 @@ export default async function ServerStats() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-10 px-4 py-6 sm:justify-between sm:px-6">
         {items.map(({ label, value, icon: Icon }) => (
           <div key={label} className="flex items-center gap-3">
-            <Icon className="h-6 w-6 text-clk-danger" strokeWidth={1.75} />
+            <Icon className="h-[18px] w-[18px] text-foreground-muted" strokeWidth={1.5} />
             <div>
-              <div className="font-display text-xl font-bold">{value.toLocaleString("fr-FR")}</div>
-              <div className="text-xs uppercase tracking-wide text-foreground-muted">{label}</div>
+              <div className="font-display text-xl font-medium tabular-nums">{value.toLocaleString("fr-FR")}</div>
+              <div className="text-xs text-foreground-muted">{label}</div>
             </div>
           </div>
         ))}
