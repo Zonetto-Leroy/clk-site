@@ -147,8 +147,7 @@ export default function VehicleReel() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 sm:p-7">
         <div>
-          <p className="font-mono text-xs text-white/70">Extraits du trailer officiel</p>
-          <p className="mt-1 font-display text-2xl font-medium uppercase tracking-wide text-white sm:text-3xl">
+          <p className="font-display text-2xl font-medium uppercase tracking-wide text-white sm:text-3xl">
             Le parc CLK sur la route
           </p>
         </div>
