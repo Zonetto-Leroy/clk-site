@@ -1,5 +1,20 @@
 [
   {
+    "hash": "b0bc136",
+    "date": "2026-12-06",
+    "message": "Retire l'étiquette en double sur la vidéo des véhicules"
+  },
+  {
+    "hash": "c4465ff",
+    "date": "2026-12-06",
+    "message": "Passe Unslop sur l'accueil et les éléments communs"
+  },
+  {
+    "hash": "283650b",
+    "date": "2026-12-05",
+    "message": "Met à jour le journal des changements du site"
+  },
+  {
     "hash": "8b63be6",
     "date": "2026-12-05",
     "message": "Ajoute la catégorie Ressources du staff et la liste des véhicules"
@@ -83,20 +98,5 @@
     "hash": "907a35f",
     "date": "2026-10-26",
     "message": "Ajoute la console /dispatcher (carte temps réel, statuts, postal, affectation)"
-  },
-  {
-    "hash": "19f7f12",
-    "date": "2026-10-26",
-    "message": "Liste publique du staff : inclut aussi le role STAFF CLK"
-  },
-  {
-    "hash": "5de9cc0",
-    "date": "2026-10-26",
-    "message": "Ajoute les photos Discord a l'API de l'equipe (carrousel de l'ecran de chargement)"
-  },
-  {
-    "hash": "6dbdf0d",
-    "date": "2026-10-26",
-    "message": "Ajoute des presets de type dans le formulaire de session (Patrouille/Académie/Événement)"
   }
 ]
