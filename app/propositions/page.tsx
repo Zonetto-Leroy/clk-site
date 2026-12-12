@@ -12,9 +12,14 @@ export default async function PropositionsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
       <PageHeader
-        eyebrow="Communauté"
+        eyebrow="Version 1.2"
         title="Propositions"
-        description="Une idée pour le serveur ou une correction à signaler ? Envoie-la à l'équipe CLK."
+        description={
+          <>
+            Cette page sert aux <strong className="font-medium text-foreground">changements et propositions pour la v1.2</strong> du
+            serveur. Une idée ou une correction à signaler ? Envoie-la à l&apos;équipe CLK.
+          </>
+        }
       />
 
       {!allowed ? (
