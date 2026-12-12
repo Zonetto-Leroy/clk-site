@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X, Home, Users, Images, Calendar, Radio, FileText, ClipboardList, ShieldCheck, Car, Keyboard, BookOpen, Info } from "lucide-react";
+import { Menu, X, Home, Users, Images, Calendar, Radio, FileText, ClipboardList, ShieldCheck, Car, Keyboard, BookOpen, Info, Lightbulb } from "lucide-react";
 import DiscordIcon from "./icons/DiscordIcon";
 
 type NavItem = {
@@ -25,6 +25,7 @@ function buildCategories(isStaffMember: boolean): NavCategory[] {
         { href: "/", label: "Accueil", icon: Home },
         { href: "/roster", label: "Roster", icon: Users },
         { href: "/galerie", label: "Galerie", icon: Images },
+        { href: "/propositions", label: "Propositions", icon: Lightbulb },
       ],
     },
     {
