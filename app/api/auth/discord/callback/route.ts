@@ -14,11 +14,25 @@ import { createSessionToken, SESSION_COOKIE_NAME, SESSION_DURATION_SECONDS, type
 
 const STATE_COOKIE_NAME = "clk_oauth_state";
 
+/** Le Launcher CLK utilise ce même callback : son state commence par ce préfixe et il écoute sur ce port. */
+const LAUNCHER_STATE_PREFIX = "launcher.";
+const LAUNCHER_CALLBACK = "http://127.0.0.1:47813/callback";
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const error = searchParams.get("error");
+
+  // Le code est repassé au launcher, qui contrôle le state puis appelle /api/auth/launcher/session.
+  // Il est inutilisable sans le "verifier" PKCE, que seul le launcher connaît.
+  if (state?.startsWith(LAUNCHER_STATE_PREFIX)) {
+    const target = new URL(LAUNCHER_CALLBACK);
+    target.searchParams.set("state", state);
+    if (code) target.searchParams.set("code", code);
+    if (error) target.searchParams.set("error", error);
+    return NextResponse.redirect(target);
+  }
 
   const cookieStore = await cookies();
   const expectedState = cookieStore.get(STATE_COOKIE_NAME)?.value;
