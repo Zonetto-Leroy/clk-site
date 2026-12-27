@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { discordAvatarUrl, fetchDiscordUser } from "@/lib/discord";
-import { readSession, refuse, requireWhitelisted, signSession } from "@/lib/launcher";
+import { readSession, recordUser, refuse, requireWhitelisted, signSession } from "@/lib/launcher";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -25,7 +25,7 @@ async function userFromCode(code: string, verifier: string): Promise<string | nu
 /**
  * Connexion du Launcher CLK. Corps : { code, verifier } juste après Discord, ou { token } pour
  * reprendre une connexion mémorisée. La WL est revérifiée à chaque appel.
- * 401 = à reconnecter, 403 = pas WL.
+ * 401 = à reconnecter, 403 = pas WL. "version" du launcher : facultatif, dans les deux cas.
  */
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -41,11 +41,13 @@ export async function POST(request: NextRequest) {
     const member = await requireWhitelisted(id);
     if (member instanceof NextResponse) return member;
 
-    return NextResponse.json({
-      token: await signSession(id),
+    const profile = {
       name: member.nick || member.user.global_name || member.user.username,
       avatar: discordAvatarUrl(member.user),
-    });
+    };
+    // après la réponse : une panne de la base ne retarde ni ne bloque la connexion
+    after(() => recordUser(id, profile, body.version));
+    return NextResponse.json({ token: await signSession(id), ...profile });
   } catch (err) {
     console.error("[auth/launcher/session] échec :", err);
     return refuse(502, "Discord ne répond pas. Réessaie dans un instant.");

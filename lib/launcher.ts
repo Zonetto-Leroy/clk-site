@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { SignJWT, jwtVerify } from "jose";
 import type { DiscordUser } from "@/lib/discord";
+import { getRedis } from "@/lib/redis";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -68,4 +69,14 @@ export async function requireWhitelisted(id: string) {
     return refuse(403, "Tu n'es pas encore WL. Passe l'entretien d'entrée sur notre Discord.");
   }
   return member;
+}
+
+/** Dernière connexion au launcher de chaque joueur, lue par CLK Admin. */
+export async function recordUser(id: string, profile: { name: string; avatar: string | null }, version: unknown) {
+  const known = typeof version === "string" && /^[0-9A-Za-z._-]{1,20}$/.test(version) ? version : null;
+  try {
+    await getRedis()?.hset("launcher:users", { [id]: { ...profile, at: Math.floor(Date.now() / 1000), version: known } });
+  } catch (err) {
+    console.error("[auth/launcher/session] joueur non enregistré :", err);
+  }
 }
