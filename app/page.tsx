@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import HeroVideo from "./components/HeroVideo";
+import Inauguration from "./components/Inauguration";
 import ServerStats from "./components/ServerStats";
 import LiveWidget from "./components/LiveWidget";
 import HomeGalleryCarousel from "./components/HomeGalleryCarousel";
@@ -113,6 +114,8 @@ export default async function Home() {
 
   return (
     <div>
+      <Inauguration />
+
       <section className="relative min-h-[75vh] overflow-hidden border-b border-border" data-no-reveal>
         <HeroVideo />
       </section>
