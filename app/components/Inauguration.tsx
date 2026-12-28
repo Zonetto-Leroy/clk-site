@@ -8,13 +8,28 @@ import Image from "next/image";
 const START = Date.parse("2027-01-08T19:45:00+01:00") / 1000;
 const END = Date.parse("2027-01-09T06:00:00+01:00") / 1000;
 
+// Petit script posé dans la page : le décompte tourne dès l'affichage, sans attendre que React ait fini de charger
+// (les images de l'accueil peuvent le retarder de plusieurs secondes). React l'arrête en prenant le relais.
+const EARLY = `(function(){
+  var box=document.getElementById("inauguration");if(!box)return;
+  var n=box.querySelectorAll("[data-n]"),wait=box.querySelector("[data-wait]"),open=box.querySelector("[data-open]");
+  function tick(){
+    var now=Math.floor(Date.now()/1000),l=Math.max(0,${START}-now);
+    if(now>=${END}){box.hidden=true;return}
+    wait.hidden=l===0;open.hidden=l!==0;
+    [Math.floor(l/86400),Math.floor(l/3600)%24,Math.floor(l/60)%60,l%60].forEach(function(v,i){n[i].textContent=String(v).padStart(2,"0")});
+  }
+  tick();window.__inauguration=setInterval(tick,1000);
+})()`;
+
 function subscribe(onChange: () => void) {
+  clearInterval((window as { __inauguration?: number }).__inauguration);
   const id = setInterval(onChange, 1000);
   return () => clearInterval(id);
 }
 
 export default function Inauguration() {
-  // null côté serveur et au premier rendu : les deux affichent la même chose, puis l'heure du visiteur prend le relais.
+  // null côté serveur et au premier rendu, puis l'heure du visiteur prend le relais.
   const now = useSyncExternalStore<number | null>(
     subscribe,
     () => Math.floor(Date.now() / 1000),
@@ -32,6 +47,8 @@ export default function Inauguration() {
 
   return (
     <section
+      id="inauguration"
+      suppressHydrationWarning
       aria-label="Cérémonie d'inauguration de la V1.2 de CLK"
       className="border-b border-border bg-[#04050b]"
       data-no-reveal
@@ -47,29 +64,31 @@ export default function Inauguration() {
           className="h-auto w-full [mask-image:linear-gradient(90deg,#000_86%,transparent)]"
         />
         <div className="px-5 pb-8 pt-6 lg:px-8 lg:py-6">
-          {left === 0 ? (
-            <p className="text-lg text-white">
-              C&apos;est l&apos;heure : la cérémonie de la V1.2 a commencé. Connecte-toi au serveur !
+          <p data-open hidden={left !== 0} suppressHydrationWarning className="text-lg text-white">
+            C&apos;est l&apos;heure : la cérémonie de la V1.2 a commencé. Connecte-toi au serveur !
+          </p>
+          <div data-wait hidden={left === 0} suppressHydrationWarning>
+            <p className="text-base text-white/80">
+              Rendez-vous le vendredi 8 janvier 2027 à 19&nbsp;h&nbsp;45, heure de Paris.
             </p>
-          ) : (
-            <>
-              <p className="text-base text-white/80">
-                Rendez-vous le vendredi 8 janvier 2027 à 19&nbsp;h&nbsp;45, heure de Paris.
-              </p>
-              <div role="timer" className="mt-5 grid grid-cols-4 gap-2 tabular-nums">
-                {parts.map(([label, value]) => (
-                  <div key={label} className="border-t-[3px] border-clk-action bg-white/[0.05] px-1 py-3 text-center">
-                    <span className="block font-display text-4xl font-medium leading-tight text-white sm:text-5xl">
-                      {value === null ? "--" : String(value).padStart(2, "0")}
-                    </span>
-                    <span className="mt-1 block text-xs text-white/60 sm:text-sm">{label}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+            <div role="timer" className="mt-5 grid grid-cols-4 gap-2 tabular-nums">
+              {parts.map(([label, value]) => (
+                <div key={label} className="border-t-[3px] border-clk-action bg-white/[0.05] px-1 py-3 text-center">
+                  <span
+                    data-n
+                    suppressHydrationWarning
+                    className="block font-display text-4xl font-medium leading-tight text-white sm:text-5xl"
+                  >
+                    {value === null ? "--" : String(value).padStart(2, "0")}
+                  </span>
+                  <span className="mt-1 block text-xs text-white/60 sm:text-sm">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+      {now === null && <script dangerouslySetInnerHTML={{ __html: EARLY }} />}
     </section>
   );
 }
